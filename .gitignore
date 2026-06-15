@@ -1,14 +1,22 @@
+# Local reference clones and agent scratch docs
+references/
+.agent/
+
 # Dependencies
 node_modules/
 .pnp
 .pnp.*
+.pnpm-store/
+
+# Non-primary package manager lockfiles
+package-lock.json
+yarn.lock
 
 # Build output
 dist/
 build/
 out/
-coverage/
-.nyc_output/
+*.tsbuildinfo
 
 # Logs
 logs/
@@ -17,12 +25,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-# Environment files
+# Environment / local config
 .env
 .env.*
-!.env.example
 !.env.sample
 
 # Cache / temporary files
@@ -30,20 +36,40 @@ lerna-debug.log*
 .temp/
 temp/
 tmp/
+.tmp-*.json
 .eslintcache
-*.tsbuildinfo
 
-# OS files
-.DS_Store
-Thumbs.db
-Desktop.ini
-
-# IDE / editor
+# IDE / OS files
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
 
-# Project local files
-references/
-.agent/
+# Test coverage & artifacts
+coverage/
+.nyc_output/
+test-screenshots/
+screenshots/
+.local-chromium/
+.local-firefox/
+
+# Runtime/session/generated artifacts
+artifacts/
+sessions/
+*.session
+.jshook/
+.jshook-cli/
+*.har
+jshook-capture-*
+debug/
+debugger-sessions/
+*.debug
+.tmp_jshook_artifacts/
+
+# Generated fixture binaries
+tests/fixtures/apk-packer/*.apk
+tests/fixtures/apk-packer/*.zip

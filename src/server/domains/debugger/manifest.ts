@@ -1,0 +1,107 @@
+import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import {
+  defineMethodRegistrations,
+  ensureBrowserCore,
+  toolLookup,
+} from '@server/domains/shared/registry';
+import { debuggerTools } from '@server/domains/debugger/definitions';
+import { antidebugTools } from '@server/domains/debugger/antidebug/definitions';
+import type { DebuggerToolHandlers } from '@server/domains/debugger/index';
+import type { AntiDebugToolHandlers } from '@server/domains/debugger/antidebug/index';
+
+const DOMAIN = 'debugger' as const;
+const DEP_KEY = 'debuggerHandlers' as const;
+const SECONDARY_DEP_KEYS = ['antidebugHandlers'] as const;
+type H = DebuggerToolHandlers;
+const t = toolLookup(debuggerTools);
+const at = toolLookup(antidebugTools);
+const registrations = [
+  ...defineMethodRegistrations<H, (typeof debuggerTools)[number]['name']>({
+    domain: DOMAIN,
+    depKey: DEP_KEY,
+    lookup: t,
+    entries: [
+      { tool: 'debugger_lifecycle', method: 'handleDebuggerLifecycle' },
+      { tool: 'debugger_pause', method: 'handleDebuggerPause' },
+      { tool: 'debugger_resume', method: 'handleDebuggerResume' },
+      { tool: 'debugger_step', method: 'handleDebuggerStep' },
+      { tool: 'breakpoint', method: 'handleBreakpoint' },
+      { tool: 'get_call_stack', method: 'handleGetCallStack' },
+      { tool: 'debugger_evaluate', method: 'handleDebuggerEvaluateDispatch' },
+      { tool: 'debugger_wait_for_paused', method: 'handleDebuggerWaitForPaused' },
+      { tool: 'debugger_get_paused_state', method: 'handleDebuggerGetPausedState' },
+      { tool: 'get_object_properties', method: 'handleGetObjectProperties' },
+      { tool: 'get_scope_variables_enhanced', method: 'handleGetScopeVariablesEnhanced' },
+      { tool: 'debugger_session', method: 'handleDebuggerSession' },
+      { tool: 'watch', method: 'handleWatch' },
+      { tool: 'blackbox_add', method: 'handleBlackboxAdd' },
+      { tool: 'blackbox_add_common', method: 'handleBlackboxAddCommon' },
+      { tool: 'blackbox_list', method: 'handleBlackboxList' },
+    ],
+  }),
+  ...defineMethodRegistrations<AntiDebugToolHandlers, (typeof antidebugTools)[number]['name']>({
+    domain: DOMAIN,
+    depKey: 'antidebugHandlers',
+    lookup: at,
+    entries: [
+      { tool: 'antidebug_bypass', method: 'handleAntidebugBypass', profiles: ['full'] },
+      {
+        tool: 'antidebug_detect_protections',
+        method: 'handleAntiDebugDetectProtections',
+        profiles: ['full'],
+      },
+    ],
+  }),
+];
+
+async function ensure(ctx: MCPServerContext): Promise<H> {
+  const { DebuggerManager, RuntimeInspector } = await import('@server/domains/shared/modules');
+  const { DebuggerToolHandlers } = await import('@server/domains/debugger/index');
+  await ensureBrowserCore(ctx);
+  if (!ctx.debuggerManager || !ctx.runtimeInspector || !ctx.debuggerHandlers) {
+    if (!ctx.debuggerManager) ctx.debuggerManager = new DebuggerManager(ctx.collector!);
+    if (!ctx.runtimeInspector)
+      ctx.runtimeInspector = new RuntimeInspector(ctx.collector!, ctx.debuggerManager);
+    if (!ctx.debuggerHandlers) {
+      ctx.debuggerHandlers = new DebuggerToolHandlers(
+        ctx.debuggerManager,
+        ctx.runtimeInspector,
+        ctx.eventBus,
+      );
+    }
+  }
+
+  // Secondary: antidebugHandlers
+  if (!ctx.antidebugHandlers) {
+    const { AntiDebugToolHandlers } = await import('@server/domains/debugger/antidebug/index');
+    ctx.antidebugHandlers = new AntiDebugToolHandlers(ctx.collector!);
+  }
+
+  return ctx.debuggerHandlers!;
+}
+
+const manifest = {
+  kind: 'domain-manifest',
+  version: 1,
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  secondaryDepKeys: SECONDARY_DEP_KEYS,
+  profiles: ['workflow', 'full'],
+  ensure,
+
+  prerequisites: {
+    debugger_lifecycle: [
+      { condition: 'Browser must be launched', fix: 'Call browser_launch or browser_attach first' },
+    ],
+    breakpoint: [
+      {
+        condition: 'Browser must be launched',
+        fix: 'Call browser_launch and debugger_lifecycle(enable) first',
+      },
+    ],
+  },
+
+  registrations,
+} satisfies DomainManifest<typeof DEP_KEY, H, typeof DOMAIN>;
+
+export default manifest;

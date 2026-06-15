@@ -1,0 +1,110 @@
+{
+  "name": "jshook-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CLI for jshook JavaScript analysis and security tooling",
+  "keywords": [
+    "cli",
+    "javascript",
+    "javascript-analysis",
+    "security-analysis",
+    "reverse-engineering",
+    "deobfuscation",
+    "ast",
+    "hooking",
+    "browser-automation",
+    "network-monitoring"
+  ],
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "jshook": "dist/cli.mjs"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:sdk": "corepack pnpm -C packages/extension-sdk build",
+    "build:all": "corepack pnpm run build && corepack pnpm run build:sdk",
+    "typecheck": "tsc --noEmit -p tsconfig.json && corepack pnpm -C packages/extension-sdk typecheck",
+    "dev": "tsx --conditions=development watch src/cli.ts",
+    "start": "node dist/cli.mjs",
+    "lint": "oxlint src/ tests/",
+    "lint:fix": "oxlint --fix src/ tests/",
+    "format": "oxfmt \"src/**\" \"tests/**\" \"!tests/tmp/**\" --write --no-error-on-unmatched-pattern",
+    "format:check": "oxfmt \"src/**\" \"tests/**\" \"!tests/tmp/**\" --check --no-error-on-unmatched-pattern",
+    "lint:md": "corepack pnpm dlx markdownlint-cli2 README.md README.zh.md docs/**/*.md skills/**/*.md",
+    "test": "node scripts/run-vitest-smart.mjs run",
+    "check": "corepack pnpm run lint && corepack pnpm run format:check && corepack pnpm run typecheck && corepack pnpm run test",
+    "postinstall": "node scripts/postinstall.cjs",
+    "install:full": "corepack pnpm install && corepack pnpm exec camoufox-js fetch"
+  },
+  "dependencies": {
+    "@babel/generator": "^7.29.1",
+    "@babel/parser": "^7.29.2",
+    "@babel/traverse": "^7.29.0",
+    "@babel/types": "^7.29.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.1",
+    "jsdom": "^29.0.2",
+    "koffi": "^3.0.1",
+    "mockttp": "^4.4.2",
+    "quickjs-emscripten": "^0.32.0",
+    "rebrowser-puppeteer-core": "^24.8.1",
+    "yauzl": "^3.3.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/babel__generator": "^7.27.0",
+    "@types/babel__traverse": "^7.28.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^25.9.1",
+    "oxfmt": "^0.54.0",
+    "oxlint": "^1.66.0",
+    "tinyglobby": "^0.2.16",
+    "tsdown": "^0.22.0",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.7"
+  },
+  "optionalDependencies": {
+    "@devicefarmer/adbkit": "^3.3.8",
+    "@huggingface/transformers": "^4.0.1",
+    "better-sqlite3": "12.10.0",
+    "camoufox-js": "^0.11.0",
+    "playwright-core": "^1.60.0",
+    "webcrack": "2.16.0"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "overrides": {
+      "hono": ">=4.12.21",
+      "@hono/node-server": "1.19.13",
+      "express-rate-limit": "8.3.0",
+      "basic-ftp": ">=5.3.1",
+      "brace-expansion": "5.0.6",
+      "qs": ">=6.15.2",
+      "minimatch": "10.2.4",
+      "esbuild": "0.27.3",
+      "isolated-vm": "6.1.2",
+      "flatted": ">=3.4.2",
+      "path-to-regexp": "8.4.0",
+      "protobufjs": "^7.5.8",
+      "picomatch@^2.0.0": "2.3.2",
+      "picomatch@^4.0.0": "4.0.4",
+      "fast-uri": ">=3.1.2",
+      "ip-address": ">=10.1.1"
+    },
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild",
+      "isolated-vm",
+      "koffi",
+      "onnxruntime-node",
+      "protobufjs"
+    ]
+  }
+}

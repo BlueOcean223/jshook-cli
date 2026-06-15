@@ -1,0 +1,114 @@
+import { spawn } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
+import { chmod, mkdir, readFile, rm } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { resolve } from 'node:path';
+import type { DaemonStartResult, DaemonState } from './protocol';
+import { getDaemonLogFile, getDaemonStateFile, resolveDaemonStateDir } from './protocol';
+import { pingDaemon, removeDaemonStateFile } from './client';
+
+export interface StartDaemonOptions {
+  stateDir?: string;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
+}
+
+async function readStateFile(stateFile: string): Promise<DaemonState | null> {
+  try {
+    return JSON.parse(await readFile(stateFile, 'utf8')) as DaemonState;
+  } catch {
+    return null;
+  }
+}
+
+function resolveEntryPoint(): string {
+  const entry = process.argv[1];
+  if (!entry) {
+    throw new Error('Unable to resolve current CLI entry point for daemon start');
+  }
+  return resolve(entry);
+}
+
+export async function startDaemon(options: StartDaemonOptions = {}): Promise<DaemonStartResult> {
+  const stateDir = resolveDaemonStateDir(options.stateDir);
+  const stateFile = getDaemonStateFile(stateDir);
+  const logFile = getDaemonLogFile(stateDir);
+
+  await mkdir(stateDir, { recursive: true, mode: 0o700 });
+  await chmod(stateDir, 0o700).catch(() => undefined);
+
+  const existing = await pingDaemon(stateDir);
+  if (existing) {
+    return {
+      running: true,
+      alreadyRunning: true,
+      pid: existing.pid,
+      port: existing.port,
+      host: existing.host,
+      stateFile: existing.stateFile,
+      logFile: existing.logFile,
+      startedAt: existing.startedAt,
+    };
+  }
+  await removeDaemonStateFile(stateDir);
+
+  const token = randomBytes(32).toString('hex');
+  const logFd = openSync(logFile, 'a', 0o600);
+  try {
+    const child = spawn(
+      process.execPath,
+      [
+        ...process.execArgv,
+        resolveEntryPoint(),
+        'daemon',
+        'serve',
+        '--state-dir',
+        stateDir,
+        '--log-file',
+        logFile,
+      ],
+      {
+        cwd: process.cwd(),
+        detached: true,
+        env: {
+          ...process.env,
+          JSHOOK_DAEMON_TOKEN: token,
+        },
+        stdio: ['ignore', logFd, logFd],
+        windowsHide: true,
+      },
+    );
+    child.unref();
+  } finally {
+    closeSync(logFd);
+  }
+
+  const deadline = Date.now() + 15_000;
+  let lastState: DaemonState | null = null;
+  while (Date.now() < deadline) {
+    lastState = await readStateFile(stateFile);
+    if (lastState) {
+      const status = await pingDaemon(stateDir);
+      if (status) {
+        return {
+          running: true,
+          alreadyRunning: false,
+          pid: status.pid,
+          port: status.port,
+          host: status.host,
+          stateFile: status.stateFile,
+          logFile: status.logFile,
+          startedAt: status.startedAt,
+        };
+      }
+    }
+    await sleep(150);
+  }
+
+  await rm(stateFile, { force: true });
+  throw new Error(
+    `Timed out waiting for jshook daemon to start. See log: ${lastState?.logFile ?? logFile}`,
+  );
+}

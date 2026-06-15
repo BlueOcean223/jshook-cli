@@ -1,0 +1,485 @@
+import { Command } from 'commander';
+import { readJsonArgs } from './args';
+import { CliError, toCliError } from './errors';
+import { errorEnvelope, successEnvelope, writeEnvelope, type OutputOptions } from './output';
+import { createCoreRuntime } from '@core/runtime';
+import {
+  DaemonSessionRuntime,
+  isDaemonSessionRuntime,
+  pingDaemon,
+  stopDaemon,
+  type CliRuntime,
+} from '@core/daemon/client';
+import { startDaemon } from '@core/daemon/process';
+import { serveDaemon } from '@core/daemon/server';
+import type { ToolProfile } from '@core/context';
+import { getWorkflow, listWorkflows, runWorkflow } from '@core/workflows/registry';
+import { getPackageVersion } from '@utils/packageVersion';
+
+interface CommonOptions {
+  json?: boolean;
+  profile?: string;
+  format?: string;
+  session?: string;
+}
+
+interface ToolsListOptions extends CommonOptions {
+  domain?: string;
+}
+
+interface ToolsSearchOptions extends CommonOptions {
+  top?: string;
+}
+
+interface ToolsCallOptions extends CommonOptions {
+  argsFile?: string;
+  args?: string;
+}
+
+interface WorkflowRunOptions extends CommonOptions {
+  argsFile?: string;
+  args?: string;
+}
+
+interface AnalyzeOptions extends CommonOptions {
+  focus?: string;
+}
+
+interface DeobfuscateOptions extends CommonOptions {
+  out?: string;
+  engine?: string;
+  detectOnly?: boolean;
+}
+
+interface DaemonCommandOptions extends CommonOptions {
+  stateDir?: string;
+  token?: string;
+  logFile?: string;
+}
+
+function addCommonOptions(command: Command): Command {
+  return command
+    .option('--json', 'force compact JSON output')
+    .option('--profile <tier>', 'tool profile: search, workflow, full')
+    .option('--format <format>', 'output format: json, pretty, ndjson')
+    .option('--session <name>', 'daemon session name');
+}
+
+function normalizeProfile(profile: string | undefined): ToolProfile {
+  if (profile === undefined || profile === '') return 'workflow';
+  if (profile === 'search' || profile === 'workflow' || profile === 'full') return profile;
+  throw new CliError('VALIDATION', `Invalid --profile: ${profile}`, {
+    hint: 'Use one of: search, workflow, full',
+  });
+}
+
+function normalizeFormat(format: string | undefined): OutputOptions['format'] {
+  if (format === undefined || format === '') return undefined;
+  if (format === 'json' || format === 'pretty' || format === 'ndjson') return format;
+  throw new CliError('VALIDATION', `Invalid --format: ${format}`, {
+    hint: 'Use one of: json, pretty, ndjson',
+  });
+}
+
+function outputOptions(options: CommonOptions): OutputOptions {
+  return {
+    json: options.json === true,
+    format: normalizeFormat(options.format),
+  };
+}
+
+function mergedOptions(command: Command, localOptions: CommonOptions): CommonOptions {
+  const globals = command.optsWithGlobals() as CommonOptions;
+  return {
+    ...globals,
+    ...localOptions,
+    json: localOptions.json === true || globals.json === true,
+    profile: localOptions.profile ?? globals.profile,
+    format: localOptions.format ?? globals.format,
+    session: localOptions.session ?? globals.session,
+  };
+}
+
+async function runWithRuntime<T>(
+  commandName: string,
+  command: Command,
+  options: CommonOptions,
+  action: (runtime: CliRuntime, profile: ToolProfile) => Promise<T>,
+): Promise<void> {
+  const merged = mergedOptions(command, options);
+  const out = outputOptions(merged);
+  const started = performance.now();
+  let runtime: CliRuntime | null = null;
+
+  try {
+    const profile = normalizeProfile(merged.profile);
+    runtime = merged.session
+      ? new DaemonSessionRuntime({ session: merged.session, profile })
+      : await createCoreRuntime({ profile });
+    const data = await action(runtime, profile);
+    writeEnvelope(
+      successEnvelope(commandName, data, {
+        elapsedMs: Math.round(performance.now() - started),
+        profile,
+      }),
+      out,
+    );
+    process.exitCode = 0;
+  } catch (error) {
+    const cliError = toCliError(error);
+    process.stderr.write(`${cliError.code}: ${cliError.message}\n`);
+    writeEnvelope(errorEnvelope(cliError), out);
+    process.exitCode = 1;
+  } finally {
+    await runtime?.close().catch(() => undefined);
+  }
+}
+
+async function runCliCommand<T>(
+  commandName: string,
+  command: Command,
+  options: CommonOptions,
+  action: (options: CommonOptions) => Promise<T>,
+): Promise<void> {
+  const merged = mergedOptions(command, options);
+  const out = outputOptions(merged);
+  const started = performance.now();
+
+  try {
+    const data = await action(merged);
+    writeEnvelope(
+      successEnvelope(commandName, data, {
+        elapsedMs: Math.round(performance.now() - started),
+      }),
+      out,
+    );
+    process.exitCode = 0;
+  } catch (error) {
+    const cliError = toCliError(error);
+    process.stderr.write(`${cliError.code}: ${cliError.message}\n`);
+    writeEnvelope(errorEnvelope(cliError), out);
+    process.exitCode = 1;
+  }
+}
+
+async function listRuntimeTools(
+  runtime: CliRuntime,
+  options: { domain?: string; profile?: ToolProfile },
+) {
+  return isDaemonSessionRuntime(runtime)
+    ? runtime.listToolsAsync(options)
+    : runtime.listTools(options);
+}
+
+async function describeRuntimeTool(runtime: CliRuntime, tool: string) {
+  return isDaemonSessionRuntime(runtime)
+    ? runtime.describeToolAsync(tool)
+    : runtime.describeTool(tool);
+}
+
+function parseTop(value: string | undefined): number {
+  if (value === undefined) return 10;
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new CliError('VALIDATION', `Invalid --top: ${value}`, {
+      hint: '--top must be a positive integer',
+    });
+  }
+  return parsed;
+}
+
+function registerToolsCommands(program: Command): void {
+  const tools = program.command('tools').description('Tool discovery and invocation protocol');
+
+  addCommonOptions(
+    tools
+      .command('list')
+      .description('List tools in the current profile')
+      .option('--domain <name>', 'filter by domain'),
+  ).action(async (options: ToolsListOptions, command: Command) => {
+    await runWithRuntime('tools list', command, options, async (runtime, profile) =>
+      listRuntimeTools(runtime, { domain: options.domain, profile }),
+    );
+  });
+
+  addCommonOptions(
+    tools
+      .command('search')
+      .description('Search tools by keywords')
+      .argument('<query>', '2-5 keywords')
+      .option('--top <n>', 'number of results', '10'),
+  ).action(async (query: string, options: ToolsSearchOptions, command: Command) => {
+    await runWithRuntime('tools search', command, options, async (runtime) =>
+      runtime.searchTools(query, { top: parseTop(options.top) }),
+    );
+  });
+
+  addCommonOptions(
+    tools
+      .command('route')
+      .description('Route a natural-language task to tools and next actions')
+      .argument('<task>', 'task description')
+      .option('--top <n>', 'maximum recommendations', '5'),
+  ).action(async (task: string, options: ToolsSearchOptions, command: Command) => {
+    await runWithRuntime('tools route', command, options, async (runtime) =>
+      runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+    );
+  });
+
+  addCommonOptions(
+    tools.command('describe').description('Describe a tool schema').argument('<tool>', 'tool name'),
+  ).action(async (tool: string, options: CommonOptions, command: Command) => {
+    await runWithRuntime('tools describe', command, options, async (runtime) => {
+      const described = await describeRuntimeTool(runtime, tool);
+      if (!described) {
+        throw new CliError('NOT_FOUND', `Tool not found: ${tool}`, {
+          hint: 'Run: jshook tools search "<keywords>" --json',
+        });
+      }
+      return described;
+    });
+  });
+
+  addCommonOptions(
+    tools
+      .command('call')
+      .description('Call any tool with JSON args')
+      .argument('<tool>', 'tool name')
+      .option('--args-file <path>', 'read JSON object args from file')
+      .option('--args <json>', 'inline JSON object args'),
+  ).action(async (tool: string, options: ToolsCallOptions, command: Command) => {
+    await runWithRuntime('tools call', command, options, async (runtime) => {
+      const args = await readJsonArgs(options);
+      return runtime.invokeTool(tool, args);
+    });
+  });
+}
+
+function registerWorkflowCommands(program: Command): void {
+  addCommonOptions(
+    program
+      .command('run')
+      .description('Run a stateless workflow')
+      .argument('<workflow>', 'workflow name, e.g. js.analyze')
+      .option('--args-file <path>', 'read JSON object workflow args from file')
+      .option('--args <json>', 'inline JSON object workflow args'),
+  ).action(async (workflow: string, options: WorkflowRunOptions, command: Command) => {
+    await runWithRuntime('run', command, options, async (runtime) => {
+      if (!getWorkflow(workflow)) {
+        throw new CliError('NOT_FOUND', `Workflow not found: ${workflow}`, {
+          hint: 'Run: jshook workflows list --json',
+        });
+      }
+      const args = await readJsonArgs(options);
+      return runWorkflow(runtime, workflow, args);
+    });
+  });
+
+  const workflows = program.command('workflows').description('Workflow discovery commands');
+  addCommonOptions(
+    workflows.command('list').description('List built-in stateless workflows'),
+  ).action(async (options: CommonOptions, command: Command) => {
+    await runWithRuntime('workflows list', command, options, async () =>
+      listWorkflows().map((workflow) => ({
+        name: workflow.name,
+        description: workflow.description,
+        stateless: workflow.stateless,
+        inputSchema: workflow.inputSchema,
+      })),
+    );
+  });
+
+  addCommonOptions(
+    program
+      .command('analyze')
+      .description('Analyze JavaScript from a file or URL')
+      .argument('<file-or-url>', 'JavaScript file path or URL')
+      .option('--focus <mode>', 'structure, business, security, all', 'all'),
+  ).action(async (input: string, options: AnalyzeOptions, command: Command) => {
+    await runWithRuntime('analyze', command, options, async (runtime) =>
+      runWorkflow(runtime, 'js.analyze', { input, focus: options.focus ?? 'all' }),
+    );
+  });
+
+  addCommonOptions(
+    program
+      .command('deobfuscate')
+      .description('Deobfuscate JavaScript from a file or URL')
+      .argument('<file-or-url>', 'JavaScript file path or URL')
+      .option('--out <path>', 'write deobfuscated code to this path')
+      .option('--engine <engine>', 'auto or webcrack', 'auto')
+      .option('--detect-only', 'detect obfuscation without transformation'),
+  ).action(async (input: string, options: DeobfuscateOptions, command: Command) => {
+    await runWithRuntime('deobfuscate', command, options, async (runtime) =>
+      runWorkflow(runtime, 'js.deobfuscate', {
+        input,
+        outputPath: options.out,
+        engine: options.engine ?? 'auto',
+        detectOnly: options.detectOnly === true,
+      }),
+    );
+  });
+}
+
+function registerAliases(program: Command): void {
+  addCommonOptions(
+    program
+      .command('list')
+      .description('Alias for tools list')
+      .option('--domain <name>', 'filter by domain'),
+  ).action(async (options: ToolsListOptions, command: Command) => {
+    await runWithRuntime('tools list', command, options, async (runtime, profile) =>
+      listRuntimeTools(runtime, { domain: options.domain, profile }),
+    );
+  });
+
+  addCommonOptions(
+    program
+      .command('search')
+      .description('Alias for tools search')
+      .argument('<query>', '2-5 keywords')
+      .option('--top <n>', 'number of results', '10'),
+  ).action(async (query: string, options: ToolsSearchOptions, command: Command) => {
+    await runWithRuntime('tools search', command, options, async (runtime) =>
+      runtime.searchTools(query, { top: parseTop(options.top) }),
+    );
+  });
+
+  addCommonOptions(
+    program
+      .command('route')
+      .description('Alias for tools route')
+      .argument('<task>', 'task description')
+      .option('--top <n>', 'maximum recommendations', '5'),
+  ).action(async (task: string, options: ToolsSearchOptions, command: Command) => {
+    await runWithRuntime('tools route', command, options, async (runtime) =>
+      runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+    );
+  });
+
+  addCommonOptions(
+    program
+      .command('describe')
+      .description('Alias for tools describe')
+      .argument('<tool>', 'tool name'),
+  ).action(async (tool: string, options: CommonOptions, command: Command) => {
+    await runWithRuntime('tools describe', command, options, async (runtime) => {
+      const described = await describeRuntimeTool(runtime, tool);
+      if (!described) {
+        throw new CliError('NOT_FOUND', `Tool not found: ${tool}`, {
+          hint: 'Run: jshook tools search "<keywords>" --json',
+        });
+      }
+      return described;
+    });
+  });
+
+  addCommonOptions(
+    program
+      .command('call')
+      .description('Alias for tools call')
+      .argument('<tool>', 'tool name')
+      .option('--args-file <path>', 'read JSON object args from file')
+      .option('--args <json>', 'inline JSON object args'),
+  ).action(async (tool: string, options: ToolsCallOptions, command: Command) => {
+    await runWithRuntime('tools call', command, options, async (runtime) => {
+      const args = await readJsonArgs(options);
+      return runtime.invokeTool(tool, args);
+    });
+  });
+}
+
+function registerDaemonCommands(program: Command): void {
+  const daemon = program.command('daemon').description('Daemon/session process commands');
+
+  addCommonOptions(
+    daemon
+      .command('start')
+      .description('Start the local jshook daemon')
+      .option('--state-dir <path>', 'daemon state directory'),
+  ).action(async (options: DaemonCommandOptions, command: Command) => {
+    await runCliCommand('daemon start', command, options, async () =>
+      startDaemon({ stateDir: options.stateDir }),
+    );
+  });
+
+  addCommonOptions(
+    daemon
+      .command('status')
+      .description('Show local daemon status')
+      .option('--state-dir <path>', 'daemon state directory'),
+  ).action(async (options: DaemonCommandOptions, command: Command) => {
+    await runCliCommand('daemon status', command, options, async () => {
+      const status = await pingDaemon(options.stateDir);
+      return (
+        status ?? {
+          running: false,
+          stateDir: options.stateDir,
+          hint: 'Run: jshook daemon start --json',
+        }
+      );
+    });
+  });
+
+  addCommonOptions(
+    daemon
+      .command('stop')
+      .description('Stop the local jshook daemon')
+      .option('--state-dir <path>', 'daemon state directory'),
+  ).action(async (options: DaemonCommandOptions, command: Command) => {
+    await runCliCommand('daemon stop', command, options, async () => stopDaemon(options.stateDir));
+  });
+
+  daemon
+    .command('serve', { hidden: true })
+    .option('--token <token>', 'daemon authorization token')
+    .option('--state-dir <path>', 'daemon state directory')
+    .option('--log-file <path>', 'daemon log file')
+    .action(async (options: DaemonCommandOptions) => {
+      const token = options.token ?? process.env.JSHOOK_DAEMON_TOKEN;
+      if (!token) {
+        throw new CliError('VALIDATION', 'Missing daemon token');
+      }
+      await serveDaemon({
+        stateDir: options.stateDir,
+        token,
+        logFile: options.logFile,
+      });
+    });
+}
+
+export function createProgram(): Command {
+  const program = new Command();
+  program
+    .name('jshook')
+    .description('CLI for jshook JavaScript security analysis tools')
+    .version(getPackageVersion(import.meta.url))
+    .showHelpAfterError()
+    .exitOverride();
+
+  addCommonOptions(program);
+  registerToolsCommands(program);
+  registerWorkflowCommands(program);
+  registerAliases(program);
+  registerDaemonCommands(program);
+
+  return program;
+}
+
+export async function main(argv = process.argv): Promise<void> {
+  const program = createProgram();
+  try {
+    await program.parseAsync(argv);
+  } catch (error) {
+    const anyError = error as { code?: string; exitCode?: number; message?: string };
+    if (anyError.code === 'commander.helpDisplayed' || anyError.code === 'commander.version') {
+      process.exitCode = anyError.exitCode ?? 0;
+      return;
+    }
+
+    const cliError = toCliError(error);
+    process.stderr.write(`${cliError.code}: ${cliError.message}\n`);
+    writeEnvelope(errorEnvelope(cliError), { json: true });
+    process.exitCode = 1;
+  }
+}
