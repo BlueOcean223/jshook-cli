@@ -1,1 +1,1 @@
-export { ANTI_DEBUG_SCRIPTS } from '@server/domains/debugger/antidebug/scripts.data';
+export * from '@core/domains/debugger/antidebug/scripts';

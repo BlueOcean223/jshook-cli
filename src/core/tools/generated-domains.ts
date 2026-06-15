@@ -70,7 +70,7 @@ export const generatedManifestLoaders = [
     depKey: 'debuggerHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: ['antidebugHandlers'] as const,
-    load: () => import('../../server/domains/debugger/manifest.js'),
+    load: () => import('../domains/debugger/manifest.js'),
   },
   {
     domain: 'encoding',

@@ -98,40 +98,40 @@ function classFactory(spy: ReturnType<typeof vi.fn>, instance: any) {
   };
 }
 
-vi.mock('@src/server/domains/debugger/handlers/debugger-control', () => ({
+vi.mock('@src/core/domains/debugger/handlers/debugger-control', () => ({
   DebuggerControlHandlers: classFactory(ctorSpies.control, debuggerControl),
 }));
-vi.mock('@src/server/domains/debugger/handlers/debugger-stepping', () => ({
+vi.mock('@src/core/domains/debugger/handlers/debugger-stepping', () => ({
   DebuggerSteppingHandlers: classFactory(ctorSpies.stepping, debuggerStepping),
 }));
-vi.mock('@src/server/domains/debugger/handlers/debugger-evaluate', () => ({
+vi.mock('@src/core/domains/debugger/handlers/debugger-evaluate', () => ({
   DebuggerEvaluateHandlers: classFactory(ctorSpies.evaluate, debuggerEvaluate),
 }));
-vi.mock('@src/server/domains/debugger/handlers/debugger-state', () => ({
+vi.mock('@src/core/domains/debugger/handlers/debugger-state', () => ({
   DebuggerStateHandlers: classFactory(ctorSpies.state, debuggerState),
 }));
-vi.mock('@src/server/domains/debugger/handlers/session-management', () => ({
+vi.mock('@src/core/domains/debugger/handlers/session-management', () => ({
   SessionManagementHandlers: classFactory(ctorSpies.session, sessionManagement),
 }));
-vi.mock('@src/server/domains/debugger/handlers/breakpoint-basic', () => ({
+vi.mock('@src/core/domains/debugger/handlers/breakpoint-basic', () => ({
   BreakpointBasicHandlers: classFactory(ctorSpies.basic, breakpointBasic),
 }));
-vi.mock('@src/server/domains/debugger/handlers/breakpoint-exception', () => ({
+vi.mock('@src/core/domains/debugger/handlers/breakpoint-exception', () => ({
   BreakpointExceptionHandlers: classFactory(ctorSpies.exception, breakpointException),
 }));
-vi.mock('@src/server/domains/debugger/handlers/xhr-breakpoint', () => ({
+vi.mock('@src/core/domains/debugger/handlers/xhr-breakpoint', () => ({
   XHRBreakpointHandlers: classFactory(ctorSpies.xhr, xhrBreakpoint),
 }));
-vi.mock('@src/server/domains/debugger/handlers/event-breakpoint', () => ({
+vi.mock('@src/core/domains/debugger/handlers/event-breakpoint', () => ({
   EventBreakpointHandlers: classFactory(ctorSpies.event, eventBreakpoint),
 }));
-vi.mock('@src/server/domains/debugger/handlers/watch-expressions', () => ({
+vi.mock('@src/core/domains/debugger/handlers/watch-expressions', () => ({
   WatchExpressionsHandlers: classFactory(ctorSpies.watch, watchExpressions),
 }));
-vi.mock('@src/server/domains/debugger/handlers/scope-inspection', () => ({
+vi.mock('@src/core/domains/debugger/handlers/scope-inspection', () => ({
   ScopeInspectionHandlers: classFactory(ctorSpies.scope, scopeInspection),
 }));
-vi.mock('@src/server/domains/debugger/handlers/blackbox-handlers', () => ({
+vi.mock('@src/core/domains/debugger/handlers/blackbox-handlers', () => ({
   BlackboxHandlers: classFactory(ctorSpies.blackbox, blackbox),
 }));
 
@@ -149,7 +149,7 @@ import {
   WatchExpressionsHandlers,
   ScopeInspectionHandlers,
   BlackboxHandlers,
-} from '@server/domains/debugger/handlers';
+} from '@core/domains/debugger/handlers';
 
 describe('DebuggerToolHandlers', () => {
   const debuggerManager = { id: 'dm' } as any;
