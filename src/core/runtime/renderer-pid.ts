@@ -41,7 +41,9 @@ function normalizeUrl(url: string | null | undefined): string | null {
   return trimmed.length > 0 && trimmed !== 'about:blank' ? trimmed : null;
 }
 
-function getRuntimeState(ctx?: RendererPidRuntimeContext | null): BrowserAttachRuntimeState | null {
+export function getBrowserAttachRuntimeState(
+  ctx?: RendererPidRuntimeContext | null,
+): BrowserAttachRuntimeState | null {
   if (!ctx || typeof ctx.getDomainInstance !== 'function') {
     return null;
   }
@@ -52,7 +54,7 @@ export async function resolveAttachedRendererPid(
   processManager: RendererPidProcessManager,
   ctx?: RendererPidRuntimeContext | null,
 ): Promise<number | null> {
-  const runtimeState = getRuntimeState(ctx);
+  const runtimeState = getBrowserAttachRuntimeState(ctx);
   const browserAttach = runtimeState?.getBrowserAttach();
   const cachedRendererPid = browserAttach?.rendererPid ?? null;
   if (cachedRendererPid && Number.isInteger(cachedRendererPid) && cachedRendererPid > 0) {

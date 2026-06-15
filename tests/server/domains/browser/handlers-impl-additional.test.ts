@@ -179,65 +179,65 @@ vi.mock('@src/modules/browser/CamoufoxBrowserManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/browser/handlers/browser-control', () => ({
+vi.mock('@src/core/domains/browser/handlers/browser-control', () => ({
   BrowserControlHandlers: classFactory(vi.fn(), browserControlMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/camoufox-browser', () => ({
+vi.mock('@src/core/domains/browser/handlers/camoufox-browser', () => ({
   CamoufoxBrowserHandlers: classFactory(vi.fn(), camoufoxBrowserMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/page-navigation', () => ({
+vi.mock('@src/core/domains/browser/handlers/page-navigation', () => ({
   PageNavigationHandlers: classFactory(vi.fn(), pageNavigationMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/page-interaction', () => ({
+vi.mock('@src/core/domains/browser/handlers/page-interaction', () => ({
   PageInteractionHandlers: classFactory(vi.fn(), pageInteractionMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/page-evaluation', () => ({
+vi.mock('@src/core/domains/browser/handlers/page-evaluation', () => ({
   PageEvaluationHandlers: classFactory(vi.fn(), pageEvaluationMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/page-data', () => ({
+vi.mock('@src/core/domains/browser/handlers/page-data', () => ({
   PageDataHandlers: classFactory(vi.fn(), pageDataMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/console-handlers', () => ({
+vi.mock('@src/core/domains/browser/handlers/console-handlers', () => ({
   ConsoleHandlers: classFactory(vi.fn(), consoleMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/script-management', () => ({
+vi.mock('@src/core/domains/browser/handlers/script-management', () => ({
   ScriptManagementHandlers: classFactory(vi.fn(), scriptManagementMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/captcha-handlers', () => ({
+vi.mock('@src/core/domains/browser/handlers/captcha-handlers', () => ({
   CaptchaHandlers: classFactory(vi.fn(), captchaMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/stealth-injection', () => ({
+vi.mock('@src/core/domains/browser/handlers/stealth-injection', () => ({
   StealthInjectionHandlers: classFactory(vi.fn(), stealthMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/framework-state', () => ({
+vi.mock('@src/core/domains/browser/handlers/framework-state', () => ({
   FrameworkStateHandlers: classFactory(vi.fn(), frameworkMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/indexeddb-dump', () => ({
+vi.mock('@src/core/domains/browser/handlers/indexeddb-dump', () => ({
   IndexedDBDumpHandlers: classFactory(vi.fn(), indexedMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/detailed-data', () => ({
+vi.mock('@src/core/domains/browser/handlers/detailed-data', () => ({
   DetailedDataHandlers: classFactory(vi.fn(), detailedDataHandlerMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/js-heap', () => ({
+vi.mock('@src/core/domains/browser/handlers/js-heap', () => ({
   JSHeapSearchHandlers: classFactory(vi.fn(), jsHeapMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/tab-workflow', () => ({
+vi.mock('@src/core/domains/browser/handlers/tab-workflow', () => ({
   TabWorkflowHandlers: classFactory(vi.fn(), tabWorkflowMocks),
 }));
-vi.mock('@src/server/domains/browser/handlers/human-behavior', () => ({
+vi.mock('@src/core/domains/browser/handlers/human-behavior', () => ({
   handleHumanMouse: (args: any, collector: any, pageController: any) =>
     humanMouseMock(args, collector, pageController),
   handleHumanScroll: (args: any, collector: any) => humanScrollMock(args, collector),
   handleHumanTyping: (args: any, collector: any, pageController: any) =>
     humanTypingMock(args, collector, pageController),
 }));
-vi.mock('@src/server/domains/browser/handlers/captcha-solver', () => ({
+vi.mock('@src/core/domains/browser/handlers/captcha-solver', () => ({
   handleCaptchaVisionSolve: (args: any, collector: any) => captchaVisionSolveMock(args, collector),
   handleWidgetChallengeSolve: (args: any, collector: any) =>
     widgetChallengeSolveMock(args, collector),
 }));
 
-import { BrowserToolHandlers } from '@server/domains/browser/handlers';
+import { BrowserToolHandlers } from '@core/domains/browser/handlers';
 
 class TestBrowserToolHandlers extends BrowserToolHandlers {
   public setActiveDriver(driver: 'chrome' | 'camoufox') {

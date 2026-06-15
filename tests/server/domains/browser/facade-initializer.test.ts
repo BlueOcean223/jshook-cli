@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock all handler classes and modules
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   AICaptchaDetector: vi.fn(),
   CamoufoxBrowserManager: vi.fn(),
   CodeCollector: vi.fn(),
@@ -53,63 +53,63 @@ const handlers = vi.hoisted(() => ({
     .mockImplementation((d: any) => ({ _type: 'detailedData', deps: d })),
 }));
 
-vi.mock('@server/domains/browser/handlers/browser-control', () => ({
+vi.mock('@core/domains/browser/handlers/browser-control', () => ({
   BrowserControlHandlers: handlers.BrowserControlHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/camoufox-browser', () => ({
+vi.mock('@core/domains/browser/handlers/camoufox-browser', () => ({
   CamoufoxBrowserHandlers: handlers.CamoufoxBrowserHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/page-navigation', () => ({
+vi.mock('@core/domains/browser/handlers/page-navigation', () => ({
   PageNavigationHandlers: handlers.PageNavigationHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/page-interaction', () => ({
+vi.mock('@core/domains/browser/handlers/page-interaction', () => ({
   PageInteractionHandlers: handlers.PageInteractionHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/page-evaluation', () => ({
+vi.mock('@core/domains/browser/handlers/page-evaluation', () => ({
   PageEvaluationHandlers: handlers.PageEvaluationHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/target-evaluation', () => ({
+vi.mock('@core/domains/browser/handlers/target-evaluation', () => ({
   TargetEvaluationHandlers: handlers.TargetEvaluationHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/target-control', () => ({
+vi.mock('@core/domains/browser/handlers/target-control', () => ({
   TargetControlHandlers: handlers.TargetControlHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/page-data', () => ({
+vi.mock('@core/domains/browser/handlers/page-data', () => ({
   PageDataHandlers: handlers.PageDataHandlers,
 }));
 
-vi.mock('@server/domains/browser/handlers/console-handlers', () => ({
+vi.mock('@core/domains/browser/handlers/console-handlers', () => ({
   ConsoleHandlers: handlers.ConsoleHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/script-management', () => ({
+vi.mock('@core/domains/browser/handlers/script-management', () => ({
   ScriptManagementHandlers: handlers.ScriptManagementHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/captcha-handlers', () => ({
+vi.mock('@core/domains/browser/handlers/captcha-handlers', () => ({
   CaptchaHandlers: handlers.CaptchaHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/stealth-injection', () => ({
+vi.mock('@core/domains/browser/handlers/stealth-injection', () => ({
   StealthInjectionHandlers: handlers.StealthInjectionHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/framework-state', () => ({
+vi.mock('@core/domains/browser/handlers/framework-state', () => ({
   FrameworkStateHandlers: handlers.FrameworkStateHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/indexeddb-dump', () => ({
+vi.mock('@core/domains/browser/handlers/indexeddb-dump', () => ({
   IndexedDBDumpHandlers: handlers.IndexedDBDumpHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/js-heap', () => ({
+vi.mock('@core/domains/browser/handlers/js-heap', () => ({
   JSHeapSearchHandlers: handlers.JSHeapSearchHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/tab-workflow', () => ({
+vi.mock('@core/domains/browser/handlers/tab-workflow', () => ({
   TabWorkflowHandlers: handlers.TabWorkflowHandlers,
 }));
-vi.mock('@server/domains/browser/handlers/detailed-data', () => ({
+vi.mock('@core/domains/browser/handlers/detailed-data', () => ({
   DetailedDataHandlers: handlers.DetailedDataHandlers,
 }));
 
 import {
   initializeBrowserHandlerModules,
   type BrowserHandlerModuleInitDeps,
-} from '@server/domains/browser/handlers/facade-initializer';
+} from '@core/domains/browser/handlers/facade-initializer';
 
 describe('initializeBrowserHandlerModules', () => {
   function makeDeps(): BrowserHandlerModuleInitDeps {

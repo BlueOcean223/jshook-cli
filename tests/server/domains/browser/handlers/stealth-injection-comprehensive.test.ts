@@ -44,7 +44,7 @@ const { injectAllMock, setRealisticUserAgentMock } = vi.hoisted(() => ({
   setRealisticUserAgentMock: vi.fn(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   StealthScripts: {
     injectAll: (page: unknown) => injectAllMock(page),
     setRealisticUserAgent: (page: unknown, platform: Platform) =>
@@ -83,7 +83,7 @@ import {
   getJitterOptions,
   createJitteredSession,
   resetFingerprintCacheForTesting,
-} from '@server/domains/browser/handlers/stealth-injection';
+} from '@core/domains/browser/handlers/stealth-injection';
 
 describe('StealthInjectionHandlers — comprehensive coverage', () => {
   const page = { id: 'page-1' };
@@ -228,7 +228,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       });
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -258,7 +258,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -289,7 +289,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -321,7 +321,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -357,7 +357,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -387,7 +387,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -412,7 +412,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -447,7 +447,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
         },
       }));
 
-      vi.doMock('@server/domains/shared/modules', () => ({
+      vi.doMock('@core/domains/shared/modules', () => ({
         StealthScripts: {
           injectAll: vi.fn().mockResolvedValue(undefined),
           setRealisticUserAgent: vi.fn(),
@@ -455,7 +455,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -468,7 +468,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       expect(body.fingerprintApplied).toBe(true);
 
       vi.doUnmock('@modules/stealth/FingerprintManager');
-      vi.doUnmock('@server/domains/shared/modules');
+      vi.doUnmock('@core/domains/shared/modules');
     });
 
     it('generates fingerprint when no active profile exists', async () => {
@@ -488,7 +488,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
         },
       }));
 
-      vi.doMock('@server/domains/shared/modules', () => ({
+      vi.doMock('@core/domains/shared/modules', () => ({
         StealthScripts: {
           injectAll: vi.fn().mockResolvedValue(undefined),
           setRealisticUserAgent: vi.fn(),
@@ -496,7 +496,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -510,7 +510,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       expect(injectFingerprintMock).toHaveBeenCalledWith(page, generatedProfile);
 
       vi.doUnmock('@modules/stealth/FingerprintManager');
-      vi.doUnmock('@server/domains/shared/modules');
+      vi.doUnmock('@core/domains/shared/modules');
     });
 
     it('falls back to stealth scripts when fingerprint injection fails', async () => {
@@ -526,7 +526,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
         },
       }));
 
-      vi.doMock('@server/domains/shared/modules', () => ({
+      vi.doMock('@core/domains/shared/modules', () => ({
         StealthScripts: {
           injectAll: vi.fn().mockResolvedValue(undefined),
           setRealisticUserAgent: vi.fn(),
@@ -534,7 +534,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -548,7 +548,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       expect(body.fingerprintApplied).toBe(false);
 
       vi.doUnmock('@modules/stealth/FingerprintManager');
-      vi.doUnmock('@server/domains/shared/modules');
+      vi.doUnmock('@core/domains/shared/modules');
     });
 
     it('skips fingerprint when FingerprintManager is not available', async () => {
@@ -562,7 +562,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
         },
       }));
 
-      vi.doMock('@server/domains/shared/modules', () => ({
+      vi.doMock('@core/domains/shared/modules', () => ({
         StealthScripts: {
           injectAll: vi.fn().mockResolvedValue(undefined),
           setRealisticUserAgent: vi.fn(),
@@ -570,7 +570,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       }));
 
       const { StealthInjectionHandlers: FreshHandlers } =
-        await import('@server/domains/browser/handlers/stealth-injection');
+        await import('@core/domains/browser/handlers/stealth-injection');
 
       const freshHandlers = new FreshHandlers({
         pageController: pageController as any,
@@ -583,7 +583,7 @@ describe('StealthInjectionHandlers — comprehensive coverage', () => {
       expect(body.fingerprintApplied).toBe(false);
 
       vi.doUnmock('@modules/stealth/FingerprintManager');
-      vi.doUnmock('@server/domains/shared/modules');
+      vi.doUnmock('@core/domains/shared/modules');
     });
   });
 

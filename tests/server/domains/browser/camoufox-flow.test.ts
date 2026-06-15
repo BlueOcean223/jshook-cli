@@ -11,7 +11,7 @@ const mockManager = vi.hoisted(() => ({
   constructorArgs: [] as any[],
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CamoufoxBrowserManager: class MockCamoufoxBrowserManager {
     constructor(config: any) {
       mockManager.constructorArgs.push(config);
@@ -25,7 +25,7 @@ vi.mock('@server/domains/shared/modules', () => ({
 import {
   handleCamoufoxLaunchFlow,
   handleCamoufoxNavigateFlow,
-} from '@server/domains/browser/handlers/camoufox-flow';
+} from '@core/domains/browser/handlers/camoufox-flow';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
 describe('camoufox-flow', () => {

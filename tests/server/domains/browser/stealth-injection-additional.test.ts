@@ -21,7 +21,7 @@ const { injectAllMock, setRealisticUserAgentMock } = vi.hoisted(() => ({
   setRealisticUserAgentMock: vi.fn<SetRealisticUserAgentFn>(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   StealthScripts: {
     injectAll: (page: any) => injectAllMock(page),
     setRealisticUserAgent: (page: any, platform: Platform) =>
@@ -29,7 +29,7 @@ vi.mock('@server/domains/shared/modules', () => ({
   },
 }));
 
-import { StealthInjectionHandlers } from '@server/domains/browser/handlers/stealth-injection';
+import { StealthInjectionHandlers } from '@core/domains/browser/handlers/stealth-injection';
 
 type StealthDeps = ConstructorParameters<typeof StealthInjectionHandlers>[0];
 type PageControllerStub = Pick<StealthDeps['pageController'], 'getPage'>;

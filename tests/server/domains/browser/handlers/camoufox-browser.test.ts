@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   mockGetBrowserServerEndpoint: vi.fn(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CamoufoxBrowserManager: function CamoufoxBrowserManagerMock() {
     return {
       launchAsServer: mocks.mockLaunchAsServer,
@@ -37,7 +37,7 @@ vi.mock('@utils/betterSqlite3', () => ({
 // Mock camoufox-js as available by default
 vi.mock('camoufox-js', () => ({}));
 
-import { CamoufoxBrowserHandlers } from '@server/domains/browser/handlers/camoufox-browser';
+import { CamoufoxBrowserHandlers } from '@core/domains/browser/handlers/camoufox-browser';
 
 interface CamoufoxServerLaunchResponse {
   success: boolean;

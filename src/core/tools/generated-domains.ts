@@ -35,7 +35,7 @@ export const generatedManifestLoaders = [
     depKey: 'browserHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/browser/manifest.js'),
+    load: () => import('../domains/browser/manifest.js'),
   },
   {
     domain: 'canvas',

@@ -7,14 +7,14 @@ const { injectAllMock, setRealisticUserAgentMock } = vi.hoisted(() => ({
   setRealisticUserAgentMock: vi.fn(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   StealthScripts: {
     injectAll: (...args: any[]) => injectAllMock(...args),
     setRealisticUserAgent: (...args: any[]) => setRealisticUserAgentMock(...args),
   },
 }));
 
-import { StealthInjectionHandlers } from '@server/domains/browser/handlers/stealth-injection';
+import { StealthInjectionHandlers } from '@core/domains/browser/handlers/stealth-injection';
 
 describe('StealthInjectionHandlers', () => {
   const page = { id: 'page-1' } as any;
