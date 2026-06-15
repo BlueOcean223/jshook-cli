@@ -91,7 +91,7 @@ export const generatedManifestLoaders = [
     depKey: 'graphqlHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/graphql/manifest.js'),
+    load: () => import('../domains/graphql/manifest.js'),
   },
   {
     domain: 'instrumentation',

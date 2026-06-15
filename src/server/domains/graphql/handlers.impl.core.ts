@@ -1,1 +1,1 @@
-export { GraphQLToolHandlers } from '@server/domains/graphql/handlers.impl.core.runtime';
+export * from '@core/domains/graphql/handlers.impl.core';
