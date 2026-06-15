@@ -1,2 +1,1 @@
-export * from './definitions';
-export * from './handlers.impl.core';
+export * from '@core/domains/coordination/state-board/index';

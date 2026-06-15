@@ -49,7 +49,7 @@ export const generatedManifestLoaders = [
     depKey: 'coordinationHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: ['sharedStateBoardHandlers'] as const,
-    load: () => import('../../server/domains/coordination/manifest.js'),
+    load: () => import('../domains/coordination/manifest.js'),
   },
   {
     domain: 'cross-domain',
