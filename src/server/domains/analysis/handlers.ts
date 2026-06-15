@@ -1,1 +1,1 @@
-export { CoreAnalysisHandlers } from '@server/domains/analysis/handlers.impl';
+export * from '@core/domains/analysis/handlers';

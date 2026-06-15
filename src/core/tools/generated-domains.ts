@@ -14,7 +14,7 @@ export const generatedManifestLoaders = [
     depKey: 'coreAnalysisHandlers',
     profiles: ['workflow', 'full', 'search'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/analysis/manifest.js'),
+    load: () => import('../domains/analysis/manifest.js'),
   },
   {
     domain: 'binary-instrument',
