@@ -7,8 +7,8 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Source baseline: copied into repo root as the initial transitional implementation.
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
-- Core-migrated domains: `adb-bridge`, `analysis`, `boringssl-inspector`, `coordination`, `dart-inspector`, `encoding`, `graphql`, `mojo-ipc`, `native-emulator`, `platform`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `transform`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
-- Tool registrations: about 459 tools. A lightweight manifest scan counts 451 direct `tool:` registrations plus re-exported domains such as `v8-inspector`.
+- Core-migrated domains: `adb-bridge`, `analysis`, `boringssl-inspector`, `coordination`, `dart-inspector`, `encoding`, `graphql`, `mojo-ipc`, `native-emulator`, `platform`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `transform`, `v8-inspector`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
+- Tool registrations: about 459 tools. A lightweight manifest scan counts 459 direct `tool:` registrations.
 - MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for non-migrated manifests and stateful handlers.
 
 ## Risk buckets
@@ -50,7 +50,7 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 | syscall-hook | `syscall-hook` | full | `syscallHookHandlers` | - | 7 | D |
 | trace | `trace` | full | `traceHandlers` | - | 9 | C |
 | transform | `transform` | full | `transformHandlers` | - | 7 | A |
-| v8-inspector | `v8-inspector` | workflow, full | `v8InspectorHandlers` | - | re-exported | D |
+| v8-inspector | `v8-inspector` | workflow, full | `v8InspectorHandlers` | - | 8 | D |
 | wasm | `wasm` | full | `wasmHandlers` | - | 12 | D |
 | workflow | `workflow` | workflow, full | `workflowHandlers` | `macroHandlers` | 9 | B |
 

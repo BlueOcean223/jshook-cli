@@ -203,7 +203,7 @@ export const generatedManifestLoaders = [
     depKey: 'v8InspectorHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/v8-inspector/manifest.js'),
+    load: () => import('../domains/v8-inspector/manifest.js'),
   },
   {
     domain: 'wasm',

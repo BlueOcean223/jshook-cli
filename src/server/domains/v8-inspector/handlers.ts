@@ -1,2 +1,2 @@
-export { V8InspectorHandlers } from '@server/domains/v8-inspector/handlers/impl';
-export type { V8InspectorDomainDependencies } from '@server/domains/v8-inspector/handlers/impl';
+export { V8InspectorHandlers } from '@core/domains/v8-inspector/handlers';
+export type { V8InspectorDomainDependencies } from '@core/domains/v8-inspector/handlers';

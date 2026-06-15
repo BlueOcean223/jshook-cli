@@ -1,6 +1,4 @@
-export { V8InspectorHandlers } from './impl';
-export type { V8InspectorDomainDependencies } from './impl';
-export { default } from './impl';
+export * from '@core/domains/v8-inspector/handlers';
 export {
   clearSnapshotCache,
   getSnapshot,
@@ -8,6 +6,6 @@ export {
   storeSnapshot,
   handleHeapSnapshotCapture,
   handleHeapSearch,
-} from './heap-snapshot';
-export { handleBytecodeExtract } from './bytecode-extract';
-export { handleJitInspect } from './jit-inspect';
+} from '@core/domains/v8-inspector/handlers/heap-snapshot';
+export { handleBytecodeExtract } from '@core/domains/v8-inspector/handlers/bytecode-extract';
+export { handleJitInspect } from '@core/domains/v8-inspector/handlers/jit-inspect';

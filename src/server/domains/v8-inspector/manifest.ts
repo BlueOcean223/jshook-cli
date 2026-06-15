@@ -1,2 +1,2 @@
-export { default, V8InspectorHandlers } from './handlers/impl';
-export type { V8InspectorDomainDependencies } from './handlers/impl';
+export { default, V8InspectorHandlers } from '@core/domains/v8-inspector/manifest';
+export type { V8InspectorDomainDependencies } from '@core/domains/v8-inspector/manifest';
