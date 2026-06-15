@@ -1,2 +1,1 @@
-export { syscallHookToolDefinitions } from './definitions';
-export { SyscallHookHandlers } from './handlers';
+export * from '@core/domains/syscall-hook/index';

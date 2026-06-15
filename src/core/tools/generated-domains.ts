@@ -119,7 +119,7 @@ export const generatedManifestLoaders = [
     depKey: 'mojoIpcHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/mojo-ipc/manifest.js'),
+    load: () => import('../domains/mojo-ipc/manifest.js'),
   },
   {
     domain: 'native-emulator',
@@ -161,7 +161,7 @@ export const generatedManifestLoaders = [
     depKey: 'proxyHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/proxy/manifest.js'),
+    load: () => import('../domains/proxy/manifest.js'),
   },
   {
     domain: 'sourcemap',
@@ -182,7 +182,7 @@ export const generatedManifestLoaders = [
     depKey: 'syscallHookHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/syscall-hook/manifest.js'),
+    load: () => import('../domains/syscall-hook/manifest.js'),
   },
   {
     domain: 'trace',

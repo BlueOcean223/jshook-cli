@@ -1,1 +1,1 @@
-export { MojoIPCHandlers } from './handlers.impl';
+export * from '@core/domains/mojo-ipc/handlers';

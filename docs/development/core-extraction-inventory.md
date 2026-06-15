@@ -7,7 +7,7 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Source baseline: copied into repo root as the initial transitional implementation.
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
-- Core-migrated domains: `adb-bridge`, `analysis`, `coordination`, `dart-inspector`, `encoding`, `graphql`, `protocol-analysis`, `sourcemap`, `streaming`, and `transform` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
+- Core-migrated domains: `adb-bridge`, `analysis`, `coordination`, `dart-inspector`, `encoding`, `graphql`, `mojo-ipc`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, and `transform` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
 - Tool registrations: about 459 tools. A lightweight manifest scan counts 451 direct `tool:` registrations plus re-exported domains such as `v8-inspector`.
 - MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for non-migrated manifests and stateful handlers.
 

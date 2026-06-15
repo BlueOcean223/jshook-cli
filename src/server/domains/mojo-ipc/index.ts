@@ -1,3 +1,1 @@
-export * from './definitions';
-export { MojoIPCHandlers } from './handlers';
-export { default } from './manifest';
+export * from '@core/domains/mojo-ipc/index';

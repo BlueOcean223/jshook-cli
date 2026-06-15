@@ -1,1 +1,1 @@
-export { SyscallHookHandlers } from './handlers.impl';
+export * from '@core/domains/syscall-hook/handlers';
