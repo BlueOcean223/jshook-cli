@@ -210,7 +210,7 @@ export const generatedManifestLoaders = [
     depKey: 'wasmHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/wasm/manifest.js'),
+    load: () => import('../domains/wasm/manifest.js'),
   },
   {
     domain: 'workflow',

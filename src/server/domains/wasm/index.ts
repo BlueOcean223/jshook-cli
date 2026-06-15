@@ -1,2 +1,1 @@
-export { wasmTools } from '@server/domains/wasm/definitions';
-export { WasmToolHandlers } from '@server/domains/wasm/handlers';
+export * from '@core/domains/wasm/index';

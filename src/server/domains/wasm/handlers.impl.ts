@@ -1,1 +1,1 @@
-export { WasmToolHandlers } from './handlers.impl.core';
+export * from '@core/domains/wasm/handlers.impl';
