@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
   externalRunnerCtor: vi.fn(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   ToolRegistry: function ToolRegistryMock() {
     mocks.toolRegistryCtor();
   },
@@ -35,7 +35,7 @@ vi.mock('@server/domains/shared/modules', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/platform/handlers/miniapp-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/miniapp-handlers', () => ({
   MiniappHandlers: function MiniappHandlersMock(_runner: any, _collector: any) {
     return {
       ...mocks.miniapp,
@@ -43,7 +43,7 @@ vi.mock('@src/server/domains/platform/handlers/miniapp-handlers', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/platform/handlers/electron-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/electron-handlers', () => ({
   ElectronHandlers: function ElectronHandlersMock(_collector: any) {
     return {
       ...mocks.electron,
@@ -51,29 +51,29 @@ vi.mock('@src/server/domains/platform/handlers/electron-handlers', () => ({
   },
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-userdata-handler', () => ({
+vi.mock('@core/domains/platform/handlers/electron-userdata-handler', () => ({
   handleElectronScanUserdata: mocks.topLevel.handleElectronScanUserdata,
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-fuse-handler', () => ({
+vi.mock('@core/domains/platform/handlers/electron-fuse-handler', () => ({
   handleElectronCheckFuses: mocks.topLevel.handleElectronCheckFuses,
   handleElectronPatchFuses: mocks.topLevel.handleElectronPatchFuses,
 }));
 
-vi.mock('@server/domains/platform/handlers/v8-bytecode-handler', () => ({
+vi.mock('@core/domains/platform/handlers/v8-bytecode-handler', () => ({
   handleV8BytecodeDecompile: mocks.topLevel.handleV8BytecodeDecompile,
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-dual-cdp', () => ({
+vi.mock('@core/domains/platform/handlers/electron-dual-cdp', () => ({
   handleElectronLaunchDebug: mocks.topLevel.handleElectronLaunchDebug,
   handleElectronDebugStatus: mocks.topLevel.handleElectronDebugStatus,
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-ipc-sniffer', () => ({
+vi.mock('@core/domains/platform/handlers/electron-ipc-sniffer', () => ({
   handleElectronIPCSniff: mocks.topLevel.handleElectronIPCSniff,
 }));
 
-vi.mock('@server/domains/platform/handlers/capabilities', () => ({
+vi.mock('@core/domains/platform/handlers/capabilities', () => ({
   handlePlatformCapabilities: mocks.topLevel.handlePlatformCapabilities,
 }));
 

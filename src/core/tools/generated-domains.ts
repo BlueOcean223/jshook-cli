@@ -140,7 +140,7 @@ export const generatedManifestLoaders = [
     depKey: 'platformHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/platform/manifest.js'),
+    load: () => import('../domains/platform/manifest.js'),
   },
   {
     domain: 'process',

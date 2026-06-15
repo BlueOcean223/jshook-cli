@@ -14,7 +14,7 @@ vi.mock('node:fs/promises', () => ({
   readFile: mockReadFile,
 }));
 
-vi.mock('@server/domains/platform/handlers/platform-utils', () => ({
+vi.mock('@core/domains/platform/handlers/platform-utils', () => ({
   toTextResponse: (payload: Record<string, unknown>) => ({
     content: [{ type: 'text', text: JSON.stringify(payload) }],
   }),

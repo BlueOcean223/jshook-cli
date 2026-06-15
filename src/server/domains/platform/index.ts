@@ -1,2 +1,1 @@
-export { platformTools } from '@server/domains/platform/definitions';
-export { PlatformToolHandlers } from '@server/domains/platform/handlers';
+export * from '@core/domains/platform/index';

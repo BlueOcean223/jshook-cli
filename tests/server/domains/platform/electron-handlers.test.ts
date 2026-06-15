@@ -34,7 +34,7 @@ vi.mock('node:fs/promises', () => ({
   stat: mocks.stat,
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-asar-helpers', () => ({
+vi.mock('@core/domains/platform/handlers/electron-asar-helpers', () => ({
   parseAsarBuffer: mocks.parseAsarBuffer,
   parseBrowserWindowHints: mocks.parseBrowserWindowHints,
   readAsarEntryText: mocks.readAsarEntryText,
