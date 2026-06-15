@@ -1,1 +1,1 @@
-export { ADBBridgeHandlers } from './handlers.impl';
+export * from '@core/domains/adb-bridge/handlers';

@@ -1,3 +1,1 @@
-export * from './definitions';
-export { ADBBridgeHandlers } from './handlers';
-export { default } from './manifest';
+export * from '@core/domains/adb-bridge/index';

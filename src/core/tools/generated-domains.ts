@@ -7,7 +7,7 @@ export const generatedManifestLoaders = [
     depKey: 'adbBridgeHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/adb-bridge/manifest.js'),
+    load: () => import('../domains/adb-bridge/manifest.js'),
   },
   {
     domain: 'core',
@@ -63,7 +63,7 @@ export const generatedManifestLoaders = [
     depKey: 'dartInspectorHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/dart-inspector/manifest.js'),
+    load: () => import('../domains/dart-inspector/manifest.js'),
   },
   {
     domain: 'debugger',

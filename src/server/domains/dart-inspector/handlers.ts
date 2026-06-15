@@ -1,1 +1,1 @@
-export * from '@server/domains/dart-inspector/handlers.impl';
+export * from '@core/domains/dart-inspector/handlers';
