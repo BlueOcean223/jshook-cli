@@ -154,7 +154,7 @@ export const generatedManifestLoaders = [
     depKey: 'protocolAnalysisHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/protocol-analysis/manifest.js'),
+    load: () => import('../domains/protocol-analysis/manifest.js'),
   },
   {
     domain: 'proxy',

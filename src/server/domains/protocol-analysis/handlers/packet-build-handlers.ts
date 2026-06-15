@@ -1,7 +1,1 @@
-/**
- * ProtocolAnalysisPacketBuildHandlers — thin facade over packet build handlers.
- */
-
-import { ProtocolAnalysisChecksumHandlers } from './checksum-handlers';
-
-export class ProtocolAnalysisPacketBuildHandlers extends ProtocolAnalysisChecksumHandlers {}
+export * from '@core/domains/protocol-analysis/handlers/packet-build-handlers';

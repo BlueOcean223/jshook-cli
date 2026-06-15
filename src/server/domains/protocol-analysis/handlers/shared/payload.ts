@@ -1,3 +1,1 @@
-export * from './payload/core';
-export * from './payload/template';
-export * from './payload/mutation';
+export * from '@core/domains/protocol-analysis/handlers/shared/payload';
