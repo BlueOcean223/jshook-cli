@@ -42,7 +42,7 @@ export const generatedManifestLoaders = [
     depKey: 'canvasHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: ['skiaCaptureHandlers'] as const,
-    load: () => import('../../server/domains/canvas/manifest.js'),
+    load: () => import('../domains/canvas/manifest.js'),
   },
   {
     domain: 'coordination',

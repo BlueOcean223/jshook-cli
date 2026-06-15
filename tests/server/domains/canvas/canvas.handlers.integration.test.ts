@@ -149,7 +149,7 @@ const resolveAdapterMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock('@server/domains/canvas/handlers/shared', () => ({
+vi.mock('@core/domains/canvas/handlers/shared', () => ({
   // @ts-expect-error
   fingerprintCanvas: async (...args: Parameters<typeof mockRegistry.fingerprintCanvasMock>) =>
     // @ts-expect-error

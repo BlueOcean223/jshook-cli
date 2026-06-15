@@ -82,7 +82,7 @@ function normalizeMockDetection(result: unknown): {
 // All mock state lives inside the vi.mock factory (runs after module-level code).
 // Tests access the mock via vi.mocked() to configure per-test behavior.
 
-vi.mock('@server/domains/canvas/handlers/shared', () => {
+vi.mock('@core/domains/canvas/handlers/shared', () => {
   const fpControl = vi.fn(async (pageController: PageController) => {
     const result = await pageController.evaluate('__mock_canvas_fingerprint__');
     if (Array.isArray(result)) {

@@ -133,7 +133,7 @@ vi.mock('@core/domains/shared/registry', async (importOriginal) => {
 
 // ── Mock DebuggerManager from shared modules ───────────────────────────────────
 
-vi.mock('@server/domains/shared/modules', () => {
+vi.mock('@core/domains/shared/modules', () => {
   return {
     DebuggerManager: function () {
       return createDebuggerManagerMock();
@@ -153,7 +153,7 @@ vi.mock('@modules/trace/TraceRecorder', () => {
 
 // ── Mock ReverseEvidenceGraph ─────────────────────────────────────────────────
 
-vi.mock('@server/evidence/ReverseEvidenceGraph', () => {
+vi.mock('@core/evidence/ReverseEvidenceGraph', () => {
   return {
     ReverseEvidenceGraph: function () {
       return createEvidenceStoreMock();
@@ -183,7 +183,7 @@ function MockCanvasToolHandlers(_deps: unknown) {
   return mockCanvasToolHandlersInstance;
 }
 
-vi.mock('@server/domains/canvas/handlers', () => ({
+vi.mock('@core/domains/canvas/handlers', () => ({
   CanvasToolHandlers: MockCanvasToolHandlers,
 }));
 

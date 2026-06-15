@@ -1,4 +1,1 @@
-export * from './definitions';
-export { CanvasToolHandlers } from './handlers';
-export { skiaTools, skiaCaptureTools } from './skia/definitions';
-export { SkiaCaptureHandlers } from './skia';
+export * from '@core/domains/canvas/index';

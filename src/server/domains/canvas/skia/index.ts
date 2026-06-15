@@ -1,1 +1,1 @@
-export { SkiaCaptureHandlers } from './impl';
+export * from '@core/domains/canvas/skia/index';
