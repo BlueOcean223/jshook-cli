@@ -1,4 +1,4 @@
-import type { MCPServerContext } from '@server/domains/shared/registry';
+import type { CoreDomainContext } from '@core/domains/shared/registry';
 import { asJsonResponse } from '@server/domains/shared/response';
 import { argBool, argString } from '@server/domains/shared/parse-args';
 import type { ToolResponse } from '@server/types';
@@ -34,7 +34,7 @@ const V5_DOMAIN_NAMES = [
 
 export class CrossDomainWorkflowClassifier {
   constructor(
-    private readonly ctx: MCPServerContext,
+    private readonly ctx: CoreDomainContext,
     private readonly evidenceBridgeReady: boolean,
   ) {}
 

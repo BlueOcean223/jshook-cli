@@ -9,7 +9,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { COORDINATION_GOTO_TIMEOUT_MS } from '@src/constants';
-import type { MCPServerContext } from '@server/domains/shared/registry';
+import type { CoreDomainContext } from '@core/domains/shared/registry';
 export * from './definitions';
 export { sharedStateBoardTools } from './state-board/definitions';
 export { SharedStateBoardHandlers } from './state-board';
@@ -47,9 +47,9 @@ export interface SessionInsight {
 export class CoordinationHandlers {
   private readonly handoffs = new Map<string, TaskHandoff>();
   private readonly insights: SessionInsight[] = [];
-  private readonly ctx: MCPServerContext;
+  private readonly ctx: CoreDomainContext;
 
-  constructor(ctx: MCPServerContext) {
+  constructor(ctx: CoreDomainContext) {
     this.ctx = ctx;
   }
 

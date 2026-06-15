@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { binaryInstrumentTools } from './definitions';
 import { apkPackerTools } from './apk-packer/definitions';
 import { binarySecretsTools } from './secrets/definitions';
@@ -85,13 +85,13 @@ const allRegistrations = [
   ...binarySecretsRegistrations,
 ];
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { BinaryInstrumentHandlers } = await import('./handlers');
   const { GhidraAnalyzer, HookGenerator } = await import('@modules/binary-instrument');
 
   let handlers = ctx.getDomainInstance<H>(DEP_KEY);
   if (!handlers) {
-    handlers = new BinaryInstrumentHandlers(ctx, new GhidraAnalyzer(), new HookGenerator());
+    handlers = new BinaryInstrumentHandlers(ctx as any, new GhidraAnalyzer(), new HookGenerator());
     ctx.setDomainInstance(DEP_KEY, handlers);
   }
 

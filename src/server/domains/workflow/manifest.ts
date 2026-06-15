@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { workflowToolDefinitions } from '@server/domains/workflow/definitions';
 import { macroTools } from '@server/domains/workflow/macro/definitions';
 import type { WorkflowHandlers } from '@server/domains/workflow/index';
@@ -42,7 +42,7 @@ const macroRegistrations = defineMethodRegistrations<M, (typeof macroTools)[numb
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { WorkflowHandlers } = await import('@server/domains/workflow/index');
   const { MacroToolHandlers } = await import('@server/domains/workflow/macro');
   await ensureBrowserCore(ctx);
@@ -55,13 +55,13 @@ async function ensure(ctx: MCPServerContext): Promise<H> {
     ctx.workflowHandlers = new WorkflowHandlers({
       browserHandlers: browserHandlers!,
       advancedHandlers: advancedHandlers!,
-      serverContext: ctx,
+      serverContext: ctx as any,
     });
   }
 
   // Macro handlers (merged from the former macro domain)
   if (!ctx.macroHandlers) {
-    ctx.macroHandlers = new MacroToolHandlers(ctx);
+    ctx.macroHandlers = new MacroToolHandlers(ctx as any);
   }
 
   return ctx.workflowHandlers;

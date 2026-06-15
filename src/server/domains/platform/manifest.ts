@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { platformTools } from '@server/domains/platform/definitions';
 import type { PlatformToolHandlers } from '@server/domains/platform/index';
 
@@ -29,7 +29,7 @@ const registrations = defineMethodRegistrations<H, (typeof platformTools)[number
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CodeCollector } = await import('@server/domains/shared/modules/collector');
   const { PlatformToolHandlers } = await import('@server/domains/platform/index');
   if (!ctx.collector) {

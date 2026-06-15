@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { TRACE_TOOLS } from '@server/domains/trace/definitions.tools';
 import type { TraceToolHandlers } from '@server/domains/trace/handlers';
 
@@ -24,7 +24,7 @@ const registrations = defineMethodRegistrations<H, (typeof TRACE_TOOLS)[number][
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { TraceRecorder } = await import('@modules/trace/TraceRecorder');
   const { TraceToolHandlers } = await import('@server/domains/trace/handlers');
   if (!ctx.traceRecorder || !ctx.traceHandlers) {
@@ -32,7 +32,7 @@ async function ensure(ctx: MCPServerContext): Promise<H> {
       ctx.traceRecorder = new TraceRecorder();
     }
     if (!ctx.traceHandlers) {
-      ctx.traceHandlers = new TraceToolHandlers(ctx.traceRecorder, ctx);
+      ctx.traceHandlers = new TraceToolHandlers(ctx.traceRecorder, ctx as any);
     }
   }
   return ctx.traceHandlers!;

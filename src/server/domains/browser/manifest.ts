@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { browserTools, advancedBrowserToolDefinitions } from '@server/domains/browser/definitions';
 import type { BrowserToolHandlers } from '@server/domains/browser/index';
 import { getRuntimeState } from '@server/runtime/ServerRuntimeState';
@@ -86,7 +86,7 @@ const registrations = defineMethodRegistrations<H, (typeof toolDefinitions)[numb
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { BrowserToolHandlers } = await import('@server/domains/browser/index');
   await ensureBrowserCore(ctx);
 
@@ -114,7 +114,7 @@ async function ensure(ctx: MCPServerContext): Promise<H> {
       () => coordinator.getCurrentSessionId(),
       coordinator,
       (snapshot) => {
-        getRuntimeState(ctx)?.setBrowserAttach(snapshot);
+        getRuntimeState(ctx as any)?.setBrowserAttach(snapshot);
       },
     );
   }

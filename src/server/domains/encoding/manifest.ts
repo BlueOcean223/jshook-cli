@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { encodingTools } from '@server/domains/encoding/definitions';
 import type { EncodingToolHandlers } from '@server/domains/encoding/index';
 
@@ -24,7 +24,7 @@ const registrations = defineMethodRegistrations<H, (typeof encodingTools)[number
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { EncodingToolHandlers } = await import('@server/domains/encoding/index');
   await ensureBrowserCore(ctx);
   if (!ctx.encodingHandlers) {

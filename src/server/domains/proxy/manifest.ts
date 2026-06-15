@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { PROXY_TOOLS } from '@server/domains/proxy/definitions';
 import type { ProxyHandlers } from '@server/domains/proxy/index';
 
@@ -23,7 +23,7 @@ const registrations = defineMethodRegistrations<H, (typeof PROXY_TOOLS)[number][
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { ProxyHandlers } = await import('@server/domains/proxy/index');
   if (!ctx.proxyHandlers) {
     ctx.proxyHandlers = new ProxyHandlers();

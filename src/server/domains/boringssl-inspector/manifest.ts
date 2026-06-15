@@ -1,8 +1,8 @@
 import { boringsslInspectorTools } from '@server/domains/boringssl-inspector/definitions';
 import type { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/handlers';
 import { asToolResponse } from '@server/domains/shared/response';
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 
 const DOMAIN = 'boringssl-inspector' as const;
 const DEP_KEY = 'boringsslInspectorHandlers' as const;
@@ -51,7 +51,7 @@ const registrations = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { BoringsslInspectorHandlers } =
     await import('@server/domains/boringssl-inspector/handlers');
   const { TLSKeyLogExtractor } = await import('@modules/boringssl-inspector');

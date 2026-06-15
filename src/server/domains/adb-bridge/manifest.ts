@@ -1,6 +1,6 @@
-import type { MCPServerContext } from '@server/MCPServer.context';
-import type { DomainManifest, ToolRegistration } from '@server/registry/contracts';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { CoreDomainContext } from '@core/domains/shared/registry';
+import type { DomainManifest, ToolRegistration } from '@core/tools/contracts';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { adbBridgeTools } from './definitions';
 import type { ADBBridgeHandlers } from './handlers';
 
@@ -31,7 +31,7 @@ const registrations: ToolRegistration[] = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<ADBBridgeHandlers> {
+async function ensure(ctx: CoreDomainContext): Promise<ADBBridgeHandlers> {
   const { ADBBridgeHandlers } = await import('./handlers');
   const existingHandlers = ctx.getDomainInstance<ADBBridgeHandlers>(DEP_KEY);
   if (existingHandlers) {

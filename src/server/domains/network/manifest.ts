@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { advancedTools } from '@server/domains/network/definitions';
 import type { AdvancedToolHandlers } from '@server/domains/network/index';
 
@@ -75,7 +75,7 @@ const RAW_NETWORK_TOOLS = new Set([
   'dns_bulk_resolve',
 ]);
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { AdvancedToolHandlers } = await import('@server/domains/network/index');
 
   // Skip browser-core initialization if only raw tools are being activated

@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { debuggerTools } from '@server/domains/debugger/definitions';
 import { antidebugTools } from '@server/domains/debugger/antidebug/definitions';
 import type { DebuggerToolHandlers } from '@server/domains/debugger/index';
@@ -54,7 +54,7 @@ const registrations = [
   }),
 ];
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { DebuggerManager, RuntimeInspector } = await import('@server/domains/shared/modules');
   const { DebuggerToolHandlers } = await import('@server/domains/debugger/index');
   await ensureBrowserCore(ctx);

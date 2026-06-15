@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { syscallHookToolDefinitions } from '@server/domains/syscall-hook/definitions';
 import type { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers';
 
@@ -27,7 +27,7 @@ const registrations = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<SyscallHookHandlers> {
+async function ensure(ctx: CoreDomainContext): Promise<SyscallHookHandlers> {
   const { SyscallHookHandlers } = await import('@server/domains/syscall-hook/handlers');
   const existing = ctx.getDomainInstance<SyscallHookHandlers>(DEP_KEY);
   if (existing) {

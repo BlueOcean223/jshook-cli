@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { instrumentationTools } from '@server/domains/instrumentation/definitions';
 import { aiHookTools, hookPresetTools } from '@server/domains/instrumentation/hooks/definitions';
 import { evidenceTools } from '@server/domains/instrumentation/evidence/definitions';
@@ -90,7 +90,7 @@ interface NetworkReplayHandlerLike {
   handleNetworkReplayRequest(args: Record<string, unknown>): Promise<ToolResponse>;
 }
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { ReverseEvidenceGraph } = await import('@server/evidence/ReverseEvidenceGraph');
   const { InstrumentationSessionManager } =
     await import('@server/instrumentation/InstrumentationSession');

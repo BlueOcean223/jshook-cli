@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { processToolDefinitions } from '@server/domains/process/definitions';
 import type { ProcessToolHandlers } from '@server/domains/process/index';
 
@@ -14,10 +14,10 @@ const EFFECTIVE_PLATFORM =
     ? process.env.JSHOOK_REGISTRY_PLATFORM
     : process.platform;
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { ProcessToolHandlers } = await import('@server/domains/process/index');
 
-  if (!ctx.processHandlers) ctx.processHandlers = new ProcessToolHandlers(ctx);
+  if (!ctx.processHandlers) ctx.processHandlers = new ProcessToolHandlers(ctx as any);
   return ctx.processHandlers;
 }
 

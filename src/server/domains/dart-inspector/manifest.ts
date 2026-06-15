@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { dartInspectorTools } from '@server/domains/dart-inspector/definitions';
 import type { DartInspectorHandlers } from '@server/domains/dart-inspector/index';
 
@@ -22,7 +22,7 @@ const registrations = defineMethodRegistrations<H, (typeof dartInspectorTools)[n
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { DartInspectorHandlers } = await import('@server/domains/dart-inspector/index');
   if (!ctx.dartInspectorHandlers) {
     ctx.dartInspectorHandlers = new DartInspectorHandlers();

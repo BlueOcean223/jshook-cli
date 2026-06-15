@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { wasmTools } from '@server/domains/wasm/definitions';
 import type { WasmToolHandlers } from '@server/domains/wasm/index';
 
@@ -27,7 +27,7 @@ const registrations = defineMethodRegistrations<H, (typeof wasmTools)[number]['n
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CodeCollector } = await import('@server/domains/shared/modules/collector');
   const { WasmToolHandlers } = await import('@server/domains/wasm/index');
   if (!ctx.collector) {

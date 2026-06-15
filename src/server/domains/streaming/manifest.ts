@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { streamingTools } from '@server/domains/streaming/definitions';
 import type { StreamingToolHandlers } from '@server/domains/streaming/index';
 
@@ -24,7 +24,7 @@ const registrations = defineMethodRegistrations<H, (typeof streamingTools)[numbe
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { StreamingToolHandlers } = await import('@server/domains/streaming/index');
 
   await ensureBrowserCore(ctx);

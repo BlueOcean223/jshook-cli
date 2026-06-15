@@ -1,9 +1,9 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
 import {
   defineMethodRegistrations,
   ensureBrowserCore,
   toolLookup,
-} from '@server/domains/shared/registry';
+} from '@core/domains/shared/registry';
 import { canvasTools } from '@server/domains/canvas/definitions';
 import { skiaTools } from '@server/domains/canvas/skia/definitions';
 import type { CanvasToolHandlers } from '@server/domains/canvas/handlers';
@@ -41,7 +41,7 @@ const skiaRegistrations = defineMethodRegistrations<SK, (typeof skiaTools)[numbe
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { DebuggerManager } = await import('@server/domains/shared/modules');
   const { TraceRecorder } = await import('@modules/trace/TraceRecorder');
   const { ReverseEvidenceGraph } = await import('@server/evidence/ReverseEvidenceGraph');

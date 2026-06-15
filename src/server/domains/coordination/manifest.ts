@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { coordinationTools } from '@server/domains/coordination/definitions';
 import { sharedStateBoardTools } from '@server/domains/coordination/state-board/definitions';
 import type { CoordinationHandlers } from '@server/domains/coordination/index';
@@ -41,7 +41,7 @@ const stateBoardRegistrations = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CoordinationHandlers, SharedStateBoardHandlers } =
     await import('@server/domains/coordination/index');
   if (!ctx.coordinationHandlers) {

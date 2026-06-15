@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { asToolResponse } from '@server/domains/shared/response';
 import { protocolAnalysisTools } from './definitions';
 import type { ProtocolAnalysisHandlers } from './handlers';
@@ -33,7 +33,7 @@ const registrations = defineMethodRegistrations<H, (typeof protocolAnalysisTools
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { ProtocolAnalysisHandlers } = await import('./handlers');
   const existing = ctx.getDomainInstance<H>(DEP_KEY);
   if (existing) {

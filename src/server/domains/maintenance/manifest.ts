@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import {
   tokenBudgetTools,
   cacheTools,
@@ -120,7 +120,7 @@ const sandboxRegistrations = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CoreMaintenanceHandlers, ExtensionManagementHandlers, SandboxToolHandlers } =
     await import('@server/domains/maintenance/index');
   if (!ctx.coreMaintenanceHandlers || !ctx.extensionManagementHandlers || !ctx.sandboxHandlers) {
@@ -131,10 +131,10 @@ async function ensure(ctx: MCPServerContext): Promise<H> {
       });
     }
     if (!ctx.extensionManagementHandlers) {
-      ctx.extensionManagementHandlers = new ExtensionManagementHandlers(ctx);
+      ctx.extensionManagementHandlers = new ExtensionManagementHandlers(ctx as any);
     }
     if (!ctx.sandboxHandlers) {
-      ctx.sandboxHandlers = new SandboxToolHandlers(ctx);
+      ctx.sandboxHandlers = new SandboxToolHandlers(ctx as any);
     }
   }
   return ctx.coreMaintenanceHandlers;

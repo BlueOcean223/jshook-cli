@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { mojoIpcTools } from './definitions';
 import type { MojoIPCHandlers } from './index';
 
@@ -21,7 +21,7 @@ const registrations = defineMethodRegistrations<H, (typeof mojoIpcTools)[number]
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { MojoIPCHandlers } = await import('./index');
   const existingHandlers = ctx.getDomainInstance<H>(DEP_KEY);
   if (existingHandlers) {

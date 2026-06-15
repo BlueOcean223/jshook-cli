@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { crossDomainToolDefinitions } from './definitions';
 import type { CrossDomainHandlers, CrossDomainWorkflowClassifier } from './handlers';
 import type { CrossDomainEvidenceBridge } from './handlers/evidence-graph-bridge';
@@ -27,7 +27,7 @@ const registrations = defineMethodRegistrations<
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<CrossDomainHandlers> {
+async function ensure(ctx: CoreDomainContext): Promise<CrossDomainHandlers> {
   const { ReverseEvidenceGraph } = await import('@server/evidence/ReverseEvidenceGraph');
   const { CrossDomainEvidenceBridge } = await import('./handlers/evidence-graph-bridge');
   const { CrossDomainWorkflowClassifier, CrossDomainHandlers } = await import('./handlers');

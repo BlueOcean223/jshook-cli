@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { graphqlTools } from '@server/domains/graphql/definitions';
 import type { GraphQLToolHandlers } from '@server/domains/graphql/index';
 
@@ -21,7 +21,7 @@ const registrations = defineMethodRegistrations<H, (typeof graphqlTools)[number]
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CodeCollector, ConsoleMonitor } =
     await import('@server/domains/shared/modules/collector');
   const { GraphQLToolHandlers } = await import('@server/domains/graphql/index');

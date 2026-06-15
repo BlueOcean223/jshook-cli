@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { defineMethodRegistrations, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
 import { transformTools } from '@server/domains/transform/definitions';
 import type { TransformToolHandlers } from '@server/domains/transform/index';
 
@@ -22,7 +22,7 @@ const registrations = defineMethodRegistrations<H, (typeof transformTools)[numbe
   ],
 });
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { CodeCollector } = await import('@server/domains/shared/modules/collector');
   const { TransformToolHandlers } = await import('@server/domains/transform/index');
   if (!ctx.collector) {

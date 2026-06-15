@@ -1,5 +1,5 @@
-import type { DomainManifest, MCPServerContext } from '@server/domains/shared/registry';
-import { ensureBrowserCore, toolLookup } from '@server/domains/shared/registry';
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { ensureBrowserCore, toolLookup } from '@core/domains/shared/registry';
 import { coreTools } from '@server/domains/analysis/definitions';
 import type { CoreAnalysisHandlers } from '@server/domains/analysis/index';
 import { LLMDeobfuscator } from '@modules/deobfuscator/LLMDeobfuscator';
@@ -9,7 +9,7 @@ const DEP_KEY = 'coreAnalysisHandlers' as const;
 type H = CoreAnalysisHandlers;
 const t = toolLookup(coreTools);
 
-let globalContext: MCPServerContext | null = null;
+let globalContext: CoreDomainContext | null = null;
 
 import { createProgressDebouncer } from '@server/EventBus';
 
@@ -34,7 +34,7 @@ function bindWithProgress(invoke: (h: H, a: Record<string, unknown>) => Promise<
 
 const b = bindWithProgress;
 
-async function ensure(ctx: MCPServerContext): Promise<H> {
+async function ensure(ctx: CoreDomainContext): Promise<H> {
   const {
     Deobfuscator,
     AdvancedDeobfuscator,

@@ -2,13 +2,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import manifest from '@server/domains/workflow/manifest';
 import { workflowToolDefinitions } from '@server/domains/workflow/definitions';
 import { macroTools } from '@server/domains/workflow/macro/definitions';
-import type { MCPServerContext } from '@server/domains/shared/registry';
+import type { CoreDomainContext } from '@core/domains/shared/registry';
 import { WorkflowHandlers } from '@server/domains/workflow/index';
 import { MacroToolHandlers } from '@server/domains/workflow/macro';
 
 // Mock dependencies
-vi.mock('@server/domains/shared/registry', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@server/domains/shared/registry')>();
+vi.mock('@core/domains/shared/registry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@core/domains/shared/registry')>();
   return {
     ...actual,
     bindByDepKey: (_key: string, fn: any) => fn,
@@ -17,7 +17,7 @@ vi.mock('@server/domains/shared/registry', async (importOriginal) => {
 });
 
 describe('Workflow Domain Manifest', () => {
-  let mockContext: MCPServerContext;
+  let mockContext: CoreDomainContext;
 
   it('keeps merged macro tools full-only', () => {
     const macroRegistrations = manifest.registrations.filter((registration) =>
@@ -59,7 +59,7 @@ describe('Workflow Domain Manifest', () => {
         browserHandlers: {} as any,
         advancedHandlers: {} as any,
       },
-    } as unknown as MCPServerContext;
+    } as unknown as CoreDomainContext;
   });
 
   describe('ensure()', () => {
