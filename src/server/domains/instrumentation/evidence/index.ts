@@ -1,2 +1,1 @@
-export * from './definitions';
-export { EvidenceHandlers } from './handlers';
+export * from '@core/domains/instrumentation/evidence/index';

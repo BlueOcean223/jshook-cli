@@ -7,11 +7,11 @@ const mockBuildHookCode = vi.hoisted(() =>
   ),
 );
 
-vi.mock('@server/domains/instrumentation/hooks/preset-builder', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-builder', () => ({
   buildHookCode: mockBuildHookCode,
 }));
 
-import { CORE_PRESETS } from '@server/domains/instrumentation/hooks/preset-definitions.core';
+import { CORE_PRESETS } from '@core/domains/instrumentation/hooks/preset-definitions.core';
 
 const EXPECTED_CORE_IDS = [
   'eval',

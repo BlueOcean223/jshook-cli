@@ -98,7 +98,7 @@ export const generatedManifestLoaders = [
     depKey: 'instrumentationHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: ['aiHookHandlers', 'hookPresetHandlers', 'evidenceHandlers'] as const,
-    load: () => import('../../server/domains/instrumentation/manifest.js'),
+    load: () => import('../domains/instrumentation/manifest.js'),
   },
   {
     domain: 'maintenance',

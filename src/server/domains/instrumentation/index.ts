@@ -1,2 +1,1 @@
-export { InstrumentationHandlers } from './handlers';
-export { instrumentationTools, aiHookTools, hookPresetTools, evidenceTools } from './definitions';
+export * from '@core/domains/instrumentation/index';

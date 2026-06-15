@@ -7,11 +7,11 @@ const mockBuildHookCode = vi.hoisted(() =>
   ),
 );
 
-vi.mock('@server/domains/instrumentation/hooks/preset-builder', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-builder', () => ({
   buildHookCode: mockBuildHookCode,
 }));
 
-import { SECURITY_PRESETS } from '@server/domains/instrumentation/hooks/preset-definitions.security';
+import { SECURITY_PRESETS } from '@core/domains/instrumentation/hooks/preset-definitions.security';
 
 const EXPECTED_SECURITY_IDS = ['anti-debug-bypass', 'crypto-key-capture', 'webassembly-full'];
 
