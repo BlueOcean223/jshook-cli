@@ -1,1 +1,1 @@
-export { WebhookServer } from './WebhookServer.impl.js';
+export { WebhookServer } from '@core/webhook/WebhookServer.impl';

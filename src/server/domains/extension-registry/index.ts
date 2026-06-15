@@ -1,2 +1,2 @@
-export { extensionRegistryTools } from './definitions';
-export { ExtensionRegistryHandlers } from './handlers';
+export * from '@core/domains/extension-registry';
+export { default } from '@core/domains/extension-registry/manifest';

@@ -1,1 +1,1 @@
-export { ExtensionRegistryHandlers } from './handlers.impl';
+export { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';

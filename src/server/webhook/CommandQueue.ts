@@ -1,1 +1,1 @@
-export { CommandQueue } from './CommandQueue.impl.js';
+export { CommandQueue } from '@core/webhook/CommandQueue.impl';

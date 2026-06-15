@@ -12,6 +12,7 @@ const mockRegisterEndpoint = vi.fn((_config: any) => `ep-${Date.now()}`);
 const mockRemoveEndpoint = vi.fn();
 const mockListEndpoints = vi.fn(() => []);
 const mockGetPort = vi.fn(() => 18789);
+const mockGetHost = vi.fn(() => '127.0.0.1');
 const mockIsRunning = vi.fn(() => false);
 const mockStart = vi.fn();
 const mockStop = vi.fn().mockResolvedValue(undefined);
@@ -33,12 +34,13 @@ vi.mock('@modules/extension-registry', () => ({
   }),
 }));
 
-vi.mock('@server/webhook', () => ({
+vi.mock('@core/webhook', () => ({
   WebhookServer: vi.fn(function (this: any) {
     this.registerEndpoint = mockRegisterEndpoint;
     this.removeEndpoint = mockRemoveEndpoint;
     this.listEndpoints = mockListEndpoints;
     this.getPort = mockGetPort;
+    this.getHost = mockGetHost;
     this.isRunning = mockIsRunning;
     this.start = mockStart;
     this.stop = mockStop;

@@ -84,7 +84,7 @@ export const generatedManifestLoaders = [
     depKey: 'extensionRegistryHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/extension-registry/manifest.js'),
+    load: () => import('../domains/extension-registry/manifest.js'),
   },
   {
     domain: 'graphql',

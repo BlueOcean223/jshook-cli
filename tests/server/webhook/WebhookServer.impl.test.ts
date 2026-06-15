@@ -5,6 +5,7 @@ describe('WebhookServerImpl coverage', () => {
   it('covers basic getters and registration', () => {
     const server = new WebhookServerImpl({ port: 8080 });
     expect(server.getPort()).toBe(8080);
+    expect(server.getHost()).toBe('127.0.0.1');
     expect(server.isRunning()).toBe(false);
 
     const stats = server.getStats();
@@ -27,5 +28,10 @@ describe('WebhookServerImpl coverage', () => {
       // noop
     });
     expect(server.getStats().eventsRegistered).toBe(1);
+  });
+
+  it('allows explicitly configured bind host', () => {
+    const server = new WebhookServerImpl({ host: '0.0.0.0' });
+    expect(server.getHost()).toBe('0.0.0.0');
   });
 });
