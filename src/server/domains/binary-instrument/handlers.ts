@@ -1,1 +1,1 @@
-export { BinaryInstrumentHandlers } from './handlers.impl.core';
+export * from '@core/domains/binary-instrument/handlers';

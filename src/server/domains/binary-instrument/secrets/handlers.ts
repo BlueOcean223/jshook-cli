@@ -1,1 +1,1 @@
-export * from './handlers.impl';
+export * from '@core/domains/binary-instrument/secrets/handlers';

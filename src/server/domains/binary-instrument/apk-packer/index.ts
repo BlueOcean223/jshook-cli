@@ -1,2 +1,1 @@
-export { apkPackerTools } from './definitions';
-export { ApkPackerHandlers } from './handlers';
+export * from '@core/domains/binary-instrument/apk-packer/index';

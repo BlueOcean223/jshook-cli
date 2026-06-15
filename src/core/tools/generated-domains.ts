@@ -21,7 +21,7 @@ export const generatedManifestLoaders = [
     depKey: 'binaryInstrumentHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: ['apkPackerHandlers', 'binarySecretsHandlers'] as const,
-    load: () => import('../../server/domains/binary-instrument/manifest.js'),
+    load: () => import('../domains/binary-instrument/manifest.js'),
   },
   {
     domain: 'boringssl-inspector',

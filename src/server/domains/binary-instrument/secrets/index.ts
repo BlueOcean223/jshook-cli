@@ -1,2 +1,1 @@
-export { binarySecretsTools } from './definitions';
-export { BinarySecretsHandlers } from './handlers';
+export * from '@core/domains/binary-instrument/secrets/index';

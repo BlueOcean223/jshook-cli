@@ -595,6 +595,24 @@ describe('binary-instrument analysis coverage branches', () => {
     expect(started.evidence.maps.sourceSize).toBeGreaterThan(72);
   });
 
+  it('rejects catastrophic binary string filter regexes', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'jshook-binary-strings-regex-'));
+    tempRoots.push(root);
+    const binaryPath = join(root, 'sample.bin');
+    await writeFile(binaryPath, Buffer.from('aaaaaaaaaaaaaaaaaaaaaaaaaaaa!', 'ascii'));
+
+    const handlers = createHandlersWithState({});
+    await expect(
+      handlers.handleBinaryStringsExtract({
+        filePath: binaryPath,
+        pattern: '(a+)+$',
+      }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('catastrophic'),
+    });
+  });
+
   it('marks Android runtime dump session start unsuccessful when no DEX artifacts are indexed', async () => {
     const root = await mkdtemp(join(tmpdir(), 'jshook-empty-runtime-dump-'));
     tempRoots.push(root);

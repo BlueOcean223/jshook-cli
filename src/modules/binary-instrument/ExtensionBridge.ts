@@ -1,4 +1,3 @@
-import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ExtensionBridgeConfig, ExtensionBridgeResult } from './types';
 
 interface TextContentItem {
@@ -18,8 +17,16 @@ interface PluginRuntime {
   lifecycleContext?: PluginLifecycleContext;
 }
 
+export interface ExtensionBridgeContext {
+  extensionPluginsById: Map<string, unknown>;
+  extensionPluginRuntimeById: Map<string, unknown>;
+  eventBus?: {
+    emit(event: string, payload: unknown): Promise<void> | void;
+  };
+}
+
 export async function invokePlugin(
-  ctx: MCPServerContext,
+  ctx: ExtensionBridgeContext,
   config: ExtensionBridgeConfig,
 ): Promise<ExtensionBridgeResult> {
   const available = getAvailablePlugins(ctx);
@@ -94,7 +101,7 @@ export async function invokePlugin(
   }
 }
 
-export function getAvailablePlugins(ctx: MCPServerContext): string[] {
+export function getAvailablePlugins(ctx: ExtensionBridgeContext): string[] {
   const installed = Array.from(ctx.extensionPluginsById.keys());
   return installed.map(normalizePluginId);
 }
@@ -116,7 +123,10 @@ function resolvePluginId(requested: string, installed: string[]): string | undef
   return undefined;
 }
 
-function findRuntime(ctx: MCPServerContext, normalizedPluginId: string): PluginRuntime | undefined {
+function findRuntime(
+  ctx: ExtensionBridgeContext,
+  normalizedPluginId: string,
+): PluginRuntime | undefined {
   for (const [pluginId, runtime] of ctx.extensionPluginRuntimeById.entries()) {
     if (normalizePluginId(pluginId) === normalizedPluginId) {
       return isPluginRuntime(runtime) ? runtime : undefined;
