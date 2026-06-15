@@ -1,0 +1,49 @@
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import {
+  defineMethodRegistrations,
+  ensureBrowserCore,
+  toolLookup,
+} from '@core/domains/shared/registry';
+import { encodingTools } from '@core/domains/encoding/definitions';
+import type { EncodingToolHandlers } from '@core/domains/encoding/index';
+
+const DOMAIN = 'encoding' as const;
+const DEP_KEY = 'encodingHandlers' as const;
+type H = EncodingToolHandlers;
+const t = toolLookup(encodingTools);
+const registrations = defineMethodRegistrations<H, (typeof encodingTools)[number]['name']>({
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  lookup: t,
+  entries: [
+    { tool: 'binary_detect_format', method: 'handleBinaryDetectFormat' },
+    { tool: 'binary_decode', method: 'handleBinaryDecode' },
+    { tool: 'binary_encode', method: 'handleBinaryEncode' },
+    { tool: 'binary_entropy_analysis', method: 'handleBinaryEntropyAnalysis' },
+    { tool: 'protobuf_decode_raw', method: 'handleProtobufDecodeRaw' },
+  ],
+});
+
+async function ensure(ctx: CoreDomainContext): Promise<H> {
+  const { EncodingToolHandlers } = await import('@core/domains/encoding/index');
+  await ensureBrowserCore(ctx);
+  if (!ctx.encodingHandlers) {
+    ctx.encodingHandlers = new EncodingToolHandlers(
+      ctx.collector!,
+      async (requestId) => ctx.consoleMonitor?.getResponseBody(requestId) ?? null,
+    );
+  }
+  return ctx.encodingHandlers;
+}
+
+const manifest = {
+  kind: 'domain-manifest',
+  version: 1,
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  profiles: ['workflow', 'full'],
+  ensure,
+  registrations,
+} satisfies DomainManifest<typeof DEP_KEY, H, typeof DOMAIN>;
+
+export default manifest;

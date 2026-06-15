@@ -1,7 +1,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 
-const DOMAINS_DIR = path.resolve('src/server/domains');
+const CORE_DOMAINS_DIR = path.resolve('src/core/domains');
+const SERVER_DOMAINS_DIR = path.resolve('src/server/domains');
 const OUT_FILE = path.resolve('src/core/tools/generated-domains.ts');
 
 /**
@@ -66,7 +67,11 @@ function extractAllStringArrays(searchSource, propName) {
 function formatLoaderEntry(e) {
   const profilesStr = e.profiles.map((p) => `'${p}'`).join(', ');
   const secondaryStr = e.secondaryDepKeys.map((k) => `'${k}'`).join(', ');
-  const singleLine = `  { domain: '${e.domain}', depKey: '${e.depKey}', profiles: [${profilesStr}] as const, secondaryDepKeys: [${secondaryStr}] as const, load: () => import('../../server/domains/${e.directory}/manifest.js') },`;
+  const manifestImport =
+    e.sourceRoot === 'core'
+      ? `../domains/${e.directory}/manifest.js`
+      : `../../server/domains/${e.directory}/manifest.js`;
+  const singleLine = `  { domain: '${e.domain}', depKey: '${e.depKey}', profiles: [${profilesStr}] as const, secondaryDepKeys: [${secondaryStr}] as const, load: () => import('${manifestImport}') },`;
   if (singleLine.length <= 120) return singleLine;
   return [
     `  {`,
@@ -74,7 +79,7 @@ function formatLoaderEntry(e) {
     `    depKey: '${e.depKey}',`,
     `    profiles: [${profilesStr}] as const,`,
     `    secondaryDepKeys: [${secondaryStr}] as const,`,
-    `    load: () => import('../../server/domains/${e.directory}/manifest.js'),`,
+    `    load: () => import('${manifestImport}'),`,
     `  },`,
   ].join('\n');
 }
@@ -83,33 +88,66 @@ function formatObjectKey(key) {
   return /^[A-Za-z_$][\w$]*$/.test(key) ? key : `'${key}'`;
 }
 
-async function main() {
-  const entries = await fs.readdir(DOMAINS_DIR, { withFileTypes: true });
+async function hasManifest(rootDir, domain) {
+  const manifestPathTs = path.join(rootDir, domain, 'manifest.ts');
+  const manifestPathJs = path.join(rootDir, domain, 'manifest.js');
+  return (
+    (await fs
+      .stat(manifestPathTs)
+      .then((s) => s.isFile())
+      .catch(() => false)) ||
+    (await fs
+      .stat(manifestPathJs)
+      .then((s) => s.isFile())
+      .catch(() => false))
+  );
+}
+
+async function listManifestDomains(rootDir) {
+  const entries = await fs
+    .readdir(rootDir, { withFileTypes: true })
+    .catch((error) => {
+      if (error && error.code === 'ENOENT') return [];
+      throw error;
+    });
   const domains = [];
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      const manifestPathTs = path.join(DOMAINS_DIR, entry.name, 'manifest.ts');
-      const manifestPathJs = path.join(DOMAINS_DIR, entry.name, 'manifest.js');
-      const found =
-        (await fs
-          .stat(manifestPathTs)
-          .then((s) => s.isFile())
-          .catch(() => false)) ||
-        (await fs
-          .stat(manifestPathJs)
-          .then((s) => s.isFile())
-          .catch(() => false));
-      if (found) {
+      if (await hasManifest(rootDir, entry.name)) {
         domains.push(entry.name);
       }
     }
   }
 
+  return domains;
+}
+
+async function resolveDomainSource(domain) {
+  if (await hasManifest(CORE_DOMAINS_DIR, domain)) {
+    return { rootDir: CORE_DOMAINS_DIR, sourceRoot: 'core' };
+  }
+  if (await hasManifest(SERVER_DOMAINS_DIR, domain)) {
+    return { rootDir: SERVER_DOMAINS_DIR, sourceRoot: 'server' };
+  }
+  return null;
+}
+
+async function main() {
+  const domains = [
+    ...new Set([
+      ...(await listManifestDomains(SERVER_DOMAINS_DIR)),
+      ...(await listManifestDomains(CORE_DOMAINS_DIR)),
+    ]),
+  ].sort();
+
   const loaderEntries = [];
 
   for (const domain of domains) {
-    const manifestPath = path.join(DOMAINS_DIR, domain, 'manifest.ts');
+    const sourceInfo = await resolveDomainSource(domain);
+    if (!sourceInfo) continue;
+
+    const manifestPath = path.join(sourceInfo.rootDir, domain, 'manifest.ts');
     let source = '';
     try {
       source = await fs.readFile(manifestPath, 'utf-8');
@@ -121,7 +159,7 @@ async function main() {
     if (!source.includes('DEP_KEY') && !source.includes('depKey')) {
       const reexportMatch = source.match(/from\s+['"]\.\/([^'"]+)['"]/);
       if (reexportMatch) {
-        const implPath = path.join(DOMAINS_DIR, domain, reexportMatch[1] + '.ts');
+        const implPath = path.join(sourceInfo.rootDir, domain, reexportMatch[1] + '.ts');
         try {
           source = await fs.readFile(implPath, 'utf-8');
         } catch {
@@ -150,6 +188,7 @@ async function main() {
       depKey,
       profiles: profiles.length > 0 ? profiles : ['full'],
       secondaryDepKeys,
+      sourceRoot: sourceInfo.sourceRoot,
     });
   }
 

@@ -77,7 +77,7 @@ export const generatedManifestLoaders = [
     depKey: 'encodingHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/encoding/manifest.js'),
+    load: () => import('../domains/encoding/manifest.js'),
   },
   {
     domain: 'extension-registry',

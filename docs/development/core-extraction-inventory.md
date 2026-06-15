@@ -7,8 +7,9 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Source baseline: copied into repo root as the initial transitional implementation.
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
+- Core-migrated domains: `encoding` now lives under `src/core/domains/encoding`; `src/server/domains/encoding/*` keeps compatibility shims for legacy imports and tests.
 - Tool registrations: about 459 tools. A lightweight manifest scan counts 451 direct `tool:` registrations plus re-exported domains such as `v8-inspector`.
-- MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for manifests and handlers.
+- MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for non-migrated manifests and stateful handlers.
 
 ## Risk buckets
 
@@ -74,10 +75,10 @@ rg "@server|@modelcontextprotocol|McpServer" src/core src/cli
 # no results
 
 rg "server/" src/core src/cli
-# only src/core/tools/generated-domains.ts dynamic-loads src/server/domains/* manifests
+# only src/core/tools/generated-domains.ts dynamic-loads non-migrated src/server/domains/* manifests
 ```
 
-Remaining coupling is domain-level: manifests and handlers still live under `src/server/domains/*` and many `ensure(ctx)` implementations still expect `MCPServerContext`-shaped dependencies.
+Remaining coupling is domain-level: most manifests and handlers still live under `src/server/domains/*` and many `ensure(ctx)` implementations still expect `MCPServerContext`-shaped dependencies. The generated domain index now prefers `src/core/domains/<domain>/manifest.ts` when present and falls back to the server manifest for domains that have not been migrated yet.
 
 Expected final direction:
 
