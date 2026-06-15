@@ -175,7 +175,7 @@ export const generatedManifestLoaders = [
     depKey: 'streamingHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/streaming/manifest.js'),
+    load: () => import('../domains/streaming/manifest.js'),
   },
   {
     domain: 'syscall-hook',

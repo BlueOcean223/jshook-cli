@@ -1,0 +1,45 @@
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import {
+  defineMethodRegistrations,
+  ensureBrowserCore,
+  toolLookup,
+} from '@core/domains/shared/registry';
+import { streamingTools } from '@core/domains/streaming/definitions';
+import type { StreamingToolHandlers } from '@core/domains/streaming/index';
+
+const DOMAIN = 'streaming' as const;
+const DEP_KEY = 'streamingHandlers' as const;
+type H = StreamingToolHandlers;
+const t = toolLookup(streamingTools);
+const registrations = defineMethodRegistrations<H, (typeof streamingTools)[number]['name']>({
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  lookup: t,
+  entries: [
+    { tool: 'ws_monitor', method: 'handleWsMonitorDispatch' },
+    { tool: 'ws_get_frames', method: 'handleWsGetFrames' },
+    { tool: 'ws_get_connections', method: 'handleWsGetConnections' },
+    { tool: 'sse_monitor_enable', method: 'handleSseMonitorEnable' },
+    { tool: 'sse_get_events', method: 'handleSseGetEvents' },
+  ],
+});
+
+async function ensure(ctx: CoreDomainContext): Promise<H> {
+  const { StreamingToolHandlers } = await import('@core/domains/streaming/index');
+
+  await ensureBrowserCore(ctx);
+  if (!ctx.streamingHandlers) ctx.streamingHandlers = new StreamingToolHandlers(ctx.collector!);
+  return ctx.streamingHandlers;
+}
+
+const manifest = {
+  kind: 'domain-manifest',
+  version: 1,
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  profiles: ['workflow', 'full'],
+  ensure,
+  registrations,
+} satisfies DomainManifest<typeof DEP_KEY, H, typeof DOMAIN>;
+
+export default manifest;
