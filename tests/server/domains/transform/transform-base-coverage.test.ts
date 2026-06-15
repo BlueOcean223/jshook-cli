@@ -44,6 +44,14 @@ vi.mock('@server/domains/shared/modules', () => {
   return { ScriptManager: MockScriptManager };
 });
 
+vi.mock('@core/domains/shared/modules', () => {
+  class MockScriptManager {
+    getScriptSource = getScriptSourceMock;
+    close = scriptManagerCloseMock;
+  }
+  return { ScriptManager: MockScriptManager };
+});
+
 class TestableBase extends TransformToolHandlersBase {
   public testParseTransforms(raw: any) {
     return this.parseTransforms(raw);

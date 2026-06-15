@@ -196,7 +196,7 @@ export const generatedManifestLoaders = [
     depKey: 'transformHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/transform/manifest.js'),
+    load: () => import('../domains/transform/manifest.js'),
   },
   {
     domain: 'v8-inspector',

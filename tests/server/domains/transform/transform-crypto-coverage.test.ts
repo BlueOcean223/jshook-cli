@@ -15,6 +15,10 @@ vi.mock('@server/domains/shared/modules', () => ({
   ScriptManager: vi.fn(),
 }));
 
+vi.mock('@core/domains/shared/modules', () => ({
+  ScriptManager: vi.fn(),
+}));
+
 import { TransformToolHandlersCrypto } from '@server/domains/transform/handlers.impl.transform-crypto';
 
 function depFn(value: string) {

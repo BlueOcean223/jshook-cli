@@ -28,6 +28,32 @@ vi.mock('@server/domains/shared/modules', () => ({
   StealthScripts: vi.fn(),
 }));
 
+vi.mock('@core/domains/shared/modules', () => ({
+  CodeCollector: vi.fn(),
+  CodeAnalyzer: vi.fn(),
+  CamoufoxBrowserManager: vi.fn(),
+  AICaptchaDetector: vi.fn(),
+  DOMInspector: vi.fn(),
+  PageController: vi.fn(),
+  CryptoDetector: vi.fn(),
+  ASTOptimizer: vi.fn(),
+  AdvancedDeobfuscator: vi.fn(),
+  Deobfuscator: vi.fn(),
+  ObfuscationDetector: vi.fn(),
+  DebuggerManager: vi.fn(),
+  RuntimeInspector: vi.fn(),
+  ScriptManager: vi.fn(),
+  BlackboxManager: vi.fn(),
+  ExternalToolRunner: vi.fn(),
+  ToolRegistry: vi.fn(),
+  HookManager: vi.fn(),
+  ConsoleMonitor: vi.fn(),
+  PerformanceMonitor: vi.fn(),
+  MemoryManager: vi.fn(),
+  UnifiedProcessManager: vi.fn(),
+  StealthScripts: vi.fn(),
+}));
+
 vi.mock('@utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
