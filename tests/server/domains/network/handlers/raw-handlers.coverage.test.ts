@@ -53,10 +53,10 @@ vi.mock('node:https', async () => {
   };
 });
 
-vi.mock('@server/domains/network/handlers/raw-helpers', async () => {
-  const actual = await vi.importActual<
-    typeof import('@server/domains/network/handlers/raw-helpers')
-  >('@server/domains/network/handlers/raw-helpers');
+vi.mock('@core/domains/network/handlers/raw-helpers', async () => {
+  const actual = await vi.importActual<typeof import('@core/domains/network/handlers/raw-helpers')>(
+    '@core/domains/network/handlers/raw-helpers',
+  );
   return {
     ...actual,
     resolveAuthorizedTransportTarget: (...args: unknown[]) =>
@@ -72,7 +72,7 @@ vi.mock('@native/IcmpProbe', () => ({
   isIcmpAvailable: () => state.isIcmpAvailable(),
 }));
 
-import { RawHandlers } from '@server/domains/network/handlers/raw-handlers';
+import { RawHandlers } from '@core/domains/network/handlers/raw-handlers';
 import { buildTestUrl, TEST_HOSTS, TEST_URLS } from '@tests/shared/test-urls';
 
 function parseJsonResponse(response: {

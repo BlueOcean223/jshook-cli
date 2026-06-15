@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as rawHelpers from '@server/domains/network/handlers/raw-helpers';
-import { RawLatencyHandlers } from '@server/domains/network/handlers/raw-latency-handlers';
+import * as rawHelpers from '@core/domains/network/handlers/raw-helpers';
+import { RawLatencyHandlers } from '@core/domains/network/handlers/raw-latency-handlers';
 
 function parseJson(response: {
   content: Array<{ type: string; text?: string }>;

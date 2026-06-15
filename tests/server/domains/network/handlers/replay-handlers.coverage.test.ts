@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ReplayHandlers } from '@server/domains/network/handlers/replay-handlers';
+import { ReplayHandlers } from '@core/domains/network/handlers/replay-handlers';
 import * as testUrls from '@tests/shared/test-urls';
 
 // Use a hoisted mock variable so we can re-configure in beforeEach (survives mockReset)
 const mockReplayRequest = vi.fn();
-vi.mock('@server/domains/network/replay', () => ({
+vi.mock('@core/domains/network/replay', () => ({
   replayRequest: (...args: unknown[]) => mockReplayRequest(...args),
 }));
 

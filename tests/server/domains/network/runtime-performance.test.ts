@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const writeFileMock = vi.fn();
 const resolveArtifactPathMock = vi.fn();
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -17,7 +17,7 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
@@ -27,11 +27,11 @@ vi.mock('node:fs/promises', () => ({
   writeFile: (...args: any[]) => writeFileMock(...args),
 }));
 
-vi.mock('@src/utils/artifacts', () => ({
+vi.mock('@utils/artifacts', () => ({
   resolveArtifactPath: (...args: any[]) => resolveArtifactPathMock(...args),
 }));
 
-import { AdvancedHandlersBase } from '@server/domains/network/handlers.base';
+import { AdvancedHandlersBase } from '@core/domains/network/handlers.base';
 
 describe('AdvancedHandlersBase (performance)', () => {
   const performanceMonitorMethods = {

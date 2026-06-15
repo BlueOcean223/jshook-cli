@@ -1,7 +1,7 @@
 import { createCodeCollectorMock, parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -9,13 +9,13 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
 }));
 
-import { AdvancedToolHandlersIntercept } from '@server/domains/network/handlers.impl.core.runtime.intercept';
+import { AdvancedToolHandlersIntercept } from '@core/domains/network/handlers.impl.core.runtime.intercept';
 
 describe('AdvancedToolHandlersIntercept', () => {
   const collector = createCodeCollectorMock();

@@ -13,7 +13,7 @@ const fsWriteFileMock = vi.fn();
 const fsLstatMock = vi.fn();
 const fsRealpathMock = vi.fn();
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -21,21 +21,21 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
 }));
 
-vi.mock('@src/server/domains/network/replay', () => ({
+vi.mock('@src/core/domains/network/replay', () => ({
   replayRequest: (...args: any[]) => replayRequestMock(...args),
 }));
 
-vi.mock('@src/server/domains/network/auth-extractor', () => ({
+vi.mock('@src/core/domains/network/auth-extractor', () => ({
   extractAuthFromRequests: (...args: any[]) => extractAuthMock(...args),
 }));
 
-vi.mock('@src/server/domains/network/har', () => ({
+vi.mock('@src/core/domains/network/har', () => ({
   buildHar: (...args: any[]) => buildHarMock(...args),
 }));
 
@@ -51,7 +51,7 @@ vi.mock('node:fs/promises', () => ({
   realpath: (...args: any[]) => fsRealpathMock(...args),
 }));
 
-vi.mock('@src/utils/artifacts', () => ({
+vi.mock('@utils/artifacts', () => ({
   resolveArtifactPath: vi.fn(),
 }));
 
@@ -59,7 +59,7 @@ vi.mock('@src/utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-import { AdvancedToolHandlersRuntime } from '@server/domains/network/handlers.impl.core.runtime.replay';
+import { AdvancedToolHandlersRuntime } from '@core/domains/network/handlers.impl.core.runtime.replay';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('AdvancedToolHandlersRuntime', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildHttp2Frame } from '@server/domains/network/http2-raw';
+import { buildHttp2Frame } from '@core/domains/network/http2-raw';
 
 describe('network http2-raw frame builder', () => {
   it('builds a minimal DATA frame with payload', async () => {

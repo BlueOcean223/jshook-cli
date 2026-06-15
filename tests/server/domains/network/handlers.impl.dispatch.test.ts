@@ -13,7 +13,7 @@ import {
 } from '@tests/server/domains/shared/mock-factories';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -35,11 +35,11 @@ vi.mock('node:dns/promises', async (importOriginal) => {
   };
 });
 
-vi.mock('@src/server/domains/network/replay', () => ({
+vi.mock('@src/core/domains/network/replay', () => ({
   replayRequest: vi.fn().mockResolvedValue({ dryRun: true }),
 }));
 
-import { AdvancedToolHandlers } from '@server/domains/network/handlers.impl';
+import { AdvancedToolHandlers } from '@core/domains/network/handlers.impl';
 
 describe('AdvancedToolHandlers — dispatch methods (handlers.impl.ts coverage)', () => {
   const collector = createCodeCollectorMock();

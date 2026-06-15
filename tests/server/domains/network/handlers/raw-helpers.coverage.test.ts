@@ -75,7 +75,7 @@ import {
   normalizeAlpnProtocol,
   toHttp2RequestHeaders,
   performHttp2ProbeInternal,
-} from '@server/domains/network/handlers/raw-helpers';
+} from '@core/domains/network/handlers/raw-helpers';
 import { buildTestUrl, TEST_FTP_URLS, TEST_HOSTS, TEST_URLS } from '@tests/shared/test-urls';
 
 class MockSocket extends EventEmitter {

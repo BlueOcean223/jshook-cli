@@ -1,7 +1,7 @@
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
 
-import { advancedTools } from '@server/domains/network/definitions';
+import { advancedTools } from '@core/domains/network/definitions';
 
 type ToolProperty = {
   type?: string;

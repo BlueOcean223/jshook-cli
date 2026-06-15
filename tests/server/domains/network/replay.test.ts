@@ -6,7 +6,7 @@ vi.mock('node:dns/promises', () => ({
   lookup: (...args: any[]) => lookupMock(...args),
 }));
 
-import { replayRequest } from '@server/domains/network/replay';
+import { replayRequest } from '@core/domains/network/replay';
 import { TEST_HOSTS, TEST_HTTP_URLS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 function buildReservedDocIpv4(): string {

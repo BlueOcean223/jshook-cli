@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { InterceptHandlers } from '@server/domains/network/handlers/intercept-handlers';
+import { InterceptHandlers } from '@core/domains/network/handlers/intercept-handlers';
 
 function parseBody(r: unknown) {
   return JSON.parse((r as { content: [{ text: string }] }).content[0]!.text);

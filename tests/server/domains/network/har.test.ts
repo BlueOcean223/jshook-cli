@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
-import { buildHar } from '@server/domains/network/har';
-import type { BuildHarParams, Har, HarEntry } from '@server/domains/network/har';
+import { buildHar } from '@core/domains/network/har';
+import type { BuildHarParams, Har, HarEntry } from '@core/domains/network/har';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ import {
   isLoopbackHost,
   isSsrfTarget,
   replayRequest,
-} from '@server/domains/network/replay';
+} from '@core/domains/network/replay';
 import { TEST_HOSTS, TEST_HTTP_URLS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 // Helper: a publicly-routable IP for testing

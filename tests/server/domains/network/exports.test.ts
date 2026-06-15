@@ -17,9 +17,9 @@ describe('server/domains/network exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'network',
       definitionExportNames: ['advancedTools'],
-      loadDefinitions: () => import('@server/domains/network/definitions'),
+      loadDefinitions: () => import('@core/domains/network/definitions'),
       getToolArrays: (module) => [module.advancedTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/network/manifest'),
+      loadManifest: () => import('@core/domains/network/manifest'),
     });
   });
 });

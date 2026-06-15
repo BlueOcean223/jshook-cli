@@ -7,7 +7,7 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Source baseline: copied into repo root as the initial transitional implementation.
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
-- Core-migrated domains: `adb-bridge`, `analysis`, `binary-instrument`, `boringssl-inspector`, `canvas`, `coordination`, `cross-domain`, `dart-inspector`, `debugger`, `encoding`, `extension-registry`, `graphql`, `memory`, `mojo-ipc`, `native-emulator`, `platform`, `process`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `trace`, `transform`, `v8-inspector`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
+- Core-migrated domains: `adb-bridge`, `analysis`, `binary-instrument`, `boringssl-inspector`, `canvas`, `coordination`, `cross-domain`, `dart-inspector`, `debugger`, `encoding`, `extension-registry`, `graphql`, `memory`, `mojo-ipc`, `native-emulator`, `network`, `platform`, `process`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `trace`, `transform`, `v8-inspector`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
 - Tool registrations: about 459 tools. A lightweight manifest scan counts 459 direct `tool:` registrations.
 - MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for non-migrated manifests and stateful handlers.
 
@@ -78,7 +78,7 @@ rg "server/" src/core src/cli
 # only src/core/tools/generated-domains.ts dynamic-loads the remaining non-migrated src/server/domains/* manifests
 ```
 
-Remaining coupling is domain-level: the non-migrated `browser`, `instrumentation`, `maintenance`, `network`, and `workflow` manifests still load from `src/server/domains/*`, and their stateful handlers may still expect `MCPServerContext`-shaped dependencies. The generated domain index now prefers `src/core/domains/<domain>/manifest.ts` when present and falls back to the server manifest for domains that have not been migrated yet.
+Remaining coupling is domain-level: the non-migrated `browser`, `instrumentation`, `maintenance`, and `workflow` manifests still load from `src/server/domains/*`, and their stateful handlers may still expect `MCPServerContext`-shaped dependencies. The generated domain index now prefers `src/core/domains/<domain>/manifest.ts` when present and falls back to the server manifest for domains that have not been migrated yet.
 
 Expected final direction:
 

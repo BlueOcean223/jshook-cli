@@ -4,7 +4,7 @@ import {
   analyzeHttpResponse,
   buildHttpRequest,
   isLikelyTextHttpBody,
-} from '@server/domains/network/http-raw';
+} from '@core/domains/network/http-raw';
 import { TEST_HOSTS } from '@tests/shared/test-urls';
 
 describe('network http-raw buildHttpRequest', () => {

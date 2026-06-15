@@ -1,4 +1,4 @@
-import manifest from '@server/domains/network/manifest';
+import manifest from '@core/domains/network/manifest';
 import { describe, expect, it } from 'vitest';
 
 describe('Network Domain Manifest', () => {

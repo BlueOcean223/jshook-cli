@@ -1,1 +1,1 @@
-export { AdvancedToolHandlers } from '@server/domains/network/handlers.impl';
+export * from '@core/domains/network/handlers';

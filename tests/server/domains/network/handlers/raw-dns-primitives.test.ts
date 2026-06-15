@@ -10,7 +10,7 @@ vi.mock('node:dns/promises', () => ({
   reverse: (...args: unknown[]) => state.dnsReverse(...args),
 }));
 
-import { RawDnsHttpHandlers } from '@server/domains/network/handlers/raw-dns-http-handlers';
+import { RawDnsHttpHandlers } from '@core/domains/network/handlers/raw-dns-http-handlers';
 
 function parseJson(response: {
   content: Array<{ type: string; text?: string }>;

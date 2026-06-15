@@ -54,7 +54,7 @@ const mockGetResponseBody = vi.fn();
 
 // ── Static module mocks — factories close over hoisted refs ─────────────────
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: unknown) => payload,
@@ -62,21 +62,21 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
 }));
 
-vi.mock('@server/domains/network/replay', () => ({
+vi.mock('@core/domains/network/replay', () => ({
   replayRequest: (...args: unknown[]) => replayRequestMock(...args),
 }));
 
-vi.mock('@server/domains/network/auth-extractor', () => ({
+vi.mock('@core/domains/network/auth-extractor', () => ({
   extractAuthFromRequests: (...args: unknown[]) => extractAuthMock(...args),
 }));
 
-vi.mock('@server/domains/network/har', () => ({
+vi.mock('@core/domains/network/har', () => ({
   buildHar: (...args: unknown[]) => buildHarMock(...args),
 }));
 
@@ -109,7 +109,7 @@ vi.mock('node:os', () => ({
   tmpdir: mockOsTmpdir,
 }));
 
-vi.mock('@src/utils/artifacts', () => ({
+vi.mock('@utils/artifacts', () => ({
   resolveArtifactPath: vi.fn(),
 }));
 
@@ -145,7 +145,7 @@ const consoleMonitor = {
 
 // ── Class under test ──────────────────────────────────────────────────────────
 
-import { AdvancedToolHandlersRuntime } from '@server/domains/network/handlers.impl.core.runtime.replay';
+import { AdvancedToolHandlersRuntime } from '@core/domains/network/handlers.impl.core.runtime.replay';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 class TestableAdvancedToolHandlersRuntime extends AdvancedToolHandlersRuntime {

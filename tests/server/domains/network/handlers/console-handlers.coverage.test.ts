@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ConsoleHandlers } from '@server/domains/network/handlers/console-handlers';
+import { ConsoleHandlers } from '@core/domains/network/handlers/console-handlers';
 import * as testUrls from '@tests/shared/test-urls';
 
 function parseBody(r: unknown) {

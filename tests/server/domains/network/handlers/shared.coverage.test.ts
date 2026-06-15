@@ -4,7 +4,7 @@ import {
   emitEvent,
   parseBooleanArg,
   parseNumberArg,
-} from '@server/domains/network/handlers/shared';
+} from '@core/domains/network/handlers/shared';
 
 describe('network handlers shared', () => {
   describe('parseBooleanArg', () => {

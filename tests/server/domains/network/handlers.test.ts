@@ -14,7 +14,7 @@ const { dnsLookupMock, dnsReverseMock } = vi.hoisted(() => ({
   dnsReverseMock: vi.fn(),
 }));
 
-vi.mock('@src/server/domains/network/replay', () => ({
+vi.mock('@src/core/domains/network/replay', () => ({
   replayRequest: (...args: any[]) => replayRequestMock(...args),
 }));
 
@@ -27,7 +27,7 @@ vi.mock('node:dns/promises', async (importOriginal) => {
   };
 });
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -35,7 +35,7 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-import { AdvancedToolHandlers } from '@server/domains/network/handlers';
+import { AdvancedToolHandlers } from '@core/domains/network/handlers';
 import { TEST_HOSTS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('AdvancedToolHandlers (network)', () => {

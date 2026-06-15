@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMergedNetworkRequestsFromMonitor } from '@server/domains/network/request-merge';
+import { getMergedNetworkRequestsFromMonitor } from '@core/domains/network/request-merge';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 const REQUEST_URL = withPath(TEST_URLS.root, 'api/data');

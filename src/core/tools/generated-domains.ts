@@ -133,7 +133,7 @@ export const generatedManifestLoaders = [
     depKey: 'advancedHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/network/manifest.js'),
+    load: () => import('../domains/network/manifest.js'),
   },
   {
     domain: 'platform',

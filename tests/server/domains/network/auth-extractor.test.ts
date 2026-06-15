@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { extractAuthFromRequests, type AuthFinding } from '@server/domains/network/auth-extractor';
+import { extractAuthFromRequests, type AuthFinding } from '@core/domains/network/auth-extractor';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

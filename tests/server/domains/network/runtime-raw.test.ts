@@ -13,7 +13,7 @@ const mockState = vi.hoisted(() => ({
   createConnectionMock: vi.fn(),
 }));
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: unknown) => payload,
@@ -21,7 +21,7 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
@@ -50,7 +50,7 @@ vi.mock('node:net', async () => {
   };
 });
 
-import { AdvancedToolHandlers } from '@server/domains/network/handlers';
+import { AdvancedToolHandlers } from '@core/domains/network/handlers';
 import { TEST_HOSTS } from '@tests/shared/test-urls';
 
 class MockPlainSocket extends EventEmitter {

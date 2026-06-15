@@ -47,7 +47,7 @@ vi.mock('@utils/DetailedDataManager', () => ({
   },
 }));
 
-import { AdvancedHandlersBase } from '@server/domains/network/handlers.base';
+import { AdvancedHandlersBase } from '@core/domains/network/handlers.base';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

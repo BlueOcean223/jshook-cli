@@ -9,6 +9,6 @@
 
 ## In progress
 
-- Phase 0 cleanup: replace transitional `src/core` adapters that still import `src/server` modules with protocol-neutral core modules. The migrated domains (`adb-bridge`, `analysis`, `binary-instrument`, `boringssl-inspector`, `canvas`, `coordination`, `cross-domain`, `dart-inspector`, `debugger`, `encoding`, `extension-registry`, `graphql`, `memory`, `mojo-ipc`, `native-emulator`, `platform`, `process`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `trace`, `transform`, `v8-inspector`, `wasm`) now load from `src/core/domains/*`.
+- Phase 0 cleanup: replace transitional `src/core` adapters that still import `src/server` modules with protocol-neutral core modules. The migrated domains (`adb-bridge`, `analysis`, `binary-instrument`, `boringssl-inspector`, `canvas`, `coordination`, `cross-domain`, `dart-inspector`, `debugger`, `encoding`, `extension-registry`, `graphql`, `memory`, `mojo-ipc`, `native-emulator`, `network`, `platform`, `process`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `trace`, `transform`, `v8-inspector`, `wasm`) now load from `src/core/domains/*`.
 - Phase 3 hardening: richer stateful workflows, resource-specific cleanup, and deeper browser/debugger/network session coverage.
 - Repository cleanup: keep only docs, scripts, and configs required by the CLI project.

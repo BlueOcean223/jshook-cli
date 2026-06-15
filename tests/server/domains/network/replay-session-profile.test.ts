@@ -7,7 +7,7 @@ vi.mock('node:dns/promises', () => ({
   lookup: (...args: any[]) => lookupMock(...args),
 }));
 
-import { replayRequest } from '@server/domains/network/replay';
+import { replayRequest } from '@core/domains/network/replay';
 import type { SessionProfile } from '@internal-types/SessionProfile';
 
 const SESSION_PROFILE: SessionProfile = {

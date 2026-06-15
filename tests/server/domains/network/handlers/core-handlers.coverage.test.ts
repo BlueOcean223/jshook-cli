@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { CoreHandlers } from '@server/domains/network/handlers/core-handlers';
+import { CoreHandlers } from '@core/domains/network/handlers/core-handlers';
 import * as testUrls from '@tests/shared/test-urls';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 

@@ -10,7 +10,7 @@ import {
   parseJson,
 } from '@tests/server/domains/shared/mock-factories';
 
-vi.mock('@src/utils/DetailedDataManager', () => ({
+vi.mock('@utils/DetailedDataManager', () => ({
   DetailedDataManager: {
     getInstance: () => ({
       smartHandle: (payload: any) => payload,
@@ -18,13 +18,13 @@ vi.mock('@src/utils/DetailedDataManager', () => ({
   },
 }));
 
-vi.mock('@src/server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
   ConsoleMonitor: vi.fn(),
   CodeCollector: vi.fn(),
 }));
 
-import { AdvancedHandlersBase } from '@server/domains/network/handlers.base';
+import { AdvancedHandlersBase } from '@core/domains/network/handlers.base';
 
 class TestAdvancedHandlersBase extends AdvancedHandlersBase {
   public override parseBooleanArg(val: any, defaultVal: boolean): boolean {

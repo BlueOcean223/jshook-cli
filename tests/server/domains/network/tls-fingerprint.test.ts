@@ -1,7 +1,7 @@
 import { createConsoleMonitorMock, parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { TlsBotHandlers } from '@server/domains/network/handlers/tls-bot-handlers';
+import { TlsBotHandlers } from '@core/domains/network/handlers/tls-bot-handlers';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('TlsBotHandlers — TLS/HTTP fingerprint/Bot behavioral tests', () => {
