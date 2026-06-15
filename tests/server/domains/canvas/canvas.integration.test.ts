@@ -112,8 +112,8 @@ const { ensureBrowserCoreMock } = vi.hoisted(() => {
   };
 });
 
-vi.mock('@server/domains/shared/registry', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@server/domains/shared/registry')>();
+vi.mock('@core/domains/shared/registry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@core/domains/shared/registry')>();
   return {
     ...actual,
     bindByDepKey: vi.fn((_depKey: string, _invoke: (...args: unknown[]) => unknown) => {

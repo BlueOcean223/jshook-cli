@@ -27,7 +27,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { TransformToolHandlers } = await import('@server/domains/transform/index');
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.transformHandlers) ctx.transformHandlers = new TransformToolHandlers(ctx.collector);
   return ctx.transformHandlers;

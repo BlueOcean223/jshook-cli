@@ -26,7 +26,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { SourcemapToolHandlers } = await import('@server/domains/sourcemap/index');
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.sourcemapHandlers) ctx.sourcemapHandlers = new SourcemapToolHandlers(ctx.collector);
   return ctx.sourcemapHandlers;

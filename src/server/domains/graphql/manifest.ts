@@ -27,7 +27,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { GraphQLToolHandlers } = await import('@server/domains/graphql/index');
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.consoleMonitor) {
     ctx.consoleMonitor = new ConsoleMonitor(ctx.collector);

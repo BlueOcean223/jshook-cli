@@ -32,7 +32,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { WasmToolHandlers } = await import('@server/domains/wasm/index');
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.wasmHandlers) ctx.wasmHandlers = new WasmToolHandlers(ctx.collector);
   return ctx.wasmHandlers;

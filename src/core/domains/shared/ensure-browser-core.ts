@@ -18,7 +18,7 @@ async function getConsoleMonitorClass() {
 export async function ensureBrowserCore(ctx: CoreDomainContext): Promise<void> {
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.pageController) ctx.pageController = new PageController(ctx.collector);
   if (!ctx.domInspector) ctx.domInspector = new DOMInspector(ctx.collector);

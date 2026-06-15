@@ -34,7 +34,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { PlatformToolHandlers } = await import('@server/domains/platform/index');
   if (!ctx.collector) {
     ctx.collector = new CodeCollector(ctx.config.puppeteer);
-    void ctx.registerCaches();
+    void ctx.registerCaches?.();
   }
   if (!ctx.platformHandlers) ctx.platformHandlers = new PlatformToolHandlers(ctx.collector);
   return ctx.platformHandlers;

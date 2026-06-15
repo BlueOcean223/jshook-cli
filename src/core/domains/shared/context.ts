@@ -8,7 +8,7 @@
 export interface CoreDomainContext {
   config: any;
   eventBus: any;
-  registerCaches(): Promise<void> | void;
+  registerCaches?(): Promise<void> | void;
   getDomainInstance<T>(key: string): T | undefined;
   setDomainInstance(key: string, value: unknown): void;
   resolveEnabledDomains(...args: any[]): Set<string>;

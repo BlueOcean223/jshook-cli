@@ -50,16 +50,20 @@ vi.mock('@server/domains/shared/modules', () => ({
   },
 }));
 
-vi.mock('@server/registry/ensure-browser-core', () => ({
-  ensureBrowserCore: vi.fn((ctx: Record<string, unknown>) => {
-    if (!ctx.collector) ctx.collector = { on: vi.fn(), _mock: 'collector' };
-    if (!ctx.pageController) ctx.pageController = { _mock: 'pageController' };
-    if (!ctx.domInspector) ctx.domInspector = { _mock: 'domInspector' };
-    if (!ctx.scriptManager) ctx.scriptManager = { _mock: 'scriptManager' };
-    if (!ctx.consoleMonitor) ctx.consoleMonitor = { _mock: 'consoleMonitor' };
-    if (!ctx.llm) ctx.llm = { _mock: 'llm' };
-  }),
-}));
+vi.mock('@core/domains/shared/registry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@core/domains/shared/registry')>();
+  return {
+    ...actual,
+    ensureBrowserCore: vi.fn((ctx: Record<string, unknown>) => {
+      if (!ctx.collector) ctx.collector = { on: vi.fn(), _mock: 'collector' };
+      if (!ctx.pageController) ctx.pageController = { _mock: 'pageController' };
+      if (!ctx.domInspector) ctx.domInspector = { _mock: 'domInspector' };
+      if (!ctx.scriptManager) ctx.scriptManager = { _mock: 'scriptManager' };
+      if (!ctx.consoleMonitor) ctx.consoleMonitor = { _mock: 'consoleMonitor' };
+      if (!ctx.llm) ctx.llm = { _mock: 'llm' };
+    }),
+  };
+});
 
 vi.mock('@services/LLMService', () => ({
   LLMService: function () {
