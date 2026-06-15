@@ -1,0 +1,71 @@
+import type { DomainManifest, CoreDomainContext } from '@core/domains/shared/registry';
+import { defineMethodRegistrations, toolLookup } from '@core/domains/shared/registry';
+import { processToolDefinitions } from '@core/domains/process/definitions';
+import type { ProcessToolHandlers } from '@core/domains/process/index';
+
+const DOMAIN = 'process' as const;
+const DEP_KEY = 'processHandlers' as const;
+type H = ProcessToolHandlers;
+const t = toolLookup(processToolDefinitions);
+const EFFECTIVE_PLATFORM =
+  process.env.JSHOOK_REGISTRY_PLATFORM === 'win32' ||
+  process.env.JSHOOK_REGISTRY_PLATFORM === 'linux' ||
+  process.env.JSHOOK_REGISTRY_PLATFORM === 'darwin'
+    ? process.env.JSHOOK_REGISTRY_PLATFORM
+    : process.platform;
+
+async function ensure(ctx: CoreDomainContext): Promise<H> {
+  const { ProcessToolHandlers } = await import('@core/domains/process/index');
+
+  if (!ctx.processHandlers) ctx.processHandlers = new ProcessToolHandlers(ctx as any);
+  return ctx.processHandlers;
+}
+
+const IS_WIN32 = EFFECTIVE_PLATFORM === 'win32';
+
+// Win32-only tool names — use CreateRemoteThread / NtQueryInformationProcess
+const WIN32_ONLY_TOOLS = new Set(['check_debug_port']);
+
+const allRegistrations = defineMethodRegistrations<
+  H,
+  (typeof processToolDefinitions)[number]['name']
+>({
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  lookup: t,
+  entries: [
+    { tool: 'electron_attach', method: 'handleElectronAttach' },
+    { tool: 'process_windows', method: 'handleProcessWindows' },
+    { tool: 'process_check_debug_port', method: 'handleProcessCheckDebugPort' },
+    { tool: 'process_launch_debug', method: 'handleProcessLaunchDebug' },
+    { tool: 'memory_read', method: 'handleMemoryRead' },
+    { tool: 'memory_write', method: 'handleMemoryWrite' },
+    { tool: 'memory_scan', method: 'handleMemoryScan' },
+    { tool: 'memory_check_protection', method: 'handleMemoryCheckProtection' },
+    { tool: 'memory_scan_filtered', method: 'handleMemoryScanFiltered' },
+    { tool: 'memory_batch_write', method: 'handleMemoryBatchWrite' },
+    { tool: 'memory_dump_region', method: 'handleMemoryDumpRegion' },
+    { tool: 'memory_list_regions', method: 'handleMemoryListRegions' },
+    { tool: 'memory_audit_export', method: 'handleMemoryAuditExport' },
+    { tool: 'inject_dll', method: 'handleInjectDll' },
+    { tool: 'inject_shellcode', method: 'handleInjectShellcode' },
+    { tool: 'check_debug_port', method: 'handleCheckDebugPort' },
+    { tool: 'enumerate_modules', method: 'handleEnumerateModules' },
+  ],
+});
+
+const registrations = IS_WIN32
+  ? allRegistrations
+  : allRegistrations.filter((r) => !WIN32_ONLY_TOOLS.has(r.tool.name));
+
+const manifest: DomainManifest<typeof DEP_KEY, H, typeof DOMAIN> = {
+  kind: 'domain-manifest',
+  version: 1,
+  domain: DOMAIN,
+  depKey: DEP_KEY,
+  profiles: ['full'],
+  ensure,
+  registrations,
+};
+
+export default manifest;

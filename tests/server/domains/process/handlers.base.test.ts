@@ -18,7 +18,7 @@ const mm = {
   enumerateModules: vi.fn(),
 };
 
-vi.mock('@server/domains/shared/modules/native', () => ({
+vi.mock('@core/domains/shared/modules/native', () => ({
   UnifiedProcessManager: class {
     static readonly mock = true;
 
@@ -44,7 +44,7 @@ import {
   requireString,
   requirePositiveNumber,
   ProcessToolHandlersBase,
-} from '@server/domains/process/handlers.impl.core.runtime.base';
+} from '@core/domains/process/handlers.impl.core.runtime.base';
 
 type MemoryDiagnosticsInput = {
   pid?: number;

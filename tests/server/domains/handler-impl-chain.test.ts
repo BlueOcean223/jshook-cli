@@ -149,7 +149,7 @@ vi.mock('@server/domains/network/handlers.impl.core.runtime.intercept', () => ({
 vi.mock('@server/domains/network/handlers.impl.core.runtime.replay', () => ({
   AdvancedToolHandlersRuntime: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/process/handlers.impl', () => ({
+vi.mock('@core/domains/process/handlers.impl', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
@@ -217,7 +217,7 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   describe('process', () => {
     it('handlers.ts exports ProcessToolHandlers from the composition facade', async () => {
       const handlers = await import('@server/domains/process/handlers');
-      const impl = await import('@server/domains/process/handlers.impl');
+      const impl = await import('@core/domains/process/handlers.impl');
       expect(handlers.ProcessToolHandlers).toBeDefined();
       expect(handlers.ProcessToolHandlers).toBe(impl.ProcessToolHandlers);
     });

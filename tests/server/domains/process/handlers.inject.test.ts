@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   pageEvaluate: vi.fn(),
 }));
 
-vi.mock(import('@server/domains/shared/modules/native'), async (importOriginal) => {
+vi.mock(import('@core/domains/shared/modules/native'), async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
@@ -81,7 +81,7 @@ vi.mock(import('@src/constants'), async (importOriginal) => {
   };
 });
 
-import { ProcessToolHandlersRuntime } from '@server/domains/process/handlers.impl.core.runtime.inject';
+import { ProcessToolHandlersRuntime } from '@core/domains/process/handlers.impl.core.runtime.inject';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 const originalFetch = global.fetch;

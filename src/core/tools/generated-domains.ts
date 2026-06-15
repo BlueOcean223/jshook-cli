@@ -147,7 +147,7 @@ export const generatedManifestLoaders = [
     depKey: 'processHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/process/manifest.js'),
+    load: () => import('../domains/process/manifest.js'),
   },
   {
     domain: 'protocol-analysis',

@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
   auditEntries: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock(import('@server/domains/shared/modules/native'), async (importOriginal) => {
+vi.mock(import('@core/domains/shared/modules/native'), async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
@@ -78,7 +78,7 @@ vi.mock('@src/utils/logger', () => ({
   },
 }));
 
-import { ProcessToolHandlersMemory } from '@server/domains/process/handlers.impl.core.runtime.memory';
+import { ProcessToolHandlersMemory } from '@core/domains/process/handlers.impl.core.runtime.memory';
 
 describe('ProcessToolHandlersMemory — additional coverage', () => {
   let handler: ProcessToolHandlersMemory;
