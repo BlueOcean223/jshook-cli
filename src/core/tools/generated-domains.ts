@@ -126,7 +126,7 @@ export const generatedManifestLoaders = [
     depKey: 'nativeEmulatorHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/native-emulator/manifest.js'),
+    load: () => import('../domains/native-emulator/manifest.js'),
   },
   {
     domain: 'network',

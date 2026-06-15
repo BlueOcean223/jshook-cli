@@ -1,2 +1,1 @@
-export { NativeEmulatorHandlers } from './handlers.impl';
-export { default as manifest } from './manifest';
+export * from '@core/domains/native-emulator/index';

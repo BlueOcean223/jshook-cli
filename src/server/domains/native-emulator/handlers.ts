@@ -1,1 +1,1 @@
-export { NativeEmulatorHandlers } from './handlers.impl';
+export * from '@core/domains/native-emulator/handlers';
