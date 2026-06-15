@@ -1,2 +1,1 @@
-export * from './definitions.tools';
-export { TraceToolHandlers } from './handlers';
+export * from '@core/domains/trace/index';

@@ -189,7 +189,7 @@ export const generatedManifestLoaders = [
     depKey: 'traceHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/trace/manifest.js'),
+    load: () => import('../domains/trace/manifest.js'),
   },
   {
     domain: 'transform',

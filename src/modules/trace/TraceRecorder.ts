@@ -5,7 +5,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import type { EventBus, ServerEventMap } from '@server/EventBus';
+import type { CoreEventMap, EventBus } from '@core/events/event-bus';
 import type { MemoryDelta } from '@modules/trace/TraceDB.types';
 import {
   CDP_EVENTS_BY_DOMAIN,
@@ -57,7 +57,7 @@ export class TraceRecorder {
    * @returns The recording session details
    */
   async start(
-    eventBus: EventBus<ServerEventMap>,
+    eventBus: EventBus<CoreEventMap>,
     cdpSession: CDPSessionLike | null,
     options?: TraceRecorderOptions,
   ): Promise<RecordingSession> {

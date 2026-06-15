@@ -351,6 +351,19 @@ describe('TraceToolHandlers', () => {
       );
     });
 
+    it('rejects non-numeric timestamp before querying', async () => {
+      const recorder = new TraceRecorder();
+      const ctx = createMockContext() as MCPServerContext;
+      const handler = new TraceToolHandlers(recorder, ctx);
+
+      await expect(
+        handler.handleSeekToTimestamp({
+          timestamp: '1000 OR 1=1',
+          dbPath,
+        }),
+      ).rejects.toThrow(/finite number/);
+    });
+
     it('uses active recording DB when dbPath is not provided', async () => {
       const recorder = new TraceRecorder();
       // @ts-expect-error
@@ -632,6 +645,20 @@ describe('TraceToolHandlers', () => {
       await expect(handler.handleDiffHeapSnapshots({})).rejects.toThrow(
         /snapshotId1 and snapshotId2 are required/,
       );
+    });
+
+    it('rejects non-integer snapshot ids before querying', async () => {
+      const recorder = new TraceRecorder();
+      const ctx = createMockContext() as MCPServerContext;
+      const handler = new TraceToolHandlers(recorder, ctx);
+
+      await expect(
+        handler.handleDiffHeapSnapshots({
+          snapshotId1: '1 OR 1=1',
+          snapshotId2: 2,
+          dbPath,
+        }),
+      ).rejects.toThrow(/positive integer/);
     });
 
     it('throws if snapshot1 not found', async () => {
