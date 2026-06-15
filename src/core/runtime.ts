@@ -414,6 +414,7 @@ export class LocalCoreRuntime implements CoreContext {
         workflows: [],
         tools: [],
       }),
+      ensureWorkflowsLoaded: async () => undefined,
       executeToolWithTracking: (toolName: string, toolArgs: ToolArgs) =>
         this.executeToolWithTracking(toolName, toolArgs),
     };

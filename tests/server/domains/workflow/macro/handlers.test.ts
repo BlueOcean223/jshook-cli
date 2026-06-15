@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { MacroToolHandlers } from '@server/domains/workflow/macro/handlers';
 
-vi.mock('@server/macros/MacroRunner', () => {
+vi.mock('@core/macros/MacroRunner', () => {
   return {
     MacroRunner: class {
       async execute() {
@@ -14,7 +14,7 @@ vi.mock('@server/macros/MacroRunner', () => {
   };
 });
 
-vi.mock('@server/macros/MacroConfigLoader', () => {
+vi.mock('@core/macros/MacroConfigLoader', () => {
   return {
     MacroConfigLoader: {
       loadFromDirectory() {
@@ -36,7 +36,7 @@ vi.mock('@utils/outputPaths', () => ({
   getProjectRoot: () => '/mock/project/root',
 }));
 
-import { MacroConfigLoader } from '@server/macros/MacroConfigLoader';
+import { MacroConfigLoader } from '@core/macros/MacroConfigLoader';
 
 describe('MacroToolHandlers', () => {
   let handlers: MacroToolHandlers;

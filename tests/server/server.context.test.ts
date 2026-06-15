@@ -77,6 +77,7 @@ describe('MCPServer.context — interface coverage', () => {
       resolveEnabledDomains: vi.fn(),
       registerSingleTool: vi.fn(),
       reloadExtensions: vi.fn(),
+      ensureWorkflowsLoaded: vi.fn(),
       listExtensions: vi.fn(),
       executeToolWithTracking: vi.fn(),
     } as unknown as MCPServerContext;
@@ -192,6 +193,7 @@ describe('MCPServer.context — interface coverage', () => {
       resolveEnabledDomains: vi.fn(() => new Set<string>()),
       registerSingleTool: vi.fn(() => ({ remove: vi.fn() }) as any),
       reloadExtensions: vi.fn(async () => ({}) as any),
+      ensureWorkflowsLoaded: vi.fn(async () => undefined),
       listExtensions: vi.fn(() => ({}) as any),
       executeToolWithTracking: vi.fn(async () => ({ content: [] }) as any),
     };
@@ -199,6 +201,7 @@ describe('MCPServer.context — interface coverage', () => {
     expect(typeof methods.resolveEnabledDomains).toBe('function');
     expect(typeof methods.registerSingleTool).toBe('function');
     expect(typeof methods.reloadExtensions).toBe('function');
+    expect(typeof methods.ensureWorkflowsLoaded).toBe('function');
     expect(typeof methods.listExtensions).toBe('function');
     expect(typeof methods.executeToolWithTracking).toBe('function');
   });

@@ -111,6 +111,7 @@ describe('MCPServer.context types and composition', () => {
       resolveEnabledDomains: () => new Set<string>(),
       registerSingleTool: () => ({ remove: () => undefined }) as unknown as RegisteredTool,
       reloadExtensions: async () => ({ success: true }) as unknown as ExtensionReloadResult,
+      ensureWorkflowsLoaded: async () => undefined,
       listExtensions: () => ({ success: true }) as unknown as ExtensionListResult,
       executeToolWithTracking: async () => ({ content: [] }) as unknown as ToolResponse,
     };

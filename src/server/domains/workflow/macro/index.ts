@@ -1,2 +1,1 @@
-export { macroTools } from './definitions';
-export { MacroToolHandlers } from './handlers';
+export * from '@core/domains/workflow/macro/index';

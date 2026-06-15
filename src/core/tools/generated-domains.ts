@@ -217,7 +217,7 @@ export const generatedManifestLoaders = [
     depKey: 'workflowHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: ['macroHandlers'] as const,
-    load: () => import('../../server/domains/workflow/manifest.js'),
+    load: () => import('../domains/workflow/manifest.js'),
   },
 ] as const;
 

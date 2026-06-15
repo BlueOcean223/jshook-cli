@@ -6,6 +6,10 @@ vi.mock('@utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
+vi.mock('@core/workflows/WorkflowEngine', () => ({
+  executeExtensionWorkflow: vi.fn().mockResolvedValue({ status: 'completed' }),
+}));
+
 function parseBody(result: any) {
   return JSON.parse(result.content[0].text);
 }
@@ -225,10 +229,6 @@ describe('ScriptHandlers', () => {
 
       state.deps.serverContext = mockCtx;
 
-      vi.doMock('@server/extensions/ExtensionManager', () => ({
-        ensureWorkflowsLoaded: vi.fn().mockResolvedValue(undefined),
-      }));
-
       const result = await handlers.handleListExtensionWorkflows();
       const body = parseBody(result);
       expect(body.success).toBe(true);
@@ -291,13 +291,6 @@ describe('ScriptHandlers', () => {
         extensionWorkflowsById: new Map([['wf1', { id: 'wf1', route: { kind: 'extension' } }]]),
         extensionWorkflowRuntimeById: new Map([['wf1', runtimeRecord]]),
       } as any;
-
-      vi.doMock('@server/extensions/ExtensionManager', () => ({
-        ensureWorkflowsLoaded: vi.fn().mockResolvedValue(undefined),
-      }));
-      vi.doMock('@server/workflows/WorkflowEngine', () => ({
-        executeExtensionWorkflow: vi.fn().mockResolvedValue({ status: 'completed' }),
-      }));
 
       const result = await handlers.handleRunExtensionWorkflow({
         workflowId: 'wf1',

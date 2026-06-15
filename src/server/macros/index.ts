@@ -1,3 +1,1 @@
-export * from './types';
-export { MacroRunner } from './MacroRunner';
-export { MacroConfigLoader } from './MacroConfigLoader';
+export * from '@core/macros/index';

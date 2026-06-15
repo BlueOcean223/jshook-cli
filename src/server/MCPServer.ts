@@ -58,6 +58,7 @@ import type {
   ExtensionWorkflowRuntimeRecord,
 } from '@server/extensions/types';
 import {
+  ensureWorkflowsLoaded as ensureWorkflowsLoadedImpl,
   listExtensions as listExtensionsImpl,
   reloadExtensions as reloadExtensionsImpl,
 } from '@server/extensions/ExtensionManager';
@@ -610,6 +611,10 @@ export class MCPServer implements MCPServerContext {
 
   public async reloadExtensions(): Promise<ExtensionReloadResult> {
     return reloadExtensionsImpl(this);
+  }
+
+  public async ensureWorkflowsLoaded(): Promise<void> {
+    return ensureWorkflowsLoadedImpl(this);
   }
 
   public listExtensions(): ExtensionListResult {

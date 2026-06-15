@@ -187,6 +187,7 @@ export interface ServerMethods {
   resolveEnabledDomains(tools: Tool[]): Set<string>;
   registerSingleTool(toolDef: Tool): RegisteredTool;
   reloadExtensions(): Promise<ExtensionReloadResult>;
+  ensureWorkflowsLoaded(): Promise<void>;
   listExtensions(): ExtensionListResult;
   executeToolWithTracking(name: string, args: ToolArgs): Promise<ToolResponse>;
 }

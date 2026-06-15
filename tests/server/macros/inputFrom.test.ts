@@ -3,11 +3,11 @@ import { MacroRunner } from '@server/macros/MacroRunner';
 import type { MacroDefinition } from '@server/macros/types';
 
 // Mock WorkflowEngine
-vi.mock('@server/workflows/WorkflowEngine', () => ({
+vi.mock('@core/workflows/WorkflowEngine', () => ({
   executeExtensionWorkflow: vi.fn(),
 }));
 
-import { executeExtensionWorkflow } from '@server/workflows/WorkflowEngine';
+import { executeExtensionWorkflow } from '@core/workflows/WorkflowEngine';
 
 const mockCtx = {} as any;
 
