@@ -1,21 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MemoryScanHandlers } from '../../../../src/server/domains/memory/handlers.impl';
-import { SessionHandlers } from '../../../../src/server/domains/memory/handlers/session';
-import { ScanHandlers } from '../../../../src/server/domains/memory/handlers/scan';
-import { PointerChainHandlers } from '../../../../src/server/domains/memory/handlers/pointer-chain';
-import { StructureHandlers } from '../../../../src/server/domains/memory/handlers/structure';
-import { HookHandlers } from '../../../../src/server/domains/memory/handlers/hooks';
-import { ReadWriteHandlers } from '../../../../src/server/domains/memory/handlers/readwrite';
-import { IntegrityHandlers } from '../../../../src/server/domains/memory/handlers/integrity';
+import { MemoryScanHandlers } from '../../../../src/core/domains/memory/handlers.impl';
+import { SessionHandlers } from '../../../../src/core/domains/memory/handlers/session';
+import { ScanHandlers } from '../../../../src/core/domains/memory/handlers/scan';
+import { PointerChainHandlers } from '../../../../src/core/domains/memory/handlers/pointer-chain';
+import { StructureHandlers } from '../../../../src/core/domains/memory/handlers/structure';
+import { HookHandlers } from '../../../../src/core/domains/memory/handlers/hooks';
+import { ReadWriteHandlers } from '../../../../src/core/domains/memory/handlers/readwrite';
+import { IntegrityHandlers } from '../../../../src/core/domains/memory/handlers/integrity';
 
 // Mock all sub-handler classes
-vi.mock('../../../../src/server/domains/memory/handlers/session');
-vi.mock('../../../../src/server/domains/memory/handlers/scan');
-vi.mock('../../../../src/server/domains/memory/handlers/pointer-chain');
-vi.mock('../../../../src/server/domains/memory/handlers/structure');
-vi.mock('../../../../src/server/domains/memory/handlers/hooks');
-vi.mock('../../../../src/server/domains/memory/handlers/readwrite');
-vi.mock('../../../../src/server/domains/memory/handlers/integrity');
+vi.mock('../../../../src/core/domains/memory/handlers/session');
+vi.mock('../../../../src/core/domains/memory/handlers/scan');
+vi.mock('../../../../src/core/domains/memory/handlers/pointer-chain');
+vi.mock('../../../../src/core/domains/memory/handlers/structure');
+vi.mock('../../../../src/core/domains/memory/handlers/hooks');
+vi.mock('../../../../src/core/domains/memory/handlers/readwrite');
+vi.mock('../../../../src/core/domains/memory/handlers/integrity');
 
 describe('MemoryScanHandlers (Facade)', () => {
   let handlers: MemoryScanHandlers;

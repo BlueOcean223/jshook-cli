@@ -1,6 +1,1 @@
-/**
- * Memory scan domain — exports and handler class.
- */
-
-export { MemoryScanHandlers } from './handlers.impl';
-export { memoryScanToolDefinitions } from './definitions';
+export * from '@core/domains/memory/index';

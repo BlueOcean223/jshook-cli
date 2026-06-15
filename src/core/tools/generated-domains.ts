@@ -112,7 +112,7 @@ export const generatedManifestLoaders = [
     depKey: 'memoryScanHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/memory/manifest.js'),
+    load: () => import('../domains/memory/manifest.js'),
   },
   {
     domain: 'mojo-ipc',
