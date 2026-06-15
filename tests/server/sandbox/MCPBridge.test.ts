@@ -30,7 +30,7 @@ describe('MCPBridge', () => {
     const bridge = new MCPBridge(ctx);
 
     await expect(bridge.call('nonexistent_tool')).rejects.toThrow(
-      'Tool "nonexistent_tool" is not a registered MCP tool',
+      'Tool "nonexistent_tool" is not a registered tool',
     );
   });
 
@@ -137,7 +137,7 @@ describe('MCPBridge', () => {
       const ctx = createMockContext(['tool_a']);
       const bridge = new MCPBridge(ctx);
 
-      expect(() => bridge.enqueue('nonexistent', {})).toThrow('not a registered MCP tool');
+      expect(() => bridge.enqueue('nonexistent', {})).toThrow('not a registered tool');
     });
   });
 });

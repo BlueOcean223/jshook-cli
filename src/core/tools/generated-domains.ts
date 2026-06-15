@@ -105,7 +105,7 @@ export const generatedManifestLoaders = [
     depKey: 'coreMaintenanceHandlers',
     profiles: ['workflow', 'full'] as const,
     secondaryDepKeys: ['extensionManagementHandlers', 'sandboxHandlers'] as const,
-    load: () => import('../../server/domains/maintenance/manifest.js'),
+    load: () => import('../domains/maintenance/manifest.js'),
   },
   {
     domain: 'memory',

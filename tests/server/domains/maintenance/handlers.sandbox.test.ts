@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { SandboxToolHandlers } from '@server/domains/maintenance/handlers.sandbox';
+import { SandboxToolHandlers } from '@core/domains/maintenance/handlers.sandbox';
 
-vi.mock('@server/sandbox/QuickJSSandbox', () => {
+vi.mock('@core/sandbox/QuickJSSandbox', () => {
   return {
     QuickJSSandbox: class {
       setBridge() {}
@@ -19,7 +19,7 @@ vi.mock('@server/sandbox/QuickJSSandbox', () => {
   };
 });
 
-vi.mock('@server/sandbox/AutoCorrectionLoop', () => {
+vi.mock('@core/sandbox/AutoCorrectionLoop', () => {
   return {
     executeWithRetry: async () => ({
       ok: true,
@@ -100,7 +100,7 @@ describe('SandboxToolHandlers', () => {
       // Mock execute returning error state
       vi.spyOn(handlers['scratchpad'] as any, 'getAll').mockReturnValue({}); // avoid unused var warning
 
-      const QuickJSSandbox = await import('@server/sandbox/QuickJSSandbox').then(
+      const QuickJSSandbox = await import('@core/sandbox/QuickJSSandbox').then(
         (m) => m.QuickJSSandbox,
       );
       vi.spyOn(QuickJSSandbox.prototype, 'execute').mockResolvedValueOnce({
@@ -119,7 +119,7 @@ describe('SandboxToolHandlers', () => {
     });
 
     it('should report timed out executions', async () => {
-      const QuickJSSandbox = await import('@server/sandbox/QuickJSSandbox').then(
+      const QuickJSSandbox = await import('@core/sandbox/QuickJSSandbox').then(
         (m) => m.QuickJSSandbox,
       );
       vi.spyOn(QuickJSSandbox.prototype, 'execute').mockResolvedValueOnce({
@@ -135,7 +135,7 @@ describe('SandboxToolHandlers', () => {
     });
 
     it('should handle non-object results without persisting scratchpad', async () => {
-      const QuickJSSandbox = await import('@server/sandbox/QuickJSSandbox').then(
+      const QuickJSSandbox = await import('@core/sandbox/QuickJSSandbox').then(
         (m) => m.QuickJSSandbox,
       );
       vi.spyOn(QuickJSSandbox.prototype, 'execute').mockResolvedValueOnce({
@@ -154,7 +154,7 @@ describe('SandboxToolHandlers', () => {
     });
 
     it('should ignore object results without __scratchpad property', async () => {
-      const QuickJSSandbox = await import('@server/sandbox/QuickJSSandbox').then(
+      const QuickJSSandbox = await import('@core/sandbox/QuickJSSandbox').then(
         (m) => m.QuickJSSandbox,
       );
       vi.spyOn(QuickJSSandbox.prototype, 'execute').mockResolvedValueOnce({
