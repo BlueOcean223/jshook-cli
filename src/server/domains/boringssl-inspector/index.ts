@@ -1,2 +1,1 @@
-export { boringsslInspectorTools } from './definitions';
-export { BoringsslInspectorHandlers } from './handlers';
+export * from '@core/domains/boringssl-inspector/index';

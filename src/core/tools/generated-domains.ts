@@ -28,7 +28,7 @@ export const generatedManifestLoaders = [
     depKey: 'boringsslInspectorHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/boringssl-inspector/manifest.js'),
+    load: () => import('../domains/boringssl-inspector/manifest.js'),
   },
   {
     domain: 'browser',

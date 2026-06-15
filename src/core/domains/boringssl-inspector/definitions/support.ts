@@ -1,0 +1,20 @@
+import type { CoreTool } from '@core/tools/types';
+
+export const TLS_VERSION_VALUES = ['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3'] as const;
+
+export function objectTool(
+  name: string,
+  description: string,
+  properties: Record<string, object> = {},
+  required: string[] = [],
+): CoreTool {
+  return {
+    name,
+    description,
+    inputSchema: {
+      type: 'object',
+      properties,
+      required,
+    },
+  };
+}

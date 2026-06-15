@@ -1,1 +1,1 @@
-export { BoringsslInspectorHandlers } from './handlers.impl.core';
+export * from '@core/domains/boringssl-inspector/handlers';
