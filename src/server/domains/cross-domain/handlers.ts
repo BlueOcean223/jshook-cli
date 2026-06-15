@@ -1,1 +1,1 @@
-export { CrossDomainHandlers, CrossDomainWorkflowClassifier } from './handlers.impl';
+export * from '@core/domains/cross-domain/handlers';

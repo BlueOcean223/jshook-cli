@@ -1,4 +1,1 @@
-export * from './definitions';
-export * from './types';
-export * from './handlers';
-export { getCrossDomainConfig, resetConfigCache } from './config';
+export * from '@core/domains/cross-domain/index';

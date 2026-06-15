@@ -7,7 +7,7 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Source baseline: copied into repo root as the initial transitional implementation.
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
-- Core-migrated domains: `adb-bridge`, `analysis`, `boringssl-inspector`, `coordination`, `dart-inspector`, `encoding`, `extension-registry`, `graphql`, `mojo-ipc`, `native-emulator`, `platform`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `transform`, `v8-inspector`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
+- Core-migrated domains: `adb-bridge`, `analysis`, `boringssl-inspector`, `coordination`, `cross-domain`, `dart-inspector`, `encoding`, `extension-registry`, `graphql`, `mojo-ipc`, `native-emulator`, `platform`, `protocol-analysis`, `proxy`, `sourcemap`, `streaming`, `syscall-hook`, `transform`, `v8-inspector`, and `wasm` now live under `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
 - Tool registrations: about 459 tools. A lightweight manifest scan counts 459 direct `tool:` registrations.
 - MCP coupling hotspot: `MCPServerContext` in `src/server/MCPServer.context.ts` is still the main context type for non-migrated manifests and stateful handlers.
 

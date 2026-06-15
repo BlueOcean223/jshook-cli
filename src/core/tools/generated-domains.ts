@@ -56,7 +56,7 @@ export const generatedManifestLoaders = [
     depKey: 'crossDomainHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/cross-domain/manifest.js'),
+    load: () => import('../domains/cross-domain/manifest.js'),
   },
   {
     domain: 'dart-inspector',
