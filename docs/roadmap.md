@@ -9,6 +9,6 @@
 
 ## In progress
 
-- Phase 0 cleanup: replace transitional `src/core` adapters that still import `src/server` modules with protocol-neutral core modules. The first A-bucket domain (`encoding`) now loads from `src/core/domains/encoding`.
+- Phase 0 cleanup: replace transitional `src/core` adapters that still import `src/server` modules with protocol-neutral core modules. The first A-bucket domains (`encoding`, `sourcemap`) now load from `src/core/domains/*`.
 - Phase 3 hardening: richer stateful workflows, resource-specific cleanup, and deeper browser/debugger/network session coverage.
 - Repository cleanup: keep only docs, scripts, and configs required by the CLI project.

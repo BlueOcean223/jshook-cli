@@ -168,7 +168,7 @@ export const generatedManifestLoaders = [
     depKey: 'sourcemapHandlers',
     profiles: ['full'] as const,
     secondaryDepKeys: [] as const,
-    load: () => import('../../server/domains/sourcemap/manifest.js'),
+    load: () => import('../domains/sourcemap/manifest.js'),
   },
   {
     domain: 'streaming',
