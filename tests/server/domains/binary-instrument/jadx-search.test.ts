@@ -10,7 +10,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { BinaryInstrumentHandlers } from '@server/domains/binary-instrument/handlers';
+import { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
 import { R } from '@server/domains/shared/ResponseBuilder';
 
 const FIXTURE_DIR = join(process.cwd(), 'tests', 'fixtures', 'jadx-search', 'jadx-out');

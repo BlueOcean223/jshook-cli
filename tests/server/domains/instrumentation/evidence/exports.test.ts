@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as exports from '@server/domains/instrumentation/evidence/index';
-import { evidenceTools } from '@server/domains/instrumentation/evidence/definitions';
-import { EvidenceHandlers } from '@server/domains/instrumentation/evidence/handlers';
+import * as exports from '@core/domains/instrumentation/evidence/index';
+import { evidenceTools } from '@core/domains/instrumentation/evidence/definitions';
+import { EvidenceHandlers } from '@core/domains/instrumentation/evidence/handlers';
 
 describe('evidence domain exports', () => {
   it('should export evidenceTools', async () => {

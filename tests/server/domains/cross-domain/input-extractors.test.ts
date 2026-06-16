@@ -8,7 +8,7 @@ import {
   extractNetworkRequests,
   extractSkiaSceneTree,
   extractSyscallEvents,
-} from '@server/domains/cross-domain/handlers/input-extractors';
+} from '@core/domains/cross-domain/handlers/input-extractors';
 
 describe('cross-domain input extractors', () => {
   it('normalizes malformed skia and js object input without throwing', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceTools } from '@server/domains/instrumentation/evidence/definitions';
+import { evidenceTools } from '@core/domains/instrumentation/evidence/definitions';
 
 describe('evidence domain definitions', () => {
   it('should define tools array', async () => {

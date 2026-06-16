@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import manifest from '@server/domains/instrumentation/manifest';
+import manifest from '@core/domains/instrumentation/manifest';
 
 vi.mock('@core/domains/shared/registry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@core/domains/shared/registry')>();

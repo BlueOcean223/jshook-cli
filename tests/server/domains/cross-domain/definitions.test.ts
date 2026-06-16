@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossDomainToolDefinitions } from '@server/domains/cross-domain/definitions';
+import { crossDomainToolDefinitions } from '@core/domains/cross-domain/definitions';
 
 describe('cross-domain definitions', () => {
   const getTool = (name: string) => crossDomainToolDefinitions.find((tool) => tool.name === name);

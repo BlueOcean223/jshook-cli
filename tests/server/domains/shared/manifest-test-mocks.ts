@@ -70,7 +70,7 @@ vi.mock('@server/domains/graphql/index', () => ({
   GraphQLToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/instrumentation/hooks/index', () => ({
+vi.mock('@core/domains/instrumentation/hooks/index', () => ({
   AIHookToolHandlers: vi.fn(),
   HookPresetToolHandlers: vi.fn(),
 }));

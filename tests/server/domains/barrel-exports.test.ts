@@ -129,11 +129,11 @@ vi.mock('@server/domains/platform/handlers/bridge-handlers', () => ({
 }));
 
 // Hooks dependencies
-vi.mock('@server/domains/instrumentation/hooks/preset-definitions', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-definitions', () => ({
   PRESETS: {},
   PRESET_LIST: [],
 }));
-vi.mock('@server/domains/instrumentation/hooks/preset-builder', () => ({ buildHookCode: vi.fn() }));
+vi.mock('@core/domains/instrumentation/hooks/preset-builder', () => ({ buildHookCode: vi.fn() }));
 
 // Maintenance dependencies
 vi.mock('@utils/TokenBudgetManager', () => ({
@@ -338,7 +338,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('hooks/index.ts', () => {
     it('exports hook tool definitions and both handler classes', async () => {
-      const mod = await import('@server/domains/instrumentation/hooks/index');
+      const mod = await import('@core/domains/instrumentation/hooks/index');
       expect(mod.aiHookTools).toBeDefined();
       expect(mod.hookPresetTools).toBeDefined();
       expect(mod.AIHookToolHandlers).toBeDefined();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HookPresetToolHandlers } from '../../../../../src/server/domains/instrumentation/hooks/preset-handlers';
+import { HookPresetToolHandlers } from '@core/domains/instrumentation/hooks/preset-handlers';
 
 vi.mock('../../../../../src/utils/logger', () => ({
   logger: { info: vi.fn(), error: vi.fn() },

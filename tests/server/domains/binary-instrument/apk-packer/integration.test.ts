@@ -11,10 +11,10 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import manifest from '@server/domains/binary-instrument/manifest';
+import manifest from '@core/domains/binary-instrument/manifest';
 import { R } from '@server/domains/shared/ResponseBuilder';
 import { discoverDomainManifests } from '@core/tools/discovery';
-import { ApkPackerHandlers } from '@server/domains/binary-instrument/apk-packer/handlers';
+import { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
 
 let workDir: string;
 

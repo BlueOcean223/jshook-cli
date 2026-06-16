@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { EvidenceHandlers } from '@server/domains/instrumentation/evidence/handlers';
+import { EvidenceHandlers } from '@core/domains/instrumentation/evidence/handlers';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 describe('EvidenceHandlers', () => {

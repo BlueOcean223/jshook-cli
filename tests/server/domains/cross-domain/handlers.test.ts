@@ -1,9 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { CrossDomainHandlers } from '@server/domains/cross-domain/handlers';
+import { CrossDomainHandlers } from '@core/domains/cross-domain/handlers';
 import {
   CrossDomainEvidenceBridge,
   resetIdCounter,
-} from '@server/domains/cross-domain/handlers/evidence-graph-bridge';
+} from '@core/domains/cross-domain/handlers/evidence-graph-bridge';
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,

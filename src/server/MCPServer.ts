@@ -267,13 +267,13 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/canvas/skia').SkiaCaptureHandlers
     | undefined;
   declare binaryInstrumentHandlers:
-    | import('@server/domains/binary-instrument/handlers').BinaryInstrumentHandlers
+    | import('@core/domains/binary-instrument/handlers').BinaryInstrumentHandlers
     | undefined;
   declare binarySecretsHandlers:
-    | import('@server/domains/binary-instrument/secrets/handlers').BinarySecretsHandlers
+    | import('@core/domains/binary-instrument/secrets/handlers').BinarySecretsHandlers
     | undefined;
   declare apkPackerHandlers:
-    | import('@server/domains/binary-instrument/apk-packer/handlers').ApkPackerHandlers
+    | import('@core/domains/binary-instrument/apk-packer/handlers').ApkPackerHandlers
     | undefined;
   declare adbBridgeHandlers:
     | import('@server/domains/adb-bridge/handlers').ADBBridgeHandlers
@@ -289,7 +289,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/extension-registry/handlers').ExtensionRegistryHandlers
     | undefined;
   declare crossDomainHandlers:
-    | import('@server/domains/cross-domain/handlers').CrossDomainHandlers
+    | import('@core/domains/cross-domain/handlers').CrossDomainHandlers
     | undefined;
   declare debuggerHandlers:
     | import('@server/domains/debugger/index').DebuggerToolHandlers
@@ -298,10 +298,10 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/network/index').AdvancedToolHandlers
     | undefined;
   declare aiHookHandlers:
-    | import('@server/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers
+    | import('@core/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers
     | undefined;
   declare hookPresetHandlers:
-    | import('@server/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers
+    | import('@core/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers
     | undefined;
   declare deobfuscator: import('@modules/deobfuscator/Deobfuscator').Deobfuscator | undefined;
   declare advancedDeobfuscator:
@@ -349,10 +349,10 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/coordination/index').CoordinationHandlers
     | undefined;
   declare evidenceHandlers:
-    | import('@server/domains/instrumentation/evidence/handlers').EvidenceHandlers
+    | import('@core/domains/instrumentation/evidence/handlers').EvidenceHandlers
     | undefined;
   declare instrumentationHandlers:
-    | import('@server/domains/instrumentation/index').InstrumentationHandlers
+    | import('@core/domains/instrumentation/index').InstrumentationHandlers
     | undefined;
 
   constructor(config: Config) {

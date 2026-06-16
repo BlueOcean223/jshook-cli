@@ -108,7 +108,7 @@ vi.mock('@server/domains/graphql/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/instrumentation/hooks/index', () => ({
+vi.mock('@core/domains/instrumentation/hooks/index', () => ({
   AIHookToolHandlers: function () {
     return { _mock: 'AIHookToolHandlers' };
   },
@@ -184,7 +184,7 @@ import browserManifest from '@server/domains/browser/manifest';
 import debuggerManifest from '@server/domains/debugger/manifest';
 import encodingManifest from '@server/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';
-import hooksManifest from '@server/domains/instrumentation/manifest';
+import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@server/domains/network/manifest';
 import platformManifest from '@server/domains/platform/manifest';

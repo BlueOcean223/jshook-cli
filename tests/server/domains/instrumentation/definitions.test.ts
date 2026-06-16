@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { instrumentationTools } from '@server/domains/instrumentation/definitions';
+import { instrumentationTools } from '@core/domains/instrumentation/definitions';
 
 describe('instrumentation domain definitions', () => {
   it('should define tools array', async () => {

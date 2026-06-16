@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstrumentationSessionManager } from '@core/instrumentation/InstrumentationSession';
 import { InstrumentationType } from '@core/instrumentation/types';
-import { InstrumentationHandlers } from '@server/domains/instrumentation/handlers';
+import { InstrumentationHandlers } from '@core/domains/instrumentation/handlers';
 
 function parseResponse(result: { content: Array<{ type?: string; text?: string }> }) {
   return JSON.parse(result.content[0]!.text!) as Record<string, unknown>;

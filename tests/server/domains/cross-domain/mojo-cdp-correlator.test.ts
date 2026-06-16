@@ -1,10 +1,10 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { correlateMojoToCDP } from '@server/domains/cross-domain/handlers/mojo-cdp-correlator';
+import { correlateMojoToCDP } from '@core/domains/cross-domain/handlers/mojo-cdp-correlator';
 import { buildTestUrl } from '@tests/shared/test-urls';
 import {
   CrossDomainEvidenceBridge,
   resetIdCounter,
-} from '@server/domains/cross-domain/handlers/evidence-graph-bridge';
+} from '@core/domains/cross-domain/handlers/evidence-graph-bridge';
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,

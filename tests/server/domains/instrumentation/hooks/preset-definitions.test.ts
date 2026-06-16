@@ -7,13 +7,13 @@ const mockBuildHookCode = vi.hoisted(() =>
   ),
 );
 
-vi.mock('@server/domains/instrumentation/hooks/preset-builder', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-builder', () => ({
   buildHookCode: mockBuildHookCode,
 }));
 
-import { PRESETS, PRESET_LIST } from '@server/domains/instrumentation/hooks/preset-definitions';
-import { CORE_PRESETS } from '@server/domains/instrumentation/hooks/preset-definitions.core';
-import { SECURITY_PRESETS } from '@server/domains/instrumentation/hooks/preset-definitions.security';
+import { PRESETS, PRESET_LIST } from '@core/domains/instrumentation/hooks/preset-definitions';
+import { CORE_PRESETS } from '@core/domains/instrumentation/hooks/preset-definitions.core';
+import { SECURITY_PRESETS } from '@core/domains/instrumentation/hooks/preset-definitions.security';
 
 describe('PRESETS (combined)', () => {
   beforeEach(() => {

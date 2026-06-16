@@ -160,11 +160,11 @@ vi.mock('@server/domains/platform/handlers/bridge-handlers', () => ({
 }));
 
 // Hooks dependencies
-vi.mock('@server/domains/instrumentation/hooks/preset-definitions', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-definitions', () => ({
   PRESETS: {},
   PRESET_LIST: [],
 }));
-vi.mock('@server/domains/instrumentation/hooks/preset-builder', () => ({
+vi.mock('@core/domains/instrumentation/hooks/preset-builder', () => ({
   buildHookCode: vi.fn(),
 }));
 
@@ -571,7 +571,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Hooks handlers
   describe('hooks/ai-handlers.ts', () => {
     it('exports AIHookToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/instrumentation/hooks/ai-handlers');
+      const mod = await import('@core/domains/instrumentation/hooks/ai-handlers');
       expect(mod.AIHookToolHandlers).toBeDefined();
       expect(typeof mod.AIHookToolHandlers).toBe('function');
     });
@@ -579,7 +579,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
 
   describe('hooks/preset-handlers.ts', () => {
     it('exports HookPresetToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/instrumentation/hooks/preset-handlers');
+      const mod = await import('@core/domains/instrumentation/hooks/preset-handlers');
       expect(mod.HookPresetToolHandlers).toBeDefined();
       expect(typeof mod.HookPresetToolHandlers).toBe('function');
     });

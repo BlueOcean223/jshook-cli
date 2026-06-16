@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BinaryInstrumentHandlers } from '@server/domains/binary-instrument/handlers';
+import { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { probeCommand } from '@modules/external/ToolProbe';
 import { GhidraAnalyzer } from '@modules/binary-instrument/GhidraAnalyzer';

@@ -22,14 +22,14 @@ describe('server/domains/instrumentation/hooks exports', () => {
         'hookPresetTools',
         'evidenceTools',
       ],
-      loadDefinitions: () => import('@server/domains/instrumentation/definitions'),
+      loadDefinitions: () => import('@core/domains/instrumentation/definitions'),
       getToolArrays: (module) => [
         module.instrumentationTools as Array<Record<string, unknown>>,
         module.aiHookTools as Array<Record<string, unknown>>,
         module.hookPresetTools as Array<Record<string, unknown>>,
         module.evidenceTools as Array<Record<string, unknown>>,
       ],
-      loadManifest: () => import('@server/domains/instrumentation/manifest'),
+      loadManifest: () => import('@core/domains/instrumentation/manifest'),
     });
   });
 });

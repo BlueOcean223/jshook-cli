@@ -11,7 +11,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ApkPackerHandlers } from '@server/domains/binary-instrument/apk-packer/handlers';
+import { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
 import { R } from '@server/domains/shared/ResponseBuilder';
 
 let workDir: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { getCrossDomainConfig, resetConfigCache } from '@server/domains/cross-domain/config';
+import { getCrossDomainConfig, resetConfigCache } from '@core/domains/cross-domain/config';
 
 describe('CrossDomainConfig', () => {
   const originalEnv = process.env;

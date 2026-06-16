@@ -11,11 +11,11 @@ import type { TokenBudgetManager } from '@utils/TokenBudgetManager';
 import type { UnifiedCacheManager } from '@utils/UnifiedCacheManager';
 import type { DetailedDataManager } from '@utils/DetailedDataManager';
 import type { ADBBridgeHandlers } from '@server/domains/adb-bridge/handlers';
-import type { ApkPackerHandlers } from '@server/domains/binary-instrument/apk-packer/handlers';
-import type { BinaryInstrumentHandlers } from '@server/domains/binary-instrument/handlers';
-import type { BinarySecretsHandlers } from '@server/domains/binary-instrument/secrets/handlers';
+import type { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
+import type { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
+import type { BinarySecretsHandlers } from '@core/domains/binary-instrument/secrets/handlers';
 import type { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/handlers';
-import type { CrossDomainHandlers } from '@server/domains/cross-domain/handlers';
+import type { CrossDomainHandlers } from '@core/domains/cross-domain/handlers';
 import type { DartInspectorHandlers } from '@server/domains/dart-inspector/handlers';
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
 import type { MojoIPCHandlers } from '@server/domains/mojo-ipc/handlers';
@@ -146,8 +146,8 @@ export interface DomainInstances {
   dartInspectorHandlers?: DartInspectorHandlers;
   debuggerHandlers?: import('@server/domains/debugger/index').DebuggerToolHandlers;
   advancedHandlers?: import('@server/domains/network/index').AdvancedToolHandlers;
-  aiHookHandlers?: import('@server/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers;
-  hookPresetHandlers?: import('@server/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers;
+  aiHookHandlers?: import('@core/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers;
+  hookPresetHandlers?: import('@core/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers;
   deobfuscator?: import('@modules/deobfuscator/Deobfuscator').Deobfuscator;
   advancedDeobfuscator?: import('@modules/deobfuscator/AdvancedDeobfuscator').AdvancedDeobfuscator;
   astOptimizer?: import('@modules/deobfuscator/ASTOptimizer').ASTOptimizer;
@@ -173,9 +173,9 @@ export interface DomainInstances {
   coordinationHandlers?: import('@server/domains/coordination/index').CoordinationHandlers;
   traceRecorder?: import('@modules/trace/TraceRecorder').TraceRecorder;
   traceHandlers?: import('@core/domains/trace/index').TraceToolHandlers;
-  evidenceHandlers?: import('@server/domains/instrumentation/evidence/handlers').EvidenceHandlers;
+  evidenceHandlers?: import('@core/domains/instrumentation/evidence/handlers').EvidenceHandlers;
   instrumentationHandlers?:
-    | import('@server/domains/instrumentation/index').InstrumentationHandlers
+    | import('@core/domains/instrumentation/index').InstrumentationHandlers
     | undefined;
   sharedStateBoardHandlers?: import('@server/domains/coordination/state-board').SharedStateBoardHandlers;
   proxyHandlers?: import('@server/domains/proxy/index').ProxyHandlers;

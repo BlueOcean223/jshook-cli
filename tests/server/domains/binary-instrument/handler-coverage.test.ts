@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BinaryInstrumentHandlers } from '@server/domains/binary-instrument/handlers';
-import type { BinaryInstrumentState } from '@server/domains/binary-instrument/handlers/shared';
+import { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
+import type { BinaryInstrumentState } from '@core/domains/binary-instrument/handlers/shared';
 import {
   getLegacyPluginStatus,
   hasInstalledLegacyPlugin,
@@ -18,7 +18,7 @@ import {
   readRequiredString,
   readStringArray,
   toHookTemplates,
-} from '@server/domains/binary-instrument/handlers/shared';
+} from '@core/domains/binary-instrument/handlers/shared';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { R } from '@server/domains/shared/ResponseBuilder';
 

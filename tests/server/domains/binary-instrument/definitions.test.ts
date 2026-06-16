@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { binaryInstrumentTools } from '@server/domains/binary-instrument/definitions';
+import { binaryInstrumentTools } from '@core/domains/binary-instrument/definitions';
 
 type BinaryInstrumentTool = (typeof binaryInstrumentTools)[number];
 

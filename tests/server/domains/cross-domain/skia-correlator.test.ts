@@ -1,9 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { correlateSkiaToJS } from '@server/domains/cross-domain/handlers/skia-correlator';
+import { correlateSkiaToJS } from '@core/domains/cross-domain/handlers/skia-correlator';
 import {
   CrossDomainEvidenceBridge,
   resetIdCounter,
-} from '@server/domains/cross-domain/handlers/evidence-graph-bridge';
+} from '@core/domains/cross-domain/handlers/evidence-graph-bridge';
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,

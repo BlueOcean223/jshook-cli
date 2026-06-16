@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildHookCode } from '@server/domains/instrumentation/hooks/preset-builder';
-import type { PresetEntry } from '@server/domains/instrumentation/hooks/preset-builder';
+import { buildHookCode } from '@core/domains/instrumentation/hooks/preset-builder';
+import type { PresetEntry } from '@core/domains/instrumentation/hooks/preset-builder';
 
 describe('buildHookCode', () => {
   const SAMPLE_BODY = `

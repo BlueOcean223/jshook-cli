@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Buffer } from 'node:buffer';
 
-import { BinarySecretsHandlers } from '@server/domains/binary-instrument/secrets/handlers';
+import { BinarySecretsHandlers } from '@core/domains/binary-instrument/secrets/handlers';
 import { R } from '@server/domains/shared/ResponseBuilder';
 import {
   FIXTURE_AES128_OFFSET,
@@ -176,7 +176,7 @@ describe('BinarySecretsHandlers.handleBinaryKeyExtract', () => {
 
 describe('BinarySecretsHandlers — manifest registration', () => {
   it('exposes exactly one tool registration', async () => {
-    const manifestModule = await import('@server/domains/binary-instrument/manifest');
+    const manifestModule = await import('@core/domains/binary-instrument/manifest');
     const manifest = manifestModule.default;
     expect(manifest.domain).toBe('binary-instrument');
     const secretsRegs = manifest.registrations.filter((r) => r.tool.name === 'binary_key_extract');
@@ -186,7 +186,7 @@ describe('BinarySecretsHandlers — manifest registration', () => {
 
   it('declares a description below the 110-char tool list cap', async () => {
     const { binarySecretsTools } =
-      await import('@server/domains/binary-instrument/secrets/definitions');
+      await import('@core/domains/binary-instrument/secrets/definitions');
     const tool = binarySecretsTools.find((t) => t.name === 'binary_key_extract');
     expect(tool).toBeDefined();
     expect((tool!.description ?? '').length).toBeLessThan(110);
