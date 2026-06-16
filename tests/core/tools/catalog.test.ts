@@ -10,8 +10,8 @@ import {
   getTierIndex,
   getToolMinimalTier,
   getMinSatisfyingTier,
-} from '@server/ToolCatalog';
-import { initRegistry } from '@server/registry/index';
+} from '@core/tools/catalog';
+import { initRegistry } from '@core/tools/registry';
 
 await initRegistry();
 
@@ -84,7 +84,7 @@ describe('ToolCatalog', () => {
     }
   });
 
-  it('exposes MCP 2025-11-25 annotations for tools', () => {
+  it('exposes tool annotations metadata', () => {
     const toolsWithAnnotations = allTools.filter((t) => t.annotations);
     expect(toolsWithAnnotations.length).toBeGreaterThan(0);
 

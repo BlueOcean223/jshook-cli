@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ToolExecutionRouter } from '@server/ToolExecutionRouter';
-import type { ToolArgs, ToolHandler } from '@server/types';
+import { ToolExecutionRouter } from '@core/tools/execution-router';
+import type { ToolArgs, ToolHandler } from '@core/tools/types';
 
 describe('ToolExecutionRouter', () => {
   it('reports whether a tool exists', () => {

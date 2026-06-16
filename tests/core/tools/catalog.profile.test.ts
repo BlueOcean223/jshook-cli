@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { initRegistry } from '@server/registry/index';
+import { initRegistry } from '@core/tools/registry';
 import {
   TIER_ORDER,
   getTierIndex,
   getToolsForProfile,
   getToolMinimalTier,
   getProfileDomains,
-} from '@server/ToolCatalog';
+} from '@core/tools/catalog';
 
 // Initialize registry once before tests
 beforeAll(async () => {

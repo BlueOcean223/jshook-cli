@@ -7,8 +7,8 @@ import {
   parseToolDomains,
   getToolDomain,
   getProfileDomains,
-} from '@server/ToolCatalog';
-import { initRegistry } from '@server/registry/index';
+} from '@core/tools/catalog';
+import { initRegistry } from '@core/tools/registry';
 
 await initRegistry();
 

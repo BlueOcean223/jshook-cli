@@ -3,8 +3,8 @@ import {
   getHandledToolNames,
   createToolHandlerMap,
   type ToolHandlerMapDependencies,
-} from '@server/ToolHandlerMap';
-import { initRegistry } from '@server/registry/index';
+} from '@core/tools/handler-map';
+import { initRegistry } from '@core/tools/registry';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
 await initRegistry();

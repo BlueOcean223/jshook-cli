@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildZodShape } from '@server/MCPServer.schema';
+import { buildZodShape } from '@core/tools/schema';
 
-describe('MCPServer.schema – buildZodShape', () => {
+describe('tools/schema - buildZodShape', () => {
   it('converts basic string property', () => {
     const shape = buildZodShape({
       properties: {
