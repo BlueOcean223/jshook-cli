@@ -66,7 +66,7 @@ import {
   extractAppIdFromPath,
   walkDirectory,
   checkExternalCommand,
-} from '@server/domains/platform/handlers/platform-utils';
+} from '@core/domains/platform/handlers/platform-utils';
 
 // ---------------------------------------------------------------------------
 // Tests

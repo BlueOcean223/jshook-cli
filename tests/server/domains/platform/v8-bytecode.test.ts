@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { handleV8BytecodeDecompile } from '@server/domains/platform/handlers/v8-bytecode-handler';
+import { handleV8BytecodeDecompile } from '@core/domains/platform/handlers/v8-bytecode-handler';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 type JsonPayload = Record<string, unknown>;

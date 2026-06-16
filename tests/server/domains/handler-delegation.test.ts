@@ -142,20 +142,20 @@ vi.mock('@core/domains/debugger/handlers/blackbox-handlers', () => ({
 }));
 
 // Platform handler sub-modules
-vi.mock('@server/domains/platform/handlers/miniapp-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/miniapp-handlers', () => ({
   MiniappHandlers: vi.fn().mockImplementation(() => ({
     handleMiniappPkgScan: vi.fn(),
     handleMiniappPkgUnpack: vi.fn(),
     handleMiniappPkgAnalyze: vi.fn(),
   })),
 }));
-vi.mock('@server/domains/platform/handlers/electron-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/electron-handlers', () => ({
   ElectronHandlers: vi.fn().mockImplementation(() => ({
     handleAsarExtract: vi.fn(),
     handleElectronInspectApp: vi.fn(),
   })),
 }));
-vi.mock('@server/domains/platform/handlers/bridge-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/bridge-handlers', () => ({
   BridgeHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 
@@ -496,13 +496,13 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Platform handlers.ts: facade that delegates to sub-handlers
   describe('platform/handlers.ts', () => {
     it('exports PlatformToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/platform/handlers');
+      const mod = await import('@core/domains/platform/handlers');
       expect(mod.PlatformToolHandlers).toBeDefined();
       expect(typeof mod.PlatformToolHandlers).toBe('function');
     });
 
     it('can be instantiated and has delegation methods', async () => {
-      const mod = await import('@server/domains/platform/handlers');
+      const mod = await import('@core/domains/platform/handlers');
       const instance = new mod.PlatformToolHandlers({} as never);
       expect(instance).toBeDefined();
 

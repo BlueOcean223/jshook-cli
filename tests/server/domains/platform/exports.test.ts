@@ -17,9 +17,9 @@ describe('server/domains/platform exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'platform',
       definitionExportNames: ['platformTools'],
-      loadDefinitions: () => import('@server/domains/platform/definitions'),
+      loadDefinitions: () => import('@core/domains/platform/definitions'),
       getToolArrays: (module) => [module.platformTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/platform/manifest'),
+      loadManifest: () => import('@core/domains/platform/manifest'),
     });
   });
 });

@@ -57,7 +57,7 @@ function makeFuseBuffer(
 
 async function loadModule() {
   vi.resetModules();
-  return await import('@server/domains/platform/handlers/electron-dual-cdp');
+  return await import('@core/domains/platform/handlers/electron-dual-cdp');
 }
 
 describe('electron_launch_debug', () => {

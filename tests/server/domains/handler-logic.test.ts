@@ -95,13 +95,13 @@ const platformMocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@server/domains/platform/handlers/miniapp-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/miniapp-handlers', () => ({
   MiniappHandlers: vi.fn().mockImplementation(() => platformMocks.miniapp),
 }));
-vi.mock('@server/domains/platform/handlers/electron-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/electron-handlers', () => ({
   ElectronHandlers: vi.fn().mockImplementation(() => platformMocks.electron),
 }));
-vi.mock('@server/domains/platform/handlers/bridge-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/bridge-handlers', () => ({
   BridgeHandlers: vi.fn().mockImplementation(() => platformMocks.bridge),
 }));
 

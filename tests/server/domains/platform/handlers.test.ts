@@ -77,7 +77,7 @@ vi.mock('@core/domains/platform/handlers/capabilities', () => ({
   handlePlatformCapabilities: mocks.topLevel.handlePlatformCapabilities,
 }));
 
-import { PlatformToolHandlers } from '@server/domains/platform/handlers';
+import { PlatformToolHandlers } from '@core/domains/platform/handlers';
 
 describe('PlatformToolHandlers', () => {
   const collector = { getActivePage: vi.fn() } as any;

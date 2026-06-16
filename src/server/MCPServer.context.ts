@@ -167,7 +167,7 @@ export interface DomainInstances {
   encodingHandlers?: import('@core/domains/encoding/index').EncodingToolHandlers;
   antidebugHandlers?: import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers;
   graphqlHandlers?: import('@core/domains/graphql/index').GraphQLToolHandlers;
-  platformHandlers?: import('@server/domains/platform/index').PlatformToolHandlers;
+  platformHandlers?: import('@core/domains/platform/index').PlatformToolHandlers;
   sourcemapHandlers?: import('@core/domains/sourcemap/index').SourcemapToolHandlers;
   transformHandlers?: import('@core/domains/transform/index').TransformToolHandlers;
   coordinationHandlers?: import('@core/domains/coordination/index').CoordinationHandlers;

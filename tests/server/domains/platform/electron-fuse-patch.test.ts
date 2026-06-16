@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import {
   handleElectronCheckFuses,
   handleElectronPatchFuses,
-} from '@server/domains/platform/handlers/electron-fuse-handler';
+} from '@core/domains/platform/handlers/electron-fuse-handler';
 
 /** Build a minimal mock Electron .exe with the fuse sentinel embedded. */
 function buildMockElectronExe(fuseBytes: number[]): Buffer {

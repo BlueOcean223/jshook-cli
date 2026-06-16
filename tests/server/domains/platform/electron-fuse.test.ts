@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { handleElectronCheckFuses } from '@server/domains/platform/handlers/electron-fuse-handler';
+import { handleElectronCheckFuses } from '@core/domains/platform/handlers/electron-fuse-handler';
 
 /** Build a minimal mock Electron .exe with the fuse sentinel embedded. */
 function buildMockElectronExe(fuseBytes: number[]): Buffer {

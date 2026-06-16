@@ -56,7 +56,7 @@ vi.mock('@utils/artifacts', () => ({
 // Imports (after mocks)
 // ---------------------------------------------------------------------------
 
-import { ElectronHandlers } from '@server/domains/platform/handlers/electron-handlers';
+import { ElectronHandlers } from '@core/domains/platform/handlers/electron-handlers';
 import type { CodeCollector } from '@server/domains/shared/modules/collector';
 
 // ---------------------------------------------------------------------------

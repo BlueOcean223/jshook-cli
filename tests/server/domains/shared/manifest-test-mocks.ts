@@ -84,7 +84,7 @@ vi.mock('@core/domains/network/index', () => ({
   AdvancedToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/platform/index', () => ({
+vi.mock('@core/domains/platform/index', () => ({
   PlatformToolHandlers: vi.fn(),
 }));
 

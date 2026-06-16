@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { platformTools } from '@server/domains/platform/definitions';
+import { platformTools } from '@core/domains/platform/definitions';
 
 type PlatformTool = (typeof platformTools)[number];
 

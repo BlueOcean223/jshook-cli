@@ -67,7 +67,7 @@ vi.stubGlobal('WebSocket', MockWebSocket as unknown as typeof WebSocket);
 
 async function loadModule() {
   vi.resetModules();
-  return await import('@server/domains/platform/handlers/electron-ipc-sniffer');
+  return await import('@core/domains/platform/handlers/electron-ipc-sniffer');
 }
 
 type JsonPayload = Record<string, unknown>;

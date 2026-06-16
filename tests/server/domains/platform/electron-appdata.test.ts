@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { handleElectronScanUserdata } from '@server/domains/platform/handlers/electron-userdata-handler';
+import { handleElectronScanUserdata } from '@core/domains/platform/handlers/electron-userdata-handler';
 
 describe('electron_scan_userdata', () => {
   let tempDir: string;

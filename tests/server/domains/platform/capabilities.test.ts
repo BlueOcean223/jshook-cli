@@ -10,15 +10,15 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('@server/domains/platform/handlers/v8-bytecode-handler', () => ({
+vi.mock('@core/domains/platform/handlers/v8-bytecode-handler', () => ({
   probeView8Availability: mocks.probeView8Availability,
 }));
 
-vi.mock('@server/domains/platform/handlers/electron-ipc-sniffer', () => ({
+vi.mock('@core/domains/platform/handlers/electron-ipc-sniffer', () => ({
   getElectronIPCSniffRuntimeCapability: mocks.getElectronIPCSniffRuntimeCapability,
 }));
 
-import { handlePlatformCapabilities } from '@server/domains/platform/handlers/capabilities';
+import { handlePlatformCapabilities } from '@core/domains/platform/handlers/capabilities';
 
 describe('handlePlatformCapabilities', () => {
   it('reports external and fallback backend states', async () => {

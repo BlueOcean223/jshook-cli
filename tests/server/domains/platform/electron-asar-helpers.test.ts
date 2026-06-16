@@ -26,7 +26,7 @@ import {
   readAsarEntryBuffer,
   readAsarEntryText,
   parseBrowserWindowHints,
-} from '@server/domains/platform/handlers/electron-asar-helpers';
+} from '@core/domains/platform/handlers/electron-asar-helpers';
 
 // ---------------------------------------------------------------------------
 // Helpers

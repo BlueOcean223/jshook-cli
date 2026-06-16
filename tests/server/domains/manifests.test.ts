@@ -135,7 +135,7 @@ vi.mock('@core/domains/network/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/platform/index', () => ({
+vi.mock('@core/domains/platform/index', () => ({
   PlatformToolHandlers: function () {
     return { _mock: 'PlatformToolHandlers' };
   },
@@ -187,7 +187,7 @@ import graphqlManifest from '@core/domains/graphql/manifest';
 import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@core/domains/network/manifest';
-import platformManifest from '@server/domains/platform/manifest';
+import platformManifest from '@core/domains/platform/manifest';
 import processManifest from '@core/domains/process/manifest';
 import sourcemapManifest from '@core/domains/sourcemap/manifest';
 import streamingManifest from '@core/domains/streaming/manifest';

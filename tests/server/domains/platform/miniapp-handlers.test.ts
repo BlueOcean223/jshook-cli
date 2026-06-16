@@ -45,7 +45,7 @@ vi.mock('@utils/artifacts', () => ({
 // Imports (after mocks)
 // ---------------------------------------------------------------------------
 
-import { MiniappHandlers } from '@server/domains/platform/handlers/miniapp-handlers';
+import { MiniappHandlers } from '@core/domains/platform/handlers/miniapp-handlers';
 import type { CodeCollector } from '@server/domains/shared/modules/collector';
 import type { ExternalToolRunner } from '@server/domains/shared/modules';
 

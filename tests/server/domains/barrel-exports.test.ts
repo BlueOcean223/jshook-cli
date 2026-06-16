@@ -118,13 +118,13 @@ vi.mock('@core/domains/debugger/handlers/blackbox-handlers', () => ({
 }));
 
 // Platform sub-handler mocks
-vi.mock('@server/domains/platform/handlers/miniapp-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/miniapp-handlers', () => ({
   MiniappHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/platform/handlers/electron-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/electron-handlers', () => ({
   ElectronHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/platform/handlers/bridge-handlers', () => ({
+vi.mock('@core/domains/platform/handlers/bridge-handlers', () => ({
   BridgeHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 
@@ -374,7 +374,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('platform/index.ts', () => {
     it('exports platformTools and PlatformToolHandlers', async () => {
-      const mod = await import('@server/domains/platform/index');
+      const mod = await import('@core/domains/platform/index');
       expect(mod.platformTools).toBeDefined();
       expect(Array.isArray(mod.platformTools)).toBe(true);
       expect(mod.PlatformToolHandlers).toBeDefined();
