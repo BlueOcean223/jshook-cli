@@ -204,7 +204,9 @@ export class ToolSearchEngine {
     let totalLength = 0;
     for (let i = 0; i < source.length; i++) {
       const tool = source[i]!;
-      const domain = this.domainOverrides?.get(tool.name) ?? getToolDomain(tool.name);
+      const domainOverride = this.domainOverrides?.get(tool.name);
+      const domain =
+        domainOverride === undefined ? getToolDomain(tool.name) : domainOverride || null;
       const description = tool.description ?? '';
       const shortDescription = QueryNormalizer.extractShortDescription(description);
 

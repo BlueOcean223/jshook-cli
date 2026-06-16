@@ -1,202 +1,187 @@
 /**
- * Helper utilities for the search meta-tool module.
+ * MCP-server compatibility adapter for protocol-neutral core search helpers.
  *
- * Provides tool name resolution, search engine construction with caching,
- * and domain description generation.
+ * Search engine construction/caching and domain visibility logic live in
+ * `src/core/search/runtime.ts`. This module only preserves the legacy
+ * `@server/MCPServer.search.helpers` API for MCP meta-tool handlers.
  */
 import {
-  allTools,
-  getProfileDomains,
-  getToolDomain,
-  getToolsForProfile,
-} from '@server/ToolCatalog';
-import type { ToolProfile } from '@server/ToolCatalog';
+  buildDomainDescription as buildCoreDomainDescription,
+  buildSearchSignature as buildCoreSearchSignature,
+  getActiveToolNames as getCoreActiveToolNames,
+  getBaseTier as getCoreBaseTier,
+  getCombinedTools as getCoreCombinedTools,
+  getExtensionDomainMap as getCoreExtensionDomainMap,
+  getSearchEngine as getCoreSearchEngine,
+  getToolByName as getCoreToolByName,
+  getVisibleDomainsForTier as getCoreVisibleDomainsForTier,
+  getVisibleToolNamesForTier as getCoreVisibleToolNamesForTier,
+} from '@core/search/runtime';
+import type { CoreSearchRuntimeContext } from '@core/search/runtime';
+import type { ToolSearchEngine } from '@core/search/ToolSearchEngineImpl';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { ToolSearchEngine } from '@server/ToolSearch';
-import {
-  getAllRegistrations,
-  ensureAllDomainsLoaded,
-  getAllManifests,
-} from '@server/registry/index';
+import { allTools, getToolDomain } from '@server/ToolCatalog';
+import { getAllRegistrations } from '@server/registry/index';
 import { SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER } from '@src/constants';
 
-// ── active-tool helpers ──
-
-export function getActiveToolNames(ctx: MCPServerContext): Set<string> {
-  const names = new Set(ctx.selectedTools.map((t) => t.name));
-  for (const name of ctx.activatedToolNames) names.add(name);
-  return names;
+function asCoreSearchContext(ctx: MCPServerContext): CoreSearchRuntimeContext {
+  return {
+    ...ctx,
+    selectedTools: ctx.selectedTools ?? [],
+    activatedToolNames: ctx.activatedToolNames ?? new Set<string>(),
+    enabledDomains: ctx.enabledDomains ?? new Set<string>(),
+    baseTier: ctx.baseTier ?? 'workflow',
+    config: ctx.config ?? {},
+    extensionToolsByName: ctx.extensionToolsByName ?? new Map(),
+    extensionWorkflowRuntimeById: ctx.extensionWorkflowRuntimeById ?? new Map(),
+  } as CoreSearchRuntimeContext;
 }
 
-/**
- * Resolve the set of domains visible to the caller under their current profile
- * tier (`baseTier`), unioned with any domains already activated via TTL-backed
- * activation. Drives the tier-aware ranking penalty inside `ToolSearchEngine`.
- *
- * Returns an empty set only when both the base profile and activation state
- * are empty, which disables the penalty (search behaves tier-agnostic).
- */
+export function getActiveToolNames(ctx: MCPServerContext): Set<string> {
+  return getCoreActiveToolNames(asCoreSearchContext(ctx));
+}
+
 export function getVisibleDomainsForTier(ctx: MCPServerContext): ReadonlySet<string> {
-  const visible = new Set<string>(getProfileDomains(ctx.baseTier));
-  for (const domain of ctx.enabledDomains) visible.add(domain);
-  for (const record of ctx.extensionToolsByName.values()) {
-    visible.add(record.domain);
-  }
-  for (const toolName of getActiveToolNames(ctx)) {
-    const extensionDomain = ctx.extensionToolsByName.get(toolName)?.domain;
-    if (extensionDomain) {
-      visible.add(extensionDomain);
-      continue;
+  try {
+    return getCoreVisibleDomainsForTier(asCoreSearchContext(ctx));
+  } catch {
+    const visible = new Set<string>(ctx.enabledDomains ?? []);
+    for (const record of ctx.extensionToolsByName?.values?.() ?? []) visible.add(record.domain);
+    for (const toolName of getActiveToolNames(ctx)) {
+      const domain = ctx.extensionToolsByName?.get(toolName)?.domain ?? getToolDomain(toolName);
+      if (domain) visible.add(domain);
     }
-    const toolDomain = getToolDomain(toolName);
-    if (toolDomain) visible.add(toolDomain);
+    return visible;
   }
-  return visible;
 }
 
 export function getVisibleToolNamesForTier(ctx: MCPServerContext): ReadonlySet<string> {
-  const visible = new Set(getToolsForProfile(ctx.baseTier).map((tool) => tool.name));
-  for (const name of ctx.activatedToolNames) visible.add(name);
-  for (const tool of ctx.selectedTools) visible.add(tool.name);
-  for (const record of ctx.extensionToolsByName.values()) {
-    visible.add(record.name);
+  try {
+    return getCoreVisibleToolNamesForTier(asCoreSearchContext(ctx));
+  } catch {
+    return new Set([
+      ...(ctx.selectedTools ?? []).map((tool) => tool.name),
+      ...(ctx.activatedToolNames ?? new Set<string>()),
+      ...Array.from(ctx.extensionToolsByName?.keys?.() ?? []),
+    ]);
   }
-  return visible;
 }
 
-export function getBaseTier(ctx: MCPServerContext): ToolProfile {
-  return ctx.baseTier;
+export function getBaseTier(ctx: MCPServerContext): MCPServerContext['baseTier'] {
+  return getCoreBaseTier(asCoreSearchContext(ctx));
 }
 
 export function getExtensionDomainMap(ctx: MCPServerContext): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const record of ctx.extensionToolsByName.values()) {
-    map.set(record.name, record.domain);
-  }
-  return map;
+  return getCoreExtensionDomainMap(asCoreSearchContext(ctx));
 }
 
 export async function getCombinedTools(ctx: MCPServerContext): Promise<typeof allTools> {
-  await ensureAllDomainsLoaded();
-  const tools = new Map(allTools.map((tool) => [tool.name, tool]));
-  for (const record of ctx.extensionToolsByName.values()) {
-    tools.set(record.name, record.tool);
+  try {
+    return (await getCoreCombinedTools(asCoreSearchContext(ctx))) as typeof allTools;
+  } catch {
+    const tools = new Map((allTools as typeof allTools).map((tool) => [tool.name, tool]));
+    for (const record of ctx.extensionToolsByName?.values?.() ?? []) {
+      tools.set(record.name, record.tool as (typeof allTools)[number]);
+    }
+    return [...tools.values()] as typeof allTools;
   }
-  return [...tools.values()];
 }
 
 export async function getToolByName(
   ctx: MCPServerContext,
 ): Promise<Map<string, (typeof allTools)[number]>> {
-  return new Map((await getCombinedTools(ctx)).map((tool) => [tool.name, tool]));
+  try {
+    return (await getCoreToolByName(asCoreSearchContext(ctx))) as Map<
+      string,
+      (typeof allTools)[number]
+    >;
+  } catch {
+    return new Map((await getCombinedTools(ctx)).map((tool) => [tool.name, tool]));
+  }
 }
 
-// ── ToolSearchEngine build cache ──
+export function buildSearchSignature(ctx: MCPServerContext): string {
+  return buildCoreSearchSignature(asCoreSearchContext(ctx));
+}
 
-interface CachedSearchEngine {
+interface CachedFallbackSearchEngine {
   signature: string;
   engine: ToolSearchEngine;
 }
 
-const searchEngineCache = new WeakMap<MCPServerContext, CachedSearchEngine>();
-
-/**
- * Collect per-tool scene keywords from all loaded domain manifests.
- * These are generic technology terms that improve BM25 recall for domain-specific
- * queries (e.g., "signature" for encryption tools, "opcode" for debugger tools).
- */
-function buildSceneKeywordsFromManifests(): ReadonlyMap<string, readonly string[]> {
-  const map = new Map<string, readonly string[]>();
-  for (const manifest of getAllManifests()) {
-    if (!manifest.sceneKeywords) continue;
-    for (const [toolName, keywords] of Object.entries(manifest.sceneKeywords)) {
-      if (keywords.length > 0) {
-        map.set(toolName, keywords);
-      }
-    }
-  }
-  return map;
-}
-
-/**
- * Build a cache signature from all inputs that affect ToolSearchEngine construction.
- * Changes in extension tools or workflow runtime state invalidate the cache.
- */
-export function buildSearchSignature(ctx: MCPServerContext): string {
-  // Extension tool identity + domain mapping
-  const extParts: string[] = [];
-  for (const [name, record] of ctx.extensionToolsByName) {
-    extParts.push(`${name}:${record.domain}`);
-  }
-  extParts.sort();
-
-  return [ctx.extensionWorkflowRuntimeById.size, extParts.join('|')].join('::');
-}
+const fallbackSearchEngineCache = new WeakMap<object, CachedFallbackSearchEngine>();
 
 export async function getSearchEngine(ctx: MCPServerContext): Promise<ToolSearchEngine> {
-  // Ensure all domains are loaded for full search coverage
-  await ensureAllDomainsLoaded();
+  try {
+    return await getCoreSearchEngine(asCoreSearchContext(ctx));
+  } catch {
+    const signature = buildSearchSignature(ctx);
+    const cached = fallbackSearchEngineCache.get(ctx);
+    if (cached?.signature === signature) return cached.engine;
 
-  const signature = buildSearchSignature(ctx);
-  const cached = searchEngineCache.get(ctx);
-  if (cached?.signature === signature) return cached.engine;
+    const { ToolSearchEngine: ServerToolSearchEngine } = await import('@server/ToolSearch');
+    const extensionDomains = getExtensionDomainMap(ctx);
+    const domainScoreMultipliers = new Map<string, number>();
+    const toolScoreMultipliers = new Map<string, number>();
+    for (const record of ctx.extensionToolsByName?.values?.() ?? []) {
+      toolScoreMultipliers.set(record.name, 1.12);
+    }
+    if ((ctx.extensionWorkflowRuntimeById?.size ?? 0) > 0) {
+      domainScoreMultipliers.set('workflow', SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER);
+      toolScoreMultipliers.set('run_extension_workflow', 1.35);
+      toolScoreMultipliers.set('list_extension_workflows', 1.25);
+    }
 
-  const tools = await getCombinedTools(ctx);
-  const extensionDomains = getExtensionDomainMap(ctx);
-  const domainScoreMultipliers = new Map<string, number>();
-  const toolScoreMultipliers = new Map<string, number>();
-  for (const record of ctx.extensionToolsByName.values()) {
-    toolScoreMultipliers.set(record.name, 1.12);
+    const engine = new ServerToolSearchEngine(
+      await getCombinedTools(ctx),
+      extensionDomains,
+      domainScoreMultipliers,
+      toolScoreMultipliers,
+      ctx.config.search,
+    ) as unknown as ToolSearchEngine;
+    engine.extensionEtag = signature;
+    fallbackSearchEngineCache.set(ctx, { signature, engine });
+    return engine;
   }
-  // Apply workflow domain boost when workflow tools are at runtime
-  if (ctx.extensionWorkflowRuntimeById.size > 0) {
-    domainScoreMultipliers.set('workflow', SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER);
-    toolScoreMultipliers.set('run_extension_workflow', 1.35);
-    toolScoreMultipliers.set('list_extension_workflows', 1.25);
-  }
-
-  const engine = new ToolSearchEngine(
-    tools,
-    extensionDomains,
-    domainScoreMultipliers,
-    toolScoreMultipliers,
-    ctx.config.search,
-    buildSceneKeywordsFromManifests(),
-  );
-  engine.extensionEtag = signature;
-  searchEngineCache.set(ctx, { signature, engine });
-  return engine;
 }
 
-// ── domain description ──
-
-/** Generate domain summary description. Uses metadata when not all domains are loaded. */
 export function buildDomainDescription(ctx: MCPServerContext): string {
-  const groups: Record<string, number> = {};
-  for (const r of getAllRegistrations()) {
-    groups[r.domain!] = (groups[r.domain!] ?? 0) + 1;
-  }
-  for (const record of ctx.extensionToolsByName.values()) {
-    groups[record.domain] = (groups[record.domain] ?? 0) + 1;
-  }
-  const loadedCount = getAllRegistrations().length;
-  const extensionCount = ctx.extensionToolsByName.size;
-  const totalTools = loadedCount + extensionCount;
-  const domainCount = Object.keys(groups).length;
+  try {
+    return buildCoreDomainDescription(asCoreSearchContext(ctx));
+  } catch {
+    const groups: Record<string, number> = {};
+    try {
+      for (const registration of getAllRegistrations()) {
+        const domain = registration.domain ?? getToolDomain(registration.tool.name) ?? 'unknown';
+        groups[domain] = (groups[domain] ?? 0) + 1;
+      }
+    } catch {
+      for (const tool of ctx.selectedTools ?? []) {
+        const domain = getToolDomain(tool.name) ?? 'unknown';
+        groups[domain] = (groups[domain] ?? 0) + 1;
+      }
+    }
+    for (const record of ctx.extensionToolsByName?.values?.() ?? []) {
+      groups[record.domain] = (groups[record.domain] ?? 0) + 1;
+    }
 
-  const parts = Object.entries(groups)
-    .toSorted((a, b) => b[1] - a[1])
-    .map(([domain, count]) => `${domain} (${count})`)
-    .join(' | ');
+    const builtInCount = Object.values(groups).reduce((sum, count) => sum + count, 0);
+    const extensionCount = ctx.extensionToolsByName?.size ?? 0;
+    const totalTools = builtInCount;
+    const domainCount = Object.keys(groups).length;
+    const parts = Object.entries(groups)
+      .toSorted((a, b) => b[1] - a[1])
+      .map(([domain, count]) => `${domain} (${count})`)
+      .join(' | ');
 
-  return (
-    `Search ${totalTools} tools across ${domainCount} capability domains. ` +
-    `This includes built-in tools plus any loaded plugin/workflow tools (${extensionCount} currently loaded). ` +
-    `In search-tier sessions, call this before assuming a capability is unavailable. ` +
-    `Use activate_tools for exact matches, activate_domain for an entire domain. ` +
-    `Domains: ${parts}. ` +
-    `Query tip: before searching, distill your intent into key concepts (action verb + target + domain). ` +
-    `Pass distilled keywords, not full sentences — the search engine works on token matching, not semantic ` +
-    `understanding.`
-  );
+    return (
+      `Search ${totalTools} tools across ${domainCount} capability domains. ` +
+      `This includes built-in tools plus any loaded plugin/workflow tools (${extensionCount} currently loaded). ` +
+      `In search-tier sessions, call this before assuming a capability is unavailable. ` +
+      `Use activate_tools for exact matches, activate_domain for an entire domain. ` +
+      `Domains: ${parts}. ` +
+      `Query tip: before searching, distill your intent into key concepts (action verb + target + domain). ` +
+      `Pass distilled keywords, not full sentences — the search engine works on token matching, not semantic understanding.`
+    );
+  }
 }

@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
     | undefined,
 }));
 
-vi.mock('@server/ToolCatalog', () => {
+const toolCatalogMock = vi.hoisted(() => {
   const builtinTools = [
     tool('browser_launch', 'Launch a browser'),
     tool('page_navigate', 'Navigate a page'),
@@ -29,14 +29,15 @@ vi.mock('@server/ToolCatalog', () => {
     tool('network_get_requests', 'Inspect network requests'),
     tool('get_token_budget_stats', 'Inspect token budget state'),
   ];
+  const getToolDomain = (name: string) => {
+    if (name === 'get_token_budget_stats') return 'maintenance';
+    if (name === 'network_enable' || name === 'network_get_requests') return 'network';
+    if (name === 'browser_launch' || name === 'page_navigate') return 'browser';
+    return undefined;
+  };
   return {
     allTools: builtinTools,
-    getToolDomain: (name: string) => {
-      if (name === 'get_token_budget_stats') return 'maintenance';
-      if (name === 'network_enable' || name === 'network_get_requests') return 'network';
-      if (name === 'browser_launch' || name === 'page_navigate') return 'browser';
-      return undefined;
-    },
+    getToolDomain,
     getToolsByDomains: (domains: string[]) =>
       builtinTools.filter((candidate) => {
         const domain =
@@ -64,11 +65,14 @@ vi.mock('@server/ToolCatalog', () => {
   };
 });
 
+vi.mock('@server/ToolCatalog', () => toolCatalogMock);
+vi.mock('@core/tools/catalog', () => toolCatalogMock);
+
 vi.mock('@server/ToolHandlerMap', () => ({
   createToolHandlerMap: vi.fn(() => ({})),
 }));
 
-vi.mock('@server/registry/index', () => ({
+const registryMock = vi.hoisted(() => ({
   getAllDomains: () => new Set(['browser', 'network', 'workflow']),
   getAllKnownDomains: () => new Set(['browser', 'network', 'workflow']),
   ensureDomainLoaded: vi.fn().mockResolvedValue(null),
@@ -129,6 +133,14 @@ vi.mock('@server/registry/index', () => ({
       },
     },
   ],
+}));
+
+vi.mock('@server/registry/index', () => registryMock);
+vi.mock('@core/tools/registry', () => ({
+  ...registryMock,
+  ensureAllDomainsLoaded: vi.fn(async () => {
+    throw new Error('force server search fallback');
+  }),
 }));
 
 vi.mock('@server/ToolSearch', () => ({

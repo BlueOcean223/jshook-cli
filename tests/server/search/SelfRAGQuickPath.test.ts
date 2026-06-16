@@ -19,7 +19,7 @@ vi.mock('@server/ToolCatalog', () => ({
   getToolDomain: state.getToolDomain,
 }));
 
-vi.mock('@server/search/EmbeddingEngine', () => ({
+vi.mock('@core/search/EmbeddingEngine', () => ({
   EmbeddingEngine: class {
     async embedBatch() {
       return [];
