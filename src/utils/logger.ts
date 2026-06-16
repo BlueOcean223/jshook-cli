@@ -107,7 +107,7 @@ class Logger {
   success(message: string, ...args: unknown[]): void {
     if (this.shouldLog('info')) {
       console.error(colorize(ANSI.green, this.formatMessage('info', message, ...args)));
-      this.emit('info', message, args); // success maps to info for MCP
+      this.emit('info', message, args); // success maps to info-level structured logs
     }
   }
 

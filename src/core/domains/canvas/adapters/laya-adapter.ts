@@ -1,5 +1,5 @@
 /**
- * LayaAir canvas engine adapter for JSHookMCP's canvas domain.
+ * LayaAir canvas engine adapter for JSHook CLI's canvas domain.
  *
  * Supports LayaAir 2.x and 3.x. Detection differentiates versions by presence of
  * Laya.MouseManager (2.x) vs Laya.InputManager (3.x). The dump and pick payloads are

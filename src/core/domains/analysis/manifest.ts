@@ -189,8 +189,8 @@ const manifest = {
                   success: false,
                   error: 'Sampling not supported by this client',
                   hint:
-                    'The connected MCP client does not declare sampling capabilities. ' +
-                    'Try using Claude Desktop or another sampling-capable client.',
+                    'The connected client does not declare sampling capabilities. ' +
+                    'Try a sampling-capable client.',
                 }),
               },
             ],

@@ -2,7 +2,7 @@
  * Coordination domain handler — manages Planner/Specialist Agent handoffs
  * and session-level insight accumulation.
  *
- * All state is in-memory for the lifetime of the MCP session.
+ * All state is in-memory for the lifetime of the tool session.
  * No persistence — handoffs and insights are ephemeral by design
  * (use the knowledge-base plugin repository for cross-session persistence).
  */

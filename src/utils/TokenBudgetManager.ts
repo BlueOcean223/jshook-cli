@@ -126,13 +126,13 @@ export class TokenBudgetManager {
   }
 
   /**
-   * Fast path for common MCP tool response envelopes:
+   * Fast path for common tool response envelopes:
    *   { content: [{ type: 'text', text: string }], isError?: boolean }
    *
    * Avoids full recursive normalization by estimating size directly from
    * the text payload with the same truncation semantics.
    */
-  private tryEstimateMcpEnvelope(data: unknown): number | null {
+  private tryEstimateToolEnvelope(data: unknown): number | null {
     if (!this.isRecord(data)) return null;
     const content = data['content'];
     if (!Array.isArray(content) || content.length === 0) return null;
@@ -162,9 +162,9 @@ export class TokenBudgetManager {
         return Math.min(data.summary.size, this.MAX_ESTIMATION_BYTES);
       }
 
-      // Fast path 2: Common MCP envelope — skip recursive normalization
-      const mcpSize = this.tryEstimateMcpEnvelope(data);
-      if (mcpSize !== null) return mcpSize;
+      // Fast path 2: Common tool response envelope — skip recursive normalization
+      const envelopeSize = this.tryEstimateToolEnvelope(data);
+      if (envelopeSize !== null) return envelopeSize;
 
       // Full path: recursive normalization + serialization
       const normalized = this.normalizeForSizeEstimate(data, 0, new WeakSet<object>());

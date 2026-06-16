@@ -26,7 +26,7 @@ function failureResponse(error = 'fail') {
   };
 }
 
-function mcpErrorResponse(text = 'MCP error') {
+function errorToolResponse(text = 'Tool error') {
   return {
     isError: true,
     content: [{ type: 'text', text }],
@@ -94,17 +94,17 @@ describe('WorkflowEngine additional coverage', () => {
     expect(configResult).toBe('fallback');
   });
 
-  it('detects MCP isError response and throws during tool execution', async () => {
+  it('detects isError response and throws during tool execution', async () => {
     const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
-      executeToolWithTracking: vi.fn(async () => mcpErrorResponse('tool crashed')),
+      executeToolWithTracking: vi.fn(async () => errorToolResponse('tool crashed')),
     });
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph(() => sequenceStep('root', (s) => s.tool('t1', 'broken_tool'))),
     );
 
     await expect(executeExtensionWorkflow(ctx as never, workflow)).rejects.toThrow(
-      'Tool returned MCP error response',
+      'Tool returned an error response',
     );
   });
 

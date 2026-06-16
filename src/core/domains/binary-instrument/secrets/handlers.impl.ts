@@ -7,7 +7,7 @@
  *  - Validate option shapes (e.g. `keyLengths` is an array of integers,
  *    `formats` is a subset of {'raw','base64','hex'}).
  *  - Defer the streaming scan to the module layer.
- *  - Wrap the result in the standard MCP envelope via {@link handleSafe}.
+ *  - Wrap the result in the standard tool response envelope via {@link handleSafe}.
  */
 
 import { KeyExtractor } from '@modules/binary-secrets/KeyExtractor';

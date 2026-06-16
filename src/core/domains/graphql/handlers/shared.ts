@@ -47,7 +47,7 @@ export function toError(error: unknown, context?: Record<string, unknown>) {
   }
 
   // Prerequisite errors are user-correctable — do NOT set isError so the
-  // MCP client treats them as graceful guidance rather than tool failure.
+  // Tool callers treat them as graceful guidance rather than tool failure.
   const isPrerequisite = error instanceof PrerequisiteError;
   return {
     content: [

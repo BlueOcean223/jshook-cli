@@ -1,5 +1,5 @@
 /**
- * Phaser canvas engine adapter for JSHookMCP's canvas domain.
+ * Phaser canvas engine adapter for JSHook CLI's canvas domain.
  *
  * Supports Phaser 3.x. Detection checks window.Phaser and Phaser.GAMES.length.
  * The dump and pick payloads are self-contained JavaScript strings executed in

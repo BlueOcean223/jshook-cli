@@ -176,7 +176,7 @@ export const nativeEmulatorTools: CoreTool[] = [
       )
       .number(
         'traceInlineLimit',
-        'Maximum number of trace rows to include inline in the MCP response; the artifact still contains the full captured trace',
+        'Maximum number of trace rows to include inline in the tool response; the artifact still contains the full captured trace',
       )
       .required('sessionId', 'symbol'),
   ),

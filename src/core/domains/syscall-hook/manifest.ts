@@ -61,7 +61,7 @@ const manifest = {
       {
         condition:
           'Administrator/root privileges required for ETW and dtrace; Linux strace needs ptrace_scope=0',
-        fix: 'Run the MCP server with elevated privileges, or relax kernel restrictions on Linux',
+        fix: 'Run the tool host with elevated privileges, or relax kernel restrictions on Linux',
       },
     ],
     syscall_correlate_js: [

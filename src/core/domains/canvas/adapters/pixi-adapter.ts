@@ -1,5 +1,5 @@
 /**
- * PixiJS canvas engine adapter for JSHookMCP's canvas domain.
+ * PixiJS canvas engine adapter for JSHook CLI's canvas domain.
  *
  * Supports PixiJS v7 and v8. Detection checks for window.PIXI and PIXI.Application.
  * The dump and pick payloads are self-contained JavaScript strings executed in the

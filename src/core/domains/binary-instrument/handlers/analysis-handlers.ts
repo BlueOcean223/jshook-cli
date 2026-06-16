@@ -268,7 +268,7 @@ export class AnalysisHandlers {
     const availability = await ghidra.getAvailability();
 
     // Check availability BEFORE calling analyze() — avoids PrerequisiteError
-    // escaping to the MCP transport layer where it becomes an opaque "no output".
+    // escaping to the runtime boundary where it becomes an opaque "no output".
     if (!availability.available) {
       const binaryBuffer = await readFile(binaryPath).catch(() => Buffer.alloc(0));
       const strings = this.extractPrintableStringsStatic(binaryBuffer);

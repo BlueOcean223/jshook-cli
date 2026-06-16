@@ -1,5 +1,5 @@
 /**
- * Cocos Creator canvas engine adapter for JSHookMCP's canvas domain.
+ * Cocos Creator canvas engine adapter for JSHook CLI's canvas domain.
  *
  * Supports Cocos Creator 2.x and 3.x. Detection differentiates versions by presence of
  * cc.Scene (3.x) vs cc.Node-based scene graphs (2.x). The dump and pick payloads are

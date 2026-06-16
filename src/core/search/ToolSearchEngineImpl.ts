@@ -449,7 +449,7 @@ export class ToolSearchEngine {
         scores[i]! *= 1 + SEARCH_COVERAGE_PRECISION_FACTOR * coverage * precision;
       }
 
-      // External domain multipliers (e.g. workflow boost from MCPServer.search)
+      // External domain multipliers (e.g. workflow or activation boosts)
       const domainMultiplier = doc.domain ? (this.domainScoreMultipliers?.get(doc.domain) ?? 1) : 1;
       if (domainMultiplier !== 1) {
         scores[i]! *= domainMultiplier;
@@ -939,7 +939,7 @@ export class ToolSearchEngine {
 
   /**
    * Associate a tool call with the most recent search quality record.
-   * Called from MCPServer when a tool is invoked after a search.
+   * Called by runtimes when a tool is invoked after a search.
    */
   associateLastSearch(toolName: string): void {
     this.qualityTracker.associateLastSearch(toolName);

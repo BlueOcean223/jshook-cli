@@ -237,59 +237,59 @@ describe('TokenBudgetManager – v8 ignore branch coverage', () => {
     expect(result).toBe(true);
   });
 
-  // ── tryEstimateMcpEnvelope ─────────────────────────────────────────────────
+  // ── tryEstimateToolEnvelope ────────────────────────────────────────────────
 
-  it('tryEstimateMcpEnvelope handles empty content array', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({ content: [] });
+  it('tryEstimateToolEnvelope handles empty content array', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({ content: [] });
     expect(result).toBeNull();
   });
 
-  it('tryEstimateMcpEnvelope handles null first content item', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({ content: [null] });
+  it('tryEstimateToolEnvelope handles null first content item', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({ content: [null] });
     expect(result).toBeNull();
   });
 
-  it('tryEstimateMcpEnvelope handles non-object first content item', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({ content: ['string' as any] });
+  it('tryEstimateToolEnvelope handles non-object first content item', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({ content: ['string' as any] });
     expect(result).toBeNull();
   });
 
-  it('tryEstimateMcpEnvelope handles non-text type', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({
+  it('tryEstimateToolEnvelope handles non-text type', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'image', text: 'url' }],
     });
     expect(result).toBeNull();
   });
 
-  it('tryEstimateMcpEnvelope handles missing text field', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({
+  it('tryEstimateToolEnvelope handles missing text field', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'text' }],
     });
     expect(result).toBeNull();
   });
 
-  it('tryEstimateMcpEnvelope handles valid text envelope', () => {
-    const result = (manager as any).tryEstimateMcpEnvelope({
+  it('tryEstimateToolEnvelope handles valid text envelope', () => {
+    const result = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'text', text: 'hello world' }],
     });
     expect(result).toBeGreaterThan(0);
     expect(result).toBeLessThan(100); // small text
   });
 
-  it('tryEstimateMcpEnvelope truncates long text', () => {
+  it('tryEstimateToolEnvelope truncates long text', () => {
     const longText = 'x'.repeat(5000);
-    const result = (manager as any).tryEstimateMcpEnvelope({
+    const result = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'text', text: longText }],
     });
     // Should truncate to MAX_ESTIMATION_STRING_LENGTH
     expect(result).toBeLessThan(3000 + 50);
   });
 
-  it('tryEstimateMcpEnvelope includes isError overhead', () => {
-    const normal = (manager as any).tryEstimateMcpEnvelope({
+  it('tryEstimateToolEnvelope includes isError overhead', () => {
+    const normal = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'text', text: 'test' }],
     });
-    const withError = (manager as any).tryEstimateMcpEnvelope({
+    const withError = (manager as any).tryEstimateToolEnvelope({
       content: [{ type: 'text', text: 'test' }],
       isError: true,
     });

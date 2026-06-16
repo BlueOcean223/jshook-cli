@@ -7,7 +7,7 @@
  *    (rejecting ReDoS heuristics, oversize sources, and malformed shapes
  *    with a ToolError(VALIDATION)).
  *  - Defer matching to the module layer.
- *  - Wrap the result in the standard MCP envelope via handleSafe.
+ *  - Wrap the result in the standard tool response envelope via handleSafe.
  */
 
 import { ToolError } from '@errors/ToolError';

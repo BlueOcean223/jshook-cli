@@ -1,5 +1,5 @@
 /**
- * NativeEmulatorHandlers — MCP handlers over the in-process ARM64 emulator.
+ * NativeEmulatorHandlers — tool handlers over the in-process ARM64 emulator.
  *
  * Owns a SessionManager so each session is an isolated NativeEmulator (own CPU,
  * stack, JNI table); concurrent tool calls on different sessions never collide.

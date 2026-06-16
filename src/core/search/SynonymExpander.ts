@@ -2,7 +2,7 @@
  * Domain-specific synonym expansion for tool search queries.
  *
  * Provides bidirectional synonym lookup using a precomputed reverse-index map.
- * Each synonym group covers closely related terms within the MCP tool vocabulary.
+ * Each synonym group covers closely related terms within the tool vocabulary.
  * Expansion is applied at query time only (not document indexing) to keep the
  * inverted index precise while broadening recall for user queries.
  */
@@ -13,7 +13,7 @@ import { SEARCH_SYNONYM_EXPANSION_LIMIT } from '@src/constants';
 
 /**
  * Each inner array is a bidirectional synonym group: every member maps to
- * every other member.  Groups are curated for the MCP tool domain vocabulary.
+ * every other member.  Groups are curated for the tool domain vocabulary.
  */
 const SYNONYM_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   // Navigation

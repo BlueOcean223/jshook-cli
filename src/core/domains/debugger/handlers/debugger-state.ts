@@ -37,7 +37,7 @@ export class DebuggerStateHandlers {
       };
     } catch (error) {
       // Let classified ToolErrors (including PrerequisiteError) propagate
-      // to MCPServer's unified error handler
+      // to the runtime's unified error handler
       if (error instanceof ToolError) {
         throw error;
       }

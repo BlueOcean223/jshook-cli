@@ -13,7 +13,7 @@ export const adbBridgeTools = [
       .string('command', 'Shell command to run (e.g. "getprop ro.build.version.release")')
       .boolean(
         'allowNonZero',
-        'Return stdout/stderr/exitCode instead of raising an MCP runtime error on non-zero exit.',
+        'Return stdout/stderr/exitCode instead of raising a tool runtime error on non-zero exit.',
         { default: true },
       )
       .number('timeoutMs', 'Optional command timeout in milliseconds.')

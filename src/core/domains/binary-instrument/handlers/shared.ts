@@ -138,7 +138,7 @@ export function getLegacyPluginStatus(
   return {
     status: 'unknown',
     reason: 'Extension plugin registry is not available in the current server context',
-    fix: 'Run inside the full MCP server with extension support enabled.',
+    fix: 'Run inside a runtime with extension support enabled.',
   };
 }
 

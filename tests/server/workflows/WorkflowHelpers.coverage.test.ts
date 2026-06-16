@@ -80,7 +80,7 @@ describe('workflows helpers coverage', () => {
 
       expect(responseIndicatesFailure(null)).toBeUndefined();
       expect(responseIndicatesFailure(textResponse({ ok: true }, { isError: true }))).toBe(
-        'Tool returned MCP error response',
+        'Tool returned an error response',
       );
       expect(responseIndicatesFailure(textResponse({ success: false, error: 'boom' }))).toBe(
         'boom',

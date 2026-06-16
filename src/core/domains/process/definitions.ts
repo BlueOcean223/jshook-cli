@@ -3,7 +3,7 @@ import { tool } from '@core/tools/tool-builder';
 
 /**
  * Process Manager Tool Definitions
- * MCP tools for cross-platform process management and debugging
+ * Cross-platform process management and debugging tools.
  */
 
 export const processToolDefinitions: CoreTool[] = [

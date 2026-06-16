@@ -114,7 +114,7 @@ const manifest = {
   prerequisites: {
     tls_probe_endpoint: [
       {
-        condition: 'Target scope must be explicitly authorized and routable from the MCP host',
+        condition: 'Target scope must be explicitly authorized and routable from the tool host',
         fix: 'Verify target authorization, port reachability, and provide servername/custom CA options when needed',
       },
     ],

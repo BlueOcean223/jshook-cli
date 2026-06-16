@@ -7,7 +7,7 @@
  *  - Compile every customRule input into a `CategoryRule` (rejecting
  *    ReDoS heuristics and invalid regex with a `ToolError(VALIDATION)`).
  *  - Defer streaming extraction and categorization to the module layer.
- *  - Wrap the result in the standard MCP envelope via {@link handleSafe}.
+ *  - Wrap the result in the standard tool response envelope via {@link handleSafe}.
  */
 
 import { StringsExtractor } from '@modules/dart-inspector/StringsExtractor';

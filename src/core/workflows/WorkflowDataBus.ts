@@ -86,7 +86,7 @@ export function responseIndicatesFailure(response: unknown): string | undefined 
 
   const toolResponse = response as ToolResponse & { isError?: boolean };
   if (toolResponse.isError) {
-    return 'Tool returned MCP error response';
+    return 'Tool returned an error response';
   }
 
   const payload = parseToolPayload(response);
