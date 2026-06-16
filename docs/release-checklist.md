@@ -7,7 +7,7 @@ Use this checklist for release preparation. Do not publish until every item is c
 - Confirm `package.json` version is correct.
 - Confirm `package.json` repository, bugs, and homepage fields point to the final public repository.
 - Confirm `bin.jshook` points to `dist/cli.mjs`.
-- Confirm `files` only includes publishable runtime files, docs, license, and skill instructions.
+- Confirm `files` only includes publishable runtime files, package scripts, docs, license, and skill instructions.
 - Confirm generated artifacts, local references, coverage, tests, and scratch directories are not packed.
 
 ## Quality Gates

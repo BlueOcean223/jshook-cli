@@ -21,6 +21,7 @@
     "docs/daemon.md",
     "docs/release-checklist.md",
     "docs/roadmap.md",
+    "scripts/postinstall.cjs",
     "skills/jshook/SKILL.md",
     "README.md",
     "README.zh.md",
@@ -54,12 +55,6 @@
     "@babel/types": "^7.29.0",
     "commander": "^14.0.3",
     "dotenv": "^17.4.1",
-    "jsdom": "^29.0.2",
-    "koffi": "^3.0.1",
-    "mockttp": "^4.4.2",
-    "quickjs-emscripten": "^0.32.0",
-    "rebrowser-puppeteer-core": "^24.8.1",
-    "yauzl": "^3.3.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -81,8 +76,14 @@
     "@huggingface/transformers": "^4.0.1",
     "better-sqlite3": "12.10.0",
     "camoufox-js": "^0.11.0",
+    "jsdom": "^29.0.2",
+    "koffi": "^3.0.1",
+    "mockttp": "^4.4.2",
     "playwright-core": "^1.60.0",
-    "webcrack": "2.16.0"
+    "quickjs-emscripten": "^0.32.0",
+    "rebrowser-puppeteer-core": "^24.8.1",
+    "webcrack": "2.16.0",
+    "yauzl": "^3.3.1"
   },
   "engines": {
     "node": "^22.12.0 || ^24.0.0"

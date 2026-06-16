@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { StealthVerifier, type StealthCheck } from '../../../src/modules/stealth/StealthVerifier';
-import { type Page } from 'rebrowser-puppeteer-core';
+import type { Page } from 'rebrowser-puppeteer-core';
 
 describe('StealthVerifier', () => {
   let verifier: StealthVerifier;

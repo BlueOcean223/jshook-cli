@@ -1,4 +1,4 @@
-import { type Page } from 'rebrowser-puppeteer-core';
+import type { Page } from 'rebrowser-puppeteer-core';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { logger } from '@utils/logger';
