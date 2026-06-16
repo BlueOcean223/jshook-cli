@@ -8,6 +8,7 @@ const DOMAIN = 'core' as const;
 const DEP_KEY = 'coreAnalysisHandlers' as const;
 type H = CoreAnalysisHandlers;
 const t = toolLookup(coreTools);
+const SEARCH_PROFILES = ['search', 'workflow', 'full'] as const;
 
 let globalContext: CoreDomainContext | null = null;
 
@@ -110,7 +111,7 @@ const manifest = {
     {
       tool: t('search_in_scripts'),
       domain: DOMAIN,
-      profiles: ['search', 'workflow', 'full'],
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleSearchInScripts(a)),
     },
     {
@@ -118,27 +119,37 @@ const manifest = {
       domain: DOMAIN,
       bind: b((h, a) => h.handleExtractFunctionTree(a)),
     },
-    { tool: t('deobfuscate'), domain: DOMAIN, bind: b((h, a) => h.handleDeobfuscate(a)) },
+    {
+      tool: t('deobfuscate'),
+      domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
+      bind: b((h, a) => h.handleDeobfuscate(a)),
+    },
     {
       tool: t('understand_code'),
       domain: DOMAIN,
-      profiles: ['search', 'workflow', 'full'],
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleUnderstandCode(a)),
     },
     {
       tool: t('detect_crypto'),
       domain: DOMAIN,
-      profiles: ['search', 'workflow', 'full'],
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleDetectCrypto(a)),
     },
     { tool: t('manage_hooks'), domain: DOMAIN, bind: b((h, a) => h.handleManageHooks(a)) },
     {
       tool: t('detect_obfuscation'),
       domain: DOMAIN,
-      profiles: ['search', 'workflow', 'full'],
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleDetectObfuscation(a)),
     },
-    { tool: t('webcrack_unpack'), domain: DOMAIN, bind: b((h, a) => h.handleWebcrackUnpack(a)) },
+    {
+      tool: t('webcrack_unpack'),
+      domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
+      bind: b((h, a) => h.handleWebcrackUnpack(a)),
+    },
     {
       tool: t('clear_collected_data'),
       domain: DOMAIN,
@@ -207,36 +218,43 @@ const manifest = {
     {
       tool: t('js_deobfuscate_jsvmp'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleJsDeobfuscateJsvmp(a)),
     },
     {
       tool: t('js_deobfuscate_pipeline'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleJsDeobfuscatePipeline(a)),
     },
     {
       tool: t('js_analyze_vm'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleJsAnalyzeVm(a)),
     },
     {
       tool: t('js_solve_constraints'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleJsSolveConstraints(a)),
     },
     {
       tool: t('analysis_ast_match'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleAnalysisAstMatch(a)),
     },
     {
       tool: t('analysis_deflat_control_flow'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleAnalysisDeflatControlFlow(a)),
     },
     {
       tool: t('analysis_decode_string_array'),
       domain: DOMAIN,
+      profiles: SEARCH_PROFILES,
       bind: b((h, a) => h.handleAnalysisDecodeStringArray(a)),
     },
     {

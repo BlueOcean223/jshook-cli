@@ -7,17 +7,26 @@ const DOMAIN = 'sourcemap' as const;
 const DEP_KEY = 'sourcemapHandlers' as const;
 type H = SourcemapToolHandlers;
 const t = toolLookup(sourcemapTools);
+const SEARCH_PROFILES = ['search', 'workflow', 'full'] as const;
 const registrations = defineMethodRegistrations<H, (typeof sourcemapTools)[number]['name']>({
   domain: DOMAIN,
   depKey: DEP_KEY,
   lookup: t,
   entries: [
     { tool: 'sourcemap_discover', method: 'handleSourcemapDiscover' },
-    { tool: 'sourcemap_fetch_and_parse', method: 'handleSourcemapFetchAndParse' },
-    { tool: 'sourcemap_coverage', method: 'handleSourcemapCoverage' },
-    { tool: 'sourcemap_lookup', method: 'handleSourcemapLookup' },
+    {
+      tool: 'sourcemap_fetch_and_parse',
+      method: 'handleSourcemapFetchAndParse',
+      profiles: SEARCH_PROFILES,
+    },
+    {
+      tool: 'sourcemap_coverage',
+      method: 'handleSourcemapCoverage',
+      profiles: SEARCH_PROFILES,
+    },
+    { tool: 'sourcemap_lookup', method: 'handleSourcemapLookup', profiles: SEARCH_PROFILES },
     { tool: 'sourcemap_reconstruct_tree', method: 'handleSourcemapReconstructTree' },
-    { tool: 'sourcemap_parse_v4', method: 'handleSourcemapParseV4' },
+    { tool: 'sourcemap_parse_v4', method: 'handleSourcemapParseV4', profiles: SEARCH_PROFILES },
   ],
 });
 

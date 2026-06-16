@@ -146,15 +146,25 @@ describe('Three-Tier Boost Hierarchy', () => {
     expect(fullTools.length).toBeGreaterThan(workflowTools.length);
   });
 
-  it('search tier loads the core domain subset', () => {
+  it('search tier loads the lightweight read-only domain subset', () => {
     const searchDomains = getProfileDomains('search');
-    expect(searchDomains).toEqual(['core']);
+    expect(searchDomains).toEqual(
+      expect.arrayContaining(['core', 'encoding', 'sourcemap', 'transform', 'wasm']),
+    );
+    expect(searchDomains).not.toContain('browser');
+    expect(searchDomains).not.toContain('debugger');
+    expect(searchDomains).not.toContain('network');
+
     expect(getToolsForProfile('search').map((tool) => tool.name)).toEqual(
       expect.arrayContaining([
         'search_in_scripts',
         'understand_code',
         'detect_crypto',
         'detect_obfuscation',
+        'binary_detect_format',
+        'sourcemap_lookup',
+        'ast_transform_preview',
+        'wasm_inspect_sections',
       ]),
     );
   });

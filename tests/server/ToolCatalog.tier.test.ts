@@ -107,7 +107,14 @@ describe('ToolCatalog – tier system', () => {
 
   it('getProfileDomains returns correct domains for each profile', () => {
     const searchDomains = getProfileDomains('search');
-    expect(searchDomains).toEqual(['core']);
+    expect(searchDomains).toEqual(
+      expect.arrayContaining(['core', 'encoding', 'sourcemap', 'transform', 'wasm']),
+    );
+    expect(searchDomains).not.toContain('browser');
+    expect(searchDomains).not.toContain('network');
+    expect(searchDomains).not.toContain('debugger');
+    expect(searchDomains).not.toContain('process');
+    expect(searchDomains).not.toContain('memory');
 
     const workflowDomains = getProfileDomains('workflow');
     expect(workflowDomains).toContain('browser');

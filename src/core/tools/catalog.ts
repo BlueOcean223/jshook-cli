@@ -128,13 +128,19 @@ export function getProfileDomains(profile: ToolProfile): string[] {
 export function getToolMinimalTier(toolName: string): ToolProfile | null {
   // Check for per-registration profile override first.
   const registration = getRegistrationByName(toolName);
-  if (registration?.profiles) {
-    for (const tier of TIER_ORDER) {
-      if (registration.profiles.includes(tier)) {
-        return tier;
+  if (registration) {
+    const manifestProfiles = getAllManifests().find(
+      (manifest) => manifest.domain === registration.domain,
+    )?.profiles;
+    const profiles = registration.profiles ?? manifestProfiles;
+    if (profiles) {
+      for (const tier of TIER_ORDER) {
+        if (profiles.includes(tier)) {
+          return tier;
+        }
       }
+      return null;
     }
-    return null;
   }
 
   // Fall back to domain-level resolution.

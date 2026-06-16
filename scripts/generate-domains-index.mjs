@@ -55,12 +55,18 @@ function extractStringArray(searchSource, propName, fullSource = searchSource) {
   return extractConstArray(fullSource, constRef[1]) ?? [];
 }
 
-function extractAllStringArrays(searchSource, propName) {
+function extractAllStringArrays(searchSource, propName, fullSource = searchSource) {
   const re = new RegExp(`${propName}\\s*:\\s*\\[([^\\]]*)\\]`, 'g');
   const values = [];
   for (const match of searchSource.matchAll(re)) {
     values.push(...parseArrayItems(match[1] ?? ''));
   }
+
+  const constRefRe = new RegExp(`${propName}\\s*:\\s*([A-Z0-9_]+)`, 'g');
+  for (const match of searchSource.matchAll(constRefRe)) {
+    values.push(...(extractConstArray(fullSource, match[1]) ?? []));
+  }
+
   return values;
 }
 
@@ -225,7 +231,7 @@ async function main() {
       extractObjectString(manifestSource, 'depKey') ??
       `${domain}Handlers`;
     const manifestProfiles = extractStringArray(manifestSource, 'profiles', source);
-    const registrationProfiles = extractAllStringArrays(manifestSource, 'profiles');
+    const registrationProfiles = extractAllStringArrays(source, 'profiles', source);
     const profiles = [...new Set([...manifestProfiles, ...registrationProfiles])];
     const secondaryDepKeys = extractStringArray(manifestSource, 'secondaryDepKeys', source);
     const directToolNames = extractToolNamesFromSource(source);

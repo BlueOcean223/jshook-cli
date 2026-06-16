@@ -7,18 +7,23 @@ const DOMAIN = 'transform' as const;
 const DEP_KEY = 'transformHandlers' as const;
 type H = TransformToolHandlers;
 const t = toolLookup(transformTools);
+const SEARCH_PROFILES = ['search', 'workflow', 'full'] as const;
 const registrations = defineMethodRegistrations<H, (typeof transformTools)[number]['name']>({
   domain: DOMAIN,
   depKey: DEP_KEY,
   lookup: t,
   entries: [
-    { tool: 'ast_transform_preview', method: 'handleAstTransformPreview' },
+    {
+      tool: 'ast_transform_preview',
+      method: 'handleAstTransformPreview',
+      profiles: SEARCH_PROFILES,
+    },
     { tool: 'ast_transform_chain', method: 'handleAstTransformChain' },
     { tool: 'ast_transform_apply', method: 'handleAstTransformApply' },
     { tool: 'crypto_extract_standalone', method: 'handleCryptoExtractStandalone' },
-    { tool: 'crypto_test_harness', method: 'handleCryptoTestHarness' },
-    { tool: 'crypto_compare', method: 'handleCryptoCompare' },
-    { tool: 'transform_workbench', method: 'handleTransformWorkbench' },
+    { tool: 'crypto_test_harness', method: 'handleCryptoTestHarness', profiles: SEARCH_PROFILES },
+    { tool: 'crypto_compare', method: 'handleCryptoCompare', profiles: SEARCH_PROFILES },
+    { tool: 'transform_workbench', method: 'handleTransformWorkbench', profiles: SEARCH_PROFILES },
   ],
 });
 

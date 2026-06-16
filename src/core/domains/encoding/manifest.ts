@@ -11,16 +11,25 @@ const DOMAIN = 'encoding' as const;
 const DEP_KEY = 'encodingHandlers' as const;
 type H = EncodingToolHandlers;
 const t = toolLookup(encodingTools);
+const SEARCH_PROFILES = ['search', 'workflow', 'full'] as const;
 const registrations = defineMethodRegistrations<H, (typeof encodingTools)[number]['name']>({
   domain: DOMAIN,
   depKey: DEP_KEY,
   lookup: t,
   entries: [
-    { tool: 'binary_detect_format', method: 'handleBinaryDetectFormat' },
-    { tool: 'binary_decode', method: 'handleBinaryDecode' },
-    { tool: 'binary_encode', method: 'handleBinaryEncode' },
-    { tool: 'binary_entropy_analysis', method: 'handleBinaryEntropyAnalysis' },
-    { tool: 'protobuf_decode_raw', method: 'handleProtobufDecodeRaw' },
+    {
+      tool: 'binary_detect_format',
+      method: 'handleBinaryDetectFormat',
+      profiles: SEARCH_PROFILES,
+    },
+    { tool: 'binary_decode', method: 'handleBinaryDecode', profiles: SEARCH_PROFILES },
+    { tool: 'binary_encode', method: 'handleBinaryEncode', profiles: SEARCH_PROFILES },
+    {
+      tool: 'binary_entropy_analysis',
+      method: 'handleBinaryEntropyAnalysis',
+      profiles: SEARCH_PROFILES,
+    },
+    { tool: 'protobuf_decode_raw', method: 'handleProtobufDecodeRaw', profiles: SEARCH_PROFILES },
   ],
 });
 

@@ -75,7 +75,7 @@ export const generatedManifestLoaders = [
   {
     domain: 'encoding',
     depKey: 'encodingHandlers',
-    profiles: ['workflow', 'full'] as const,
+    profiles: ['workflow', 'full', 'search'] as const,
     secondaryDepKeys: [] as const,
     load: () => import('../domains/encoding/manifest.js'),
   },
@@ -166,7 +166,7 @@ export const generatedManifestLoaders = [
   {
     domain: 'sourcemap',
     depKey: 'sourcemapHandlers',
-    profiles: ['full'] as const,
+    profiles: ['full', 'search', 'workflow'] as const,
     secondaryDepKeys: [] as const,
     load: () => import('../domains/sourcemap/manifest.js'),
   },
@@ -194,7 +194,7 @@ export const generatedManifestLoaders = [
   {
     domain: 'transform',
     depKey: 'transformHandlers',
-    profiles: ['full'] as const,
+    profiles: ['full', 'search', 'workflow'] as const,
     secondaryDepKeys: [] as const,
     load: () => import('../domains/transform/manifest.js'),
   },
@@ -208,7 +208,7 @@ export const generatedManifestLoaders = [
   {
     domain: 'wasm',
     depKey: 'wasmHandlers',
-    profiles: ['full'] as const,
+    profiles: ['full', 'search', 'workflow'] as const,
     secondaryDepKeys: [] as const,
     load: () => import('../domains/wasm/manifest.js'),
   },
@@ -233,7 +233,7 @@ export const DOMAIN_PROFILE_MAP: Readonly<Record<string, readonly string[]>> = {
   'cross-domain': ['full'],
   'dart-inspector': ['full'],
   debugger: ['workflow', 'full'],
-  encoding: ['workflow', 'full'],
+  encoding: ['workflow', 'full', 'search'],
   'extension-registry': ['full'],
   graphql: ['workflow', 'full'],
   instrumentation: ['full'],
@@ -246,13 +246,13 @@ export const DOMAIN_PROFILE_MAP: Readonly<Record<string, readonly string[]>> = {
   process: ['full'],
   'protocol-analysis': ['full'],
   proxy: ['full'],
-  sourcemap: ['full'],
+  sourcemap: ['full', 'search', 'workflow'],
   streaming: ['workflow', 'full'],
   'syscall-hook': ['full'],
   trace: ['full'],
-  transform: ['full'],
+  transform: ['full', 'search', 'workflow'],
   'v8-inspector': ['workflow', 'full'],
-  wasm: ['full'],
+  wasm: ['full', 'search', 'workflow'],
   workflow: ['workflow', 'full'],
 };
 
