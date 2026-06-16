@@ -212,8 +212,9 @@ export class QuickJSSandbox {
   /**
    * Execute JavaScript code with multi-round host tool bridge orchestration.
    *
-   * The sandbox script can call `mcp.call(name, args)` which enqueues
-   * the request.  After each evaluation round, pending calls are resolved
+   * The sandbox script can call `tools.call(name, args)` which enqueues
+   * the request.  The legacy `mcp.call(name, args)` alias is retained for
+   * compatibility. After each evaluation round, pending calls are resolved
    * asynchronously on the host side, and results are injected back as
    * `__bridgeResults` for the next round.
    *
@@ -453,10 +454,10 @@ export class QuickJSSandbox {
   }
 
   /**
-   * Inject the `mcp` bridge object into the sandbox (legacy sync stub).
+   * Inject bridge globals into the sandbox (preferred `tools`, legacy `mcp`).
    *
    * Because QuickJS doesn't natively support async host functions in sync
-   * mode, `mcp.call()` and `mcp.listTools()` are exposed as synchronous
+   * mode, `tools.call()` and `tools.listTools()` are exposed as synchronous
    * functions.  Bridge calls capture the request; the caller should use
    * `ToolBridge.call()` from the host side for actual async dispatch.
    *
@@ -464,39 +465,50 @@ export class QuickJSSandbox {
    * (AutoCorrectionLoop or handler) resolves bridge calls between executions.
    */
   private injectBridge(ctx: QuickJSContext, bridge: ToolBridge, logs: string[]): void {
-    const mcpObj = ctx.newObject();
+    this.injectBridgeGlobal(ctx, bridge, logs, 'tools', 'tools');
+    this.injectBridgeGlobal(ctx, bridge, logs, 'mcp', 'mcp');
+  }
 
-    // mcp.call(name, args) — synchronous stub that logs the call intent
+  private injectBridgeGlobal(
+    ctx: QuickJSContext,
+    bridge: ToolBridge,
+    logs: string[],
+    globalName: string,
+    logLabel: string,
+  ): void {
+    const bridgeObj = ctx.newObject();
+
+    // tools.call(name, args) — synchronous stub that logs the call intent
     const callFn = ctx.newFunction(
       'call',
       (nameHandle: QuickJSHandle, argsHandle: QuickJSHandle) => {
         const name = ctx.getString(nameHandle);
         const args = (ctx.dump(argsHandle) as Record<string, unknown>) ?? {};
-        logs.push(`[mcp.call] ${name}(${JSON.stringify(args)})`);
+        logs.push(`[${logLabel}.call] ${name}(${JSON.stringify(args)})`);
         // Return a placeholder — full async bridge requires host orchestration
         return marshalToQuickJS(ctx, { pending: true, tool: name });
       },
     );
 
-    // mcp.listTools() — returns available tool names
+    // tools.listTools() — returns available tool names
     const listFn = ctx.newFunction('listTools', () => {
       const tools = bridge.listAvailableTools();
       return marshalToQuickJS(ctx, tools);
     });
 
-    ctx.setProp(mcpObj, 'call', callFn);
-    ctx.setProp(mcpObj, 'listTools', listFn);
-    ctx.setProp(ctx.global, 'mcp', mcpObj);
+    ctx.setProp(bridgeObj, 'call', callFn);
+    ctx.setProp(bridgeObj, 'listTools', listFn);
+    ctx.setProp(ctx.global, globalName, bridgeObj);
 
     callFn.dispose();
     listFn.dispose();
-    mcpObj.dispose();
+    bridgeObj.dispose();
   }
 
   /**
-   * Inject the `mcp` bridge object for orchestration mode.
+   * Inject bridge globals for orchestration mode.
    *
-   * `mcp.call()` enqueues the request via `bridge.enqueue()` and returns
+   * `tools.call()` enqueues the request via `bridge.enqueue()` and returns
    * a `{ __bridgeCall: true, callId }` marker.  The orchestration loop
    * resolves these calls between rounds and injects results into
    * `__bridgeResults[callId]`.
@@ -506,7 +518,18 @@ export class QuickJSSandbox {
     bridge: ToolBridge,
     logs: string[],
   ): void {
-    const mcpObj = ctx.newObject();
+    this.injectBridgeForOrchestrationGlobal(ctx, bridge, logs, 'tools', 'tools');
+    this.injectBridgeForOrchestrationGlobal(ctx, bridge, logs, 'mcp', 'mcp');
+  }
+
+  private injectBridgeForOrchestrationGlobal(
+    ctx: QuickJSContext,
+    bridge: ToolBridge,
+    logs: string[],
+    globalName: string,
+    logLabel: string,
+  ): void {
+    const bridgeObj = ctx.newObject();
 
     const callFn = ctx.newFunction(
       'call',
@@ -515,11 +538,11 @@ export class QuickJSSandbox {
         const args = (ctx.dump(argsHandle) as Record<string, unknown>) ?? {};
         try {
           const callId = bridge.enqueue(name, args);
-          logs.push(`[mcp.call] enqueued ${name}(${JSON.stringify(args)}) → ${callId}`);
+          logs.push(`[${logLabel}.call] enqueued ${name}(${JSON.stringify(args)}) → ${callId}`);
           return marshalToQuickJS(ctx, { __bridgeCall: true, callId });
         } catch (err) {
           const errorMsg = err instanceof Error ? err.message : String(err);
-          logs.push(`[mcp.call] rejected ${name}: ${errorMsg}`);
+          logs.push(`[${logLabel}.call] rejected ${name}: ${errorMsg}`);
           return marshalToQuickJS(ctx, { __bridgeCall: false, error: errorMsg });
         }
       },
@@ -530,12 +553,12 @@ export class QuickJSSandbox {
       return marshalToQuickJS(ctx, tools);
     });
 
-    ctx.setProp(mcpObj, 'call', callFn);
-    ctx.setProp(mcpObj, 'listTools', listFn);
-    ctx.setProp(ctx.global, 'mcp', mcpObj);
+    ctx.setProp(bridgeObj, 'call', callFn);
+    ctx.setProp(bridgeObj, 'listTools', listFn);
+    ctx.setProp(ctx.global, globalName, bridgeObj);
 
     callFn.dispose();
     listFn.dispose();
-    mcpObj.dispose();
+    bridgeObj.dispose();
   }
 }

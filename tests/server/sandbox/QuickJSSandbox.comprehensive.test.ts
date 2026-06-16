@@ -1,7 +1,7 @@
 /**
  * Comprehensive tests for QuickJSSandbox.ts — covers remaining ~59% uncovered code:
  * - executeWithOrchestration() full loop
- * - injectBridge() with mcp.call() and mcp.listTools()
+ * - injectBridge() with tools.call()/listTools() and legacy mcp aliases
  * - injectBridgeForOrchestration() enqueue/reject
  * - Multi-round orchestration with pending calls
  * - Error paths in orchestration
@@ -47,6 +47,19 @@ describe('QuickJSSandbox — comprehensive', () => {
       expect(result.logs.some((l: string) => l.includes('[mcp.call]'))).toBe(true);
     });
 
+    it('injects tools.call() as the preferred bridge stub', async () => {
+      const ctx = createMockContext();
+      const bridge = new MCPBridge(ctx);
+      sandbox.setBridge(bridge);
+
+      const result = await sandbox.execute(
+        'var r = tools.call("tool_a", {key: "val"}); console.log(JSON.stringify(r)); r.pending',
+      );
+      expect(result.ok).toBe(true);
+      expect(result.output).toBe(true);
+      expect(result.logs.some((l: string) => l.includes('[tools.call]'))).toBe(true);
+    });
+
     it('injects mcp.listTools() when bridge is set', async () => {
       const ctx = createMockContext(['tool_x', 'tool_y']);
       const bridge = new MCPBridge(ctx);
@@ -56,6 +69,17 @@ describe('QuickJSSandbox — comprehensive', () => {
       expect(result.ok).toBe(true);
       const tools = JSON.parse(result.output as string);
       expect(tools).toEqual(['tool_x', 'tool_y']);
+    });
+
+    it('injects tools.listTools() as the preferred bridge list API', async () => {
+      const ctx = createMockContext(['tool_x', 'tool_y']);
+      const bridge = new MCPBridge(ctx);
+      sandbox.setBridge(bridge);
+
+      const result = await sandbox.execute('JSON.stringify(tools.listTools())');
+      expect(result.ok).toBe(true);
+      const names = JSON.parse(result.output as string);
+      expect(names).toEqual(['tool_x', 'tool_y']);
     });
 
     it('mcp.call() returns placeholder with tool name', async () => {
@@ -132,6 +156,30 @@ describe('QuickJSSandbox — comprehensive', () => {
       expect(result.output).toBe('done');
       expect(result.bridgeCallCount).toBe(1);
       expect(result.bridgeCalls[0]?.toolName).toBe('tool_a');
+    });
+
+    it('executes multi-round orchestration with tools.call()', async () => {
+      const ctx = createMockContext(['tool_a']);
+      (ctx.executeToolWithTracking as any).mockResolvedValue({
+        content: [{ type: 'text', text: '{"value":42}' }],
+      });
+      const bridge = new MCPBridge(ctx);
+
+      const code = `
+        if (typeof __bridgeResults === 'undefined') {
+          tools.call("tool_a", {x: 1});
+          "pending"
+        } else {
+          "done"
+        }
+      `;
+
+      const result = await sandbox.executeWithOrchestration(code, bridge);
+
+      expect(result.ok).toBe(true);
+      expect(result.output).toBe('done');
+      expect(result.bridgeCallCount).toBe(1);
+      expect(result.logs.some((l: string) => l.includes('[tools.call] enqueued'))).toBe(true);
     });
 
     it('respects bridgeAllowlist in orchestration', async () => {
