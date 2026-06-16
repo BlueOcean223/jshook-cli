@@ -40,15 +40,17 @@ function resolvePackageEnv(): string {
 const envPath = resolvePackageEnv();
 let envLoaded = false;
 
+const DEFAULT_RUNTIME_METADATA = {
+  name: 'jshook-cli',
+  version: getPackageVersion(import.meta.url),
+};
+
 const CONFIG_DEFAULTS = {
   puppeteer: {
     headless: false,
     timeout: 30000,
   },
-  mcp: {
-    name: 'jshook-cli',
-    version: getPackageVersion(import.meta.url),
-  },
+  runtime: DEFAULT_RUNTIME_METADATA,
   cache: {
     enabled: false,
     dir: '.cache',
@@ -191,8 +193,8 @@ const ConfigSchema = z.object({
   // Runtime metadata (JSHOOK_* preferred; MCP_* retained as legacy fallback)
   JSHOOK_SERVER_NAME: z.string().optional(),
   JSHOOK_SERVER_VERSION: z.string().optional(),
-  MCP_SERVER_NAME: z.string().optional().default(CONFIG_DEFAULTS.mcp.name),
-  MCP_SERVER_VERSION: z.string().optional().default(CONFIG_DEFAULTS.mcp.version),
+  MCP_SERVER_NAME: z.string().optional().default(CONFIG_DEFAULTS.runtime.name),
+  MCP_SERVER_VERSION: z.string().optional().default(CONFIG_DEFAULTS.runtime.version),
 
   // Cache
   ENABLE_CACHE: envBool(CONFIG_DEFAULTS.cache.enabled),
@@ -842,24 +844,27 @@ export function getConfig(): Config {
     ),
   };
 
+  const runtime = {
+    name: firstStringEnv(
+      env,
+      ['JSHOOK_SERVER_NAME', 'MCP_SERVER_NAME'],
+      CONFIG_DEFAULTS.runtime.name,
+    ),
+    version: firstStringEnv(
+      env,
+      ['JSHOOK_SERVER_VERSION', 'MCP_SERVER_VERSION'],
+      CONFIG_DEFAULTS.runtime.version,
+    ),
+  };
+
   return {
     puppeteer: {
       headless: coerceBooleanEnv(env.PUPPETEER_HEADLESS, CONFIG_DEFAULTS.puppeteer.headless),
       timeout: coerceIntegerEnv(env.PUPPETEER_TIMEOUT, CONFIG_DEFAULTS.puppeteer.timeout),
       executablePath: configuredExecutablePath?.trim() || undefined,
     },
-    mcp: {
-      name: firstStringEnv(
-        env,
-        ['JSHOOK_SERVER_NAME', 'MCP_SERVER_NAME'],
-        CONFIG_DEFAULTS.mcp.name,
-      ),
-      version: firstStringEnv(
-        env,
-        ['JSHOOK_SERVER_VERSION', 'MCP_SERVER_VERSION'],
-        CONFIG_DEFAULTS.mcp.version,
-      ),
-    },
+    runtime,
+    mcp: runtime,
     cache: {
       enabled: coerceBooleanEnv(env.ENABLE_CACHE, CONFIG_DEFAULTS.cache.enabled),
       dir: absoluteCacheDir,

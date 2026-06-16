@@ -2,6 +2,7 @@ export type { CodeLocation, Result } from '@internal-types/common';
 export type {
   Config,
   PuppeteerConfig,
+  RuntimeConfig,
   MCPConfig,
   CacheConfig,
   PerformanceConfig,

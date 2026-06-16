@@ -93,8 +93,9 @@ describe('config utilities', () => {
   it('returns sane defaults when environment is empty', async () => {
     const { getConfig } = await import('@utils/config');
     const config = getConfig();
-    expect(config.mcp.name).toBe('jshook-cli');
-    expect(config.mcp.version.length).toBeGreaterThan(0);
+    expect(config.runtime.name).toBe('jshook-cli');
+    expect(config.runtime.version.length).toBeGreaterThan(0);
+    expect(config.mcp).toBe(config.runtime);
     expect(config.puppeteer.timeout).toBe(30000);
     expect(config.cache.ttl).toBe(3600);
     expect(config.performance.maxConcurrentAnalysis).toBe(3);
@@ -105,14 +106,15 @@ describe('config utilities', () => {
     expect(config.search.intentToolBoostRules.length).toBeGreaterThan(0);
   });
 
-  it('reads runtime server metadata from JSHOOK environment variables', async () => {
+  it('reads runtime metadata from JSHOOK environment variables', async () => {
     process.env.JSHOOK_SERVER_NAME = 'custom-server';
     process.env.JSHOOK_SERVER_VERSION = '9.9.9';
 
     const { getConfig } = await import('@utils/config');
     const config = getConfig();
-    expect(config.mcp.name).toBe('custom-server');
-    expect(config.mcp.version).toBe('9.9.9');
+    expect(config.runtime.name).toBe('custom-server');
+    expect(config.runtime.version).toBe('9.9.9');
+    expect(config.mcp).toBe(config.runtime);
   });
 
   it('falls back to legacy MCP server metadata environment variables', async () => {
@@ -121,8 +123,9 @@ describe('config utilities', () => {
 
     const { getConfig } = await import('@utils/config');
     const config = getConfig();
-    expect(config.mcp.name).toBe('custom-server');
-    expect(config.mcp.version).toBe('9.9.9');
+    expect(config.runtime.name).toBe('custom-server');
+    expect(config.runtime.version).toBe('9.9.9');
+    expect(config.mcp).toBe(config.runtime);
   });
 
   it('prefers JSHOOK server metadata over legacy MCP environment variables', async () => {
@@ -133,8 +136,9 @@ describe('config utilities', () => {
 
     const { getConfig } = await import('@utils/config');
     const config = getConfig();
-    expect(config.mcp.name).toBe('jshook-server');
-    expect(config.mcp.version).toBe('2.0.0');
+    expect(config.runtime.name).toBe('jshook-server');
+    expect(config.runtime.version).toBe('2.0.0');
+    expect(config.mcp).toBe(config.runtime);
   });
 
   it('prefers JSHOOK path environment variables over legacy MCP values', async () => {
