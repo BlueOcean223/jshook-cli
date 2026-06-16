@@ -14,9 +14,9 @@ vi.mock('@utils/artifacts', () => ({
 }));
 
 import { createPageMock, parseJson } from '@tests/server/domains/shared/mock-factories';
-import { SourcemapToolHandlersExtension } from '@server/domains/sourcemap/handlers.impl.sourcemap-extension';
-import { SourcemapToolHandlersMain } from '@server/domains/sourcemap/handlers.impl.sourcemap-main';
-import type { ExtensionTarget } from '@server/domains/sourcemap/handlers.impl.sourcemap-parse-base';
+import { SourcemapToolHandlersExtension } from '@core/domains/sourcemap/handlers.impl.sourcemap-extension';
+import { SourcemapToolHandlersMain } from '@core/domains/sourcemap/handlers.impl.sourcemap-main';
+import type { ExtensionTarget } from '@core/domains/sourcemap/handlers.impl.sourcemap-parse-base';
 
 class TestSourcemapToolHandlersExtension extends SourcemapToolHandlersExtension {
   public override async getExtensionTargets(session: any, expectedExtensionId?: string) {

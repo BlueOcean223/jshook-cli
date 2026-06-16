@@ -17,9 +17,9 @@ describe('server/domains/wasm exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'wasm',
       definitionExportNames: ['wasmTools'],
-      loadDefinitions: () => import('@server/domains/wasm/definitions'),
+      loadDefinitions: () => import('@core/domains/wasm/definitions'),
       getToolArrays: (module) => [module.wasmTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/wasm/manifest'),
+      loadManifest: () => import('@core/domains/wasm/manifest'),
     });
   });
 });

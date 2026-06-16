@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { transformTools } from '@server/domains/transform/definitions';
+import { transformTools } from '@core/domains/transform/definitions';
 
 describe('transform definitions', () => {
   const getTool = (name: string) => transformTools.find((tool) => tool.name === name);

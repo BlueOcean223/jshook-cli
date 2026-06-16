@@ -293,7 +293,7 @@ vi.mock('@core/domains/browser/handlers/camoufox-flow', () => ({
 
 // encoding, graphql, network, process, sourcemap, streaming, transform, workflow
 // have handlers.impl.core.ts -> handlers.impl.core.runtime.ts chains
-vi.mock('@server/domains/encoding/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
@@ -305,13 +305,13 @@ vi.mock('@core/domains/network/handlers.impl.core.runtime', () => ({
 vi.mock('@core/domains/process/handlers.impl.core.runtime', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
+vi.mock('@core/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
   SourcemapToolHandlersMain: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
+vi.mock('@core/domains/streaming/handlers.impl.streaming-sse', () => ({
   StreamingToolHandlersSse: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
+vi.mock('@core/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
@@ -343,13 +343,13 @@ describe('Domain handler delegation (handlers.ts)', () => {
 
   const pureHandlerModuleLoaders = {
     analysis: () => import('@server/domains/analysis/handlers'),
-    encoding: () => import('@server/domains/encoding/handlers'),
+    encoding: () => import('@core/domains/encoding/handlers'),
     graphql: () => import('@server/domains/graphql/handlers'),
     network: () => import('@core/domains/network/handlers'),
     process: () => import('@core/domains/process/handlers'),
-    sourcemap: () => import('@server/domains/sourcemap/handlers'),
-    streaming: () => import('@server/domains/streaming/handlers'),
-    transform: () => import('@server/domains/transform/handlers'),
+    sourcemap: () => import('@core/domains/sourcemap/handlers'),
+    streaming: () => import('@core/domains/streaming/handlers'),
+    transform: () => import('@core/domains/transform/handlers'),
     workflow: () => import('@core/domains/workflow/handlers'),
   } satisfies Record<PureDomain, () => Promise<Record<string, unknown>>>;
 
@@ -523,13 +523,13 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Wasm handlers.ts: full class (no handlers.impl)
   describe('wasm/handlers.ts', () => {
     it('exports WasmToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/wasm/handlers');
+      const mod = await import('@core/domains/wasm/handlers');
       expect(mod.WasmToolHandlers).toBeDefined();
       expect(typeof mod.WasmToolHandlers).toBe('function');
     });
 
     it('can be instantiated and has expected methods', async () => {
-      const mod = await import('@server/domains/wasm/handlers');
+      const mod = await import('@core/domains/wasm/handlers');
       const instance = new mod.WasmToolHandlers({} as never);
       expect(instance).toBeDefined();
 

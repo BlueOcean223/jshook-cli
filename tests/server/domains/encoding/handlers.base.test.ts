@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EncodingHandlersBase } from '@server/domains/encoding/handlers.base';
+import { EncodingHandlersBase } from '@core/domains/encoding/handlers.base';
 
 class TestEncodingHandlersBase extends EncodingHandlersBase {
   testPreviewHex(buffer: Buffer, maxBytes: number): string {

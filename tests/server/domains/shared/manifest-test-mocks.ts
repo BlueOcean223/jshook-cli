@@ -62,7 +62,7 @@ vi.mock('@core/domains/debugger/index', () => ({
   DebuggerToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/encoding/index', () => ({
+vi.mock('@core/domains/encoding/index', () => ({
   EncodingToolHandlers: vi.fn(),
 }));
 
@@ -92,19 +92,19 @@ vi.mock('@core/domains/process/index', () => ({
   ProcessToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/sourcemap/index', () => ({
+vi.mock('@core/domains/sourcemap/index', () => ({
   SourcemapToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/streaming/index', () => ({
+vi.mock('@core/domains/streaming/index', () => ({
   StreamingToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/transform/index', () => ({
+vi.mock('@core/domains/transform/index', () => ({
   TransformToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/wasm/index', () => ({
+vi.mock('@core/domains/wasm/index', () => ({
   WasmToolHandlers: vi.fn(),
 }));
 

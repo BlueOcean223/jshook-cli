@@ -17,9 +17,9 @@ describe('server/domains/streaming exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'streaming',
       definitionExportNames: ['streamingTools'],
-      loadDefinitions: () => import('@server/domains/streaming/definitions'),
+      loadDefinitions: () => import('@core/domains/streaming/definitions'),
       getToolArrays: (module) => [module.streamingTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/streaming/manifest'),
+      loadManifest: () => import('@core/domains/streaming/manifest'),
     });
   });
 });

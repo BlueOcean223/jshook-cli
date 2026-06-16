@@ -1,8 +1,8 @@
 // oxlint-disable-next-line no-unassigned-import -- side-effect mock
 import './_transform-mocks';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TransformKind } from '@server/domains/transform/handlers.impl.transform-base';
-import { TransformToolHandlersOps } from '@server/domains/transform/handlers.impl.transform-ops';
+import type { TransformKind } from '@core/domains/transform/handlers.impl.transform-base';
+import { TransformToolHandlersOps } from '@core/domains/transform/handlers.impl.transform-ops';
 
 class TestableOps extends TransformToolHandlersOps {
   constructor() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SourcemapToolHandlersParseBase } from '@server/domains/sourcemap/handlers.impl.sourcemap-parse-base';
+import { SourcemapToolHandlersParseBase } from '@core/domains/sourcemap/handlers.impl.sourcemap-parse-base';
 import { TEST_HTTP_URLS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 class TestableParseBase extends SourcemapToolHandlersParseBase {

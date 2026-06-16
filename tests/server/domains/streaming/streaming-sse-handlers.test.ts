@@ -38,7 +38,7 @@ describe('StreamingToolHandlersSse', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    const mod = await import('@server/domains/streaming/handlers.impl.streaming-sse');
+    const mod = await import('@core/domains/streaming/handlers.impl.streaming-sse');
     StreamingToolHandlersSse = mod.StreamingToolHandlersSse;
   });
 

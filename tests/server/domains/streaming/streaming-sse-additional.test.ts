@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StreamingToolHandlersSse } from '@server/domains/streaming/handlers.impl.streaming-sse';
-import type { TextToolResponse } from '@server/domains/streaming/handlers.impl.streaming-base';
+import { StreamingToolHandlersSse } from '@core/domains/streaming/handlers.impl.streaming-sse';
+import type { TextToolResponse } from '@core/domains/streaming/handlers.impl.streaming-base';
 import * as testUrls from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

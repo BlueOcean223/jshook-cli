@@ -25,7 +25,7 @@ vi.mock('@src/modules/external/ExternalToolRunner', () => ({
   },
 }));
 
-import { WasmToolHandlers } from '@server/domains/wasm/handlers';
+import { WasmToolHandlers } from '@core/domains/wasm/handlers';
 
 describe('WasmToolHandlers', () => {
   const page = {

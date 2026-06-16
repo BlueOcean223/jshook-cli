@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TransformToolHandlers } from '@server/domains/transform/handlers';
+import { TransformToolHandlers } from '@core/domains/transform/handlers';
 
 describe('TransformToolHandlers', () => {
   const collector = {

@@ -17,9 +17,9 @@ describe('server/domains/sourcemap exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'sourcemap',
       definitionExportNames: ['sourcemapTools'],
-      loadDefinitions: () => import('@server/domains/sourcemap/definitions'),
+      loadDefinitions: () => import('@core/domains/sourcemap/definitions'),
       getToolArrays: (module) => [module.sourcemapTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/sourcemap/manifest'),
+      loadManifest: () => import('@core/domains/sourcemap/manifest'),
     });
   });
 });

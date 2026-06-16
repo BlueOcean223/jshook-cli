@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { SourcemapToolHandlersCommon } from '../../../../src/server/domains/sourcemap/handlers.impl.sourcemap-common';
+import { SourcemapToolHandlersCommon } from '@core/domains/sourcemap/handlers.impl.sourcemap-common';
 
 // Expose protected methods for testing
 class TestCommon extends SourcemapToolHandlersCommon {

@@ -3,7 +3,7 @@ import './_transform-mocks';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TransformToolHandlers } from '@server/domains/transform/handlers.impl.core';
+import { TransformToolHandlers } from '@core/domains/transform/handlers.impl.core';
 
 describe('TransformToolHandlers (handlers.impl.core)', () => {
   const collector = {

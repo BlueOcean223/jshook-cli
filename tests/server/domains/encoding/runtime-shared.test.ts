@@ -7,7 +7,7 @@ import {
   MAGIC_SIGNATURES,
   OUTPUT_ENCODING_SET,
   OUTPUT_FORMAT_SET,
-} from '@server/domains/encoding/handlers.impl.core.runtime.shared';
+} from '@core/domains/encoding/handlers.impl.core.runtime.shared';
 import type {
   ByteFrequencyEntry,
   DecodeEncoding,
@@ -21,7 +21,7 @@ import type {
   OutputFormat,
   ProtobufFieldNode,
   ProtobufParseResult,
-} from '@server/domains/encoding/handlers.impl.core.runtime.shared';
+} from '@core/domains/encoding/handlers.impl.core.runtime.shared';
 
 describe('encoding/handlers.impl.core.runtime.shared', () => {
   /* ---------- DETECT_SOURCE_SET ---------- */

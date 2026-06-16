@@ -137,7 +137,7 @@ vi.mock('@utils/DetailedDataManager', () => ({
 vi.mock('@utils/outputPaths', () => ({ resolveOutputDirectory: vi.fn() }));
 
 // Implementation-level mocks
-vi.mock('@server/domains/encoding/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/graphql/handlers.impl', () => ({
@@ -152,13 +152,13 @@ vi.mock('@core/domains/network/handlers.impl.core.runtime.replay', () => ({
 vi.mock('@core/domains/process/handlers.impl', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
+vi.mock('@core/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
   SourcemapToolHandlersMain: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
+vi.mock('@core/domains/streaming/handlers.impl.streaming-sse', () => ({
   StreamingToolHandlersSse: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
+vi.mock('@core/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
@@ -186,8 +186,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── encoding: handlers.ts -> handlers.impl.core.runtime.ts ──
   describe('encoding', () => {
     it('handlers.ts exports the same EncodingToolHandlers as the runtime implementation', async () => {
-      const handlers = await import('@server/domains/encoding/handlers');
-      const runtime = await import('@server/domains/encoding/handlers.impl.core.runtime');
+      const handlers = await import('@core/domains/encoding/handlers');
+      const runtime = await import('@core/domains/encoding/handlers.impl.core.runtime');
       expect(handlers.EncodingToolHandlers).toBeDefined();
       expect(handlers.EncodingToolHandlers).toBe(runtime.EncodingToolHandlers);
     });
@@ -226,8 +226,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── sourcemap: handlers.ts -> handlers.impl.core.ts ──
   describe('sourcemap', () => {
     it('handlers.ts exports the same SourcemapToolHandlers as handlers.impl.core.ts', async () => {
-      const handlers = await import('@server/domains/sourcemap/handlers');
-      const core = await import('@server/domains/sourcemap/handlers.impl.core');
+      const handlers = await import('@core/domains/sourcemap/handlers');
+      const core = await import('@core/domains/sourcemap/handlers.impl.core');
       expect(handlers.SourcemapToolHandlers).toBeDefined();
       expect(handlers.SourcemapToolHandlers).toBe(core.SourcemapToolHandlers);
     });
@@ -236,8 +236,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── streaming: handlers.ts -> handlers.impl.core.ts ──
   describe('streaming', () => {
     it('handlers.ts exports the same StreamingToolHandlers as handlers.impl.core.ts', async () => {
-      const handlers = await import('@server/domains/streaming/handlers');
-      const core = await import('@server/domains/streaming/handlers.impl.core');
+      const handlers = await import('@core/domains/streaming/handlers');
+      const core = await import('@core/domains/streaming/handlers.impl.core');
       expect(handlers.StreamingToolHandlers).toBeDefined();
       expect(handlers.StreamingToolHandlers).toBe(core.StreamingToolHandlers);
     });
@@ -246,8 +246,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── transform: handlers.ts -> handlers.impl.core.ts ──
   describe('transform', () => {
     it('handlers.ts exports the same TransformToolHandlers as handlers.impl.core.ts', async () => {
-      const handlers = await import('@server/domains/transform/handlers');
-      const core = await import('@server/domains/transform/handlers.impl.core');
+      const handlers = await import('@core/domains/transform/handlers');
+      const core = await import('@core/domains/transform/handlers.impl.core');
       expect(handlers.TransformToolHandlers).toBeDefined();
       expect(handlers.TransformToolHandlers).toBe(core.TransformToolHandlers);
     });

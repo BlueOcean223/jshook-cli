@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { describe, expect, it, vi } from 'vitest';
-import { CapabilityHandlers } from '@server/domains/wasm/handlers/capability-handlers';
+import { CapabilityHandlers } from '@core/domains/wasm/handlers/capability-handlers';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 function createState(overrides: Record<string, unknown> = {}) {

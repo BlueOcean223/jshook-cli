@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EncodingHandlersBase } from '@server/domains/encoding/handlers.base';
+import { EncodingHandlersBase } from '@core/domains/encoding/handlers.base';
 
 class TestableAnalysis extends EncodingHandlersBase {
   constructor() {

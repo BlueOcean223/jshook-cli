@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { StreamingToolHandlersSse } from '@server/domains/streaming/handlers.impl.streaming-sse';
+import { StreamingToolHandlersSse } from '@core/domains/streaming/handlers.impl.streaming-sse';
 
 describe('StreamingToolHandlersSse Coverage', () => {
   let handler: any;

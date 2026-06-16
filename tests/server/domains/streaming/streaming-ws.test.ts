@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { StreamingToolHandlersWs } from '@server/domains/streaming/handlers.impl.streaming-ws';
-import type { WsFrameRecord } from '@server/domains/streaming/handlers.impl.streaming-base';
+import { StreamingToolHandlersWs } from '@core/domains/streaming/handlers.impl.streaming-ws';
+import type { WsFrameRecord } from '@core/domains/streaming/handlers.impl.streaming-base';
 import * as testUrls from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

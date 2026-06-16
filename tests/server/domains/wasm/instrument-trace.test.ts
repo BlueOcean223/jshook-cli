@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { WasmSharedState } from '@server/domains/wasm/handlers/shared';
-import { ExternalToolHandlers } from '@server/domains/wasm/handlers/external-tool-handlers';
+import type { WasmSharedState } from '@core/domains/wasm/handlers/shared';
+import { ExternalToolHandlers } from '@core/domains/wasm/handlers/external-tool-handlers';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 const MOCK_RUN_RESULT = {

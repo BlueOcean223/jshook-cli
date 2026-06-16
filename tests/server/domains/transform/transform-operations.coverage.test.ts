@@ -3,8 +3,8 @@ import {
   resolveTransformsForApply,
   applyTransforms,
   buildDiff,
-} from '@server/domains/transform/handlers/transform-operations';
-import type { TransformKind } from '@server/domains/transform/handlers/shared';
+} from '@core/domains/transform/handlers/transform-operations';
+import type { TransformKind } from '@core/domains/transform/handlers/shared';
 
 describe('transform-operations', () => {
   describe('resolveTransformsForApply', () => {

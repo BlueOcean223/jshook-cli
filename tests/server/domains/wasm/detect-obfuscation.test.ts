@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { WasmSharedState } from '@server/domains/wasm/handlers/shared';
-import { ExternalToolHandlers } from '@server/domains/wasm/handlers/external-tool-handlers';
+import type { WasmSharedState } from '@core/domains/wasm/handlers/shared';
+import { ExternalToolHandlers } from '@core/domains/wasm/handlers/external-tool-handlers';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 
 const MOCK_RUN_RESULT = {

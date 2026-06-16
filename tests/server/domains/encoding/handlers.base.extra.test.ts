@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EncodingHandlersBase } from '@server/domains/encoding/handlers.base';
+import { EncodingHandlersBase } from '@core/domains/encoding/handlers.base';
 
 class ExtraEncodingHandlersBase extends EncodingHandlersBase {
   testIsMostlyPrintableText(text: string) {

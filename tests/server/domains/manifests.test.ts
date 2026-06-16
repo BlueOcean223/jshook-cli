@@ -96,7 +96,7 @@ vi.mock('@core/domains/debugger/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/encoding/index', () => ({
+vi.mock('@core/domains/encoding/index', () => ({
   EncodingToolHandlers: function () {
     return { _mock: 'EncodingToolHandlers' };
   },
@@ -147,25 +147,25 @@ vi.mock('@core/domains/process/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/sourcemap/index', () => ({
+vi.mock('@core/domains/sourcemap/index', () => ({
   SourcemapToolHandlers: function () {
     return { _mock: 'SourcemapToolHandlers' };
   },
 }));
 
-vi.mock('@server/domains/streaming/index', () => ({
+vi.mock('@core/domains/streaming/index', () => ({
   StreamingToolHandlers: function () {
     return { _mock: 'StreamingToolHandlers' };
   },
 }));
 
-vi.mock('@server/domains/transform/index', () => ({
+vi.mock('@core/domains/transform/index', () => ({
   TransformToolHandlers: function () {
     return { _mock: 'TransformToolHandlers' };
   },
 }));
 
-vi.mock('@server/domains/wasm/index', () => ({
+vi.mock('@core/domains/wasm/index', () => ({
   WasmToolHandlers: function () {
     return { _mock: 'WasmToolHandlers' };
   },
@@ -182,17 +182,17 @@ vi.mock('@core/domains/workflow/index', () => ({
 import analysisManifest from '@server/domains/analysis/manifest';
 import browserManifest from '@core/domains/browser/manifest';
 import debuggerManifest from '@core/domains/debugger/manifest';
-import encodingManifest from '@server/domains/encoding/manifest';
+import encodingManifest from '@core/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';
 import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@core/domains/network/manifest';
 import platformManifest from '@server/domains/platform/manifest';
 import processManifest from '@core/domains/process/manifest';
-import sourcemapManifest from '@server/domains/sourcemap/manifest';
-import streamingManifest from '@server/domains/streaming/manifest';
-import transformManifest from '@server/domains/transform/manifest';
-import wasmManifest from '@server/domains/wasm/manifest';
+import sourcemapManifest from '@core/domains/sourcemap/manifest';
+import streamingManifest from '@core/domains/streaming/manifest';
+import transformManifest from '@core/domains/transform/manifest';
+import wasmManifest from '@core/domains/wasm/manifest';
 import workflowManifest from '@core/domains/workflow/manifest';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────

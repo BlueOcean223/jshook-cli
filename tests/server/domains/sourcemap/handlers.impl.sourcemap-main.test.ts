@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as fsPromises from 'node:fs/promises';
-import { SourcemapToolHandlersMain } from '../../../../src/server/domains/sourcemap/handlers.impl.sourcemap-main';
+import { SourcemapToolHandlersMain } from '@core/domains/sourcemap/handlers.impl.sourcemap-main';
 import { CodeCollector } from '../../../../src/modules/collector/CodeCollector';
 import { TEST_HTTP_URLS, withPath } from '@tests/shared/test-urls';
 

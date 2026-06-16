@@ -1,7 +1,7 @@
 // oxlint-disable-next-line no-unassigned-import -- side-effect mock
 import './_transform-mocks';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TransformToolHandlersBase } from '@server/domains/transform/handlers.impl.transform-base';
+import { TransformToolHandlersBase } from '@core/domains/transform/handlers.impl.transform-base';
 
 class TestableBase extends TransformToolHandlersBase {
   constructor() {

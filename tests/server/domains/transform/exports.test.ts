@@ -17,9 +17,9 @@ describe('server/domains/transform exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'transform',
       definitionExportNames: ['transformTools'],
-      loadDefinitions: () => import('@server/domains/transform/definitions'),
+      loadDefinitions: () => import('@core/domains/transform/definitions'),
       getToolArrays: (module) => [module.transformTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/transform/manifest'),
+      loadManifest: () => import('@core/domains/transform/manifest'),
     });
   });
 });

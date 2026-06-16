@@ -4,7 +4,7 @@ import {
   CRYPTO_TEST_WORKER_SCRIPT,
   runCryptoHarness,
   type WorkerHarnessMessage,
-} from '@server/domains/transform/handlers/shared';
+} from '@core/domains/transform/handlers/shared';
 
 const pools: Array<WorkerPool<Record<string, unknown>, WorkerHarnessMessage>> = [];
 

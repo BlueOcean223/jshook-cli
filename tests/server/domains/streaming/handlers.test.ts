@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StreamingToolHandlers } from '@server/domains/streaming/handlers';
+import { StreamingToolHandlers } from '@core/domains/streaming/handlers';
 
 describe('StreamingToolHandlers', () => {
   const session = {

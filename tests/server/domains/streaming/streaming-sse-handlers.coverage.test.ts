@@ -1,5 +1,5 @@
 /**
- * Coverage expansion tests for SseHandlers (src/server/domains/streaming/handlers/sse-handlers.ts).
+ * Coverage expansion tests for SseHandlers (src/core/domains/streaming/handlers/sse-handlers.ts).
  *
  * Tests the SseHandlers class directly — handleSseMonitorEnable and handleSseGetEvents —
  * covering default args, persistent mode, invalid/valid urlFilter, maxEvents clamping,
@@ -9,8 +9,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runInNewContext } from 'node:vm';
 import { RingBuffer } from '@utils/RingBuffer';
-import type { StreamingSharedState } from '@server/domains/streaming/handlers/shared';
-import { SseHandlers } from '@server/domains/streaming/handlers/sse-handlers';
+import type { StreamingSharedState } from '@core/domains/streaming/handlers/shared';
+import { SseHandlers } from '@core/domains/streaming/handlers/sse-handlers';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { buildTestUrl } from '@tests/shared/test-urls';
 

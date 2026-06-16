@@ -5,7 +5,7 @@ import {
   parseProtobufMessage,
   protobufWireTypeName,
   tryParseVarint,
-} from '@server/domains/encoding/encoding-protobuf';
+} from '@core/domains/encoding/encoding-protobuf';
 
 const tool = {
   parseProtobufMessage,

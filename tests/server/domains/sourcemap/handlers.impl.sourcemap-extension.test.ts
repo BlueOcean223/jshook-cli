@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SourcemapToolHandlersExtension } from '../../../../src/server/domains/sourcemap/handlers.impl.sourcemap-extension';
+import { SourcemapToolHandlersExtension } from '@core/domains/sourcemap/handlers.impl.sourcemap-extension';
 import { CodeCollector } from '../../../../src/modules/collector/CodeCollector';
 import { TEST_HTTP_URLS } from '@tests/shared/test-urls';
 

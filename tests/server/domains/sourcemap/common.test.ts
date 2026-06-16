@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SourcemapToolHandlersCommon } from '@server/domains/sourcemap/handlers.impl.sourcemap-common';
+import { SourcemapToolHandlersCommon } from '@core/domains/sourcemap/handlers.impl.sourcemap-common';
 import { buildTestUrl, TEST_HOSTS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 class TestableCommon extends SourcemapToolHandlersCommon {

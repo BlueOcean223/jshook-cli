@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StreamingToolHandlersBase } from '@server/domains/streaming/handlers.impl.streaming-base';
+import { StreamingToolHandlersBase } from '@core/domains/streaming/handlers.impl.streaming-base';
 import type {
   TextToolResponse,
   WsFrameRecord,
-} from '@server/domains/streaming/handlers.impl.streaming-base';
+} from '@core/domains/streaming/handlers.impl.streaming-base';
 import { TEST_WS_URLS } from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------

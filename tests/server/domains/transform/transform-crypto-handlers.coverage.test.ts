@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { CryptoHandlers } from '@server/domains/transform/handlers/crypto-handlers';
-import type { TransformSharedState } from '@server/domains/transform/handlers/shared';
+import { CryptoHandlers } from '@core/domains/transform/handlers/crypto-handlers';
+import type { TransformSharedState } from '@core/domains/transform/handlers/shared';
 
 function parseBody(result: any) {
   return JSON.parse(result.content[0].text);

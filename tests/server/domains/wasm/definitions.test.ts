@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { wasmTools } from '@server/domains/wasm/definitions';
+import { wasmTools } from '@core/domains/wasm/definitions';
 
 type ToolDefinition = (typeof wasmTools)[number];
 type SchemaProperty = {

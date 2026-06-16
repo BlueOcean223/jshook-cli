@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EncodingToolHandlers } from '@server/domains/encoding/handlers';
+import { EncodingToolHandlers } from '@core/domains/encoding/handlers';
 
 describe('EncodingToolHandlers', () => {
   const collector = {

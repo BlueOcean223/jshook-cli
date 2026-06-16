@@ -6,7 +6,7 @@ import {
   decodeMsgPackValue,
   ensureRange,
   msgPackMapKey,
-} from '@server/domains/encoding/encoding-msgpack';
+} from '@core/domains/encoding/encoding-msgpack';
 
 const tool = {
   decodeMsgPack,

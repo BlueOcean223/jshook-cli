@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodingTools } from '@server/domains/encoding/definitions';
+import { encodingTools } from '@core/domains/encoding/definitions';
 
 describe('encoding definitions', () => {
   const getTool = (name: string) => encodingTools.find((tool) => tool.name === name);

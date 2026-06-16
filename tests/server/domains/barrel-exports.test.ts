@@ -243,7 +243,7 @@ vi.mock('@core/domains/browser/handlers/camoufox-flow', () => ({
 }));
 
 // handlers.impl.core chain mocks
-vi.mock('@server/domains/encoding/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
@@ -255,13 +255,13 @@ vi.mock('@core/domains/network/handlers.impl.core.runtime', () => ({
 vi.mock('@core/domains/process/handlers.impl.core.runtime', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
+vi.mock('@core/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
   SourcemapToolHandlersMain: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
+vi.mock('@core/domains/streaming/handlers.impl.streaming-sse', () => ({
   StreamingToolHandlersSse: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
+vi.mock('@core/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
@@ -318,7 +318,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('encoding/index.ts', () => {
     it('exports encodingTools and EncodingToolHandlers', async () => {
-      const mod = await import('@server/domains/encoding/index');
+      const mod = await import('@core/domains/encoding/index');
       expect(mod.encodingTools).toBeDefined();
       expect(Array.isArray(mod.encodingTools)).toBe(true);
       expect(mod.EncodingToolHandlers).toBeDefined();
@@ -394,7 +394,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('sourcemap/index.ts', () => {
     it('exports sourcemapTools and SourcemapToolHandlers', async () => {
-      const mod = await import('@server/domains/sourcemap/index');
+      const mod = await import('@core/domains/sourcemap/index');
       expect(mod.sourcemapTools).toBeDefined();
       expect(Array.isArray(mod.sourcemapTools)).toBe(true);
       expect(mod.SourcemapToolHandlers).toBeDefined();
@@ -404,7 +404,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('streaming/index.ts', () => {
     it('exports streamingTools and StreamingToolHandlers', async () => {
-      const mod = await import('@server/domains/streaming/index');
+      const mod = await import('@core/domains/streaming/index');
       expect(mod.streamingTools).toBeDefined();
       expect(Array.isArray(mod.streamingTools)).toBe(true);
       expect(mod.StreamingToolHandlers).toBeDefined();
@@ -414,7 +414,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('transform/index.ts', () => {
     it('exports transformTools and TransformToolHandlers', async () => {
-      const mod = await import('@server/domains/transform/index');
+      const mod = await import('@core/domains/transform/index');
       expect(mod.transformTools).toBeDefined();
       expect(Array.isArray(mod.transformTools)).toBe(true);
       expect(mod.TransformToolHandlers).toBeDefined();
@@ -424,7 +424,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('wasm/index.ts', () => {
     it('exports wasmTools and WasmToolHandlers', async () => {
-      const mod = await import('@server/domains/wasm/index');
+      const mod = await import('@core/domains/wasm/index');
       expect(mod.wasmTools).toBeDefined();
       expect(Array.isArray(mod.wasmTools)).toBe(true);
       expect(mod.WasmToolHandlers).toBeDefined();

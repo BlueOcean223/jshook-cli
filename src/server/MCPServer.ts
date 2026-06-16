@@ -319,13 +319,11 @@ export class MCPServer implements MCPServerContext {
     | undefined;
   declare processHandlers: import('@core/domains/process/index').ProcessToolHandlers | undefined;
   declare workflowHandlers: import('@core/domains/workflow/index').WorkflowHandlers | undefined;
-  declare wasmHandlers: import('@server/domains/wasm/index').WasmToolHandlers | undefined;
+  declare wasmHandlers: import('@core/domains/wasm/index').WasmToolHandlers | undefined;
   declare streamingHandlers:
-    | import('@server/domains/streaming/index').StreamingToolHandlers
+    | import('@core/domains/streaming/index').StreamingToolHandlers
     | undefined;
-  declare encodingHandlers:
-    | import('@server/domains/encoding/index').EncodingToolHandlers
-    | undefined;
+  declare encodingHandlers: import('@core/domains/encoding/index').EncodingToolHandlers | undefined;
   declare antidebugHandlers:
     | import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers
     | undefined;
@@ -334,10 +332,10 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/platform/index').PlatformToolHandlers
     | undefined;
   declare sourcemapHandlers:
-    | import('@server/domains/sourcemap/index').SourcemapToolHandlers
+    | import('@core/domains/sourcemap/index').SourcemapToolHandlers
     | undefined;
   declare transformHandlers:
-    | import('@server/domains/transform/index').TransformToolHandlers
+    | import('@core/domains/transform/index').TransformToolHandlers
     | undefined;
   declare coordinationHandlers:
     | import('@server/domains/coordination/index').CoordinationHandlers

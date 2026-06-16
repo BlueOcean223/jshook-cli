@@ -17,9 +17,9 @@ describe('server/domains/encoding exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'encoding',
       definitionExportNames: ['encodingTools'],
-      loadDefinitions: () => import('@server/domains/encoding/definitions'),
+      loadDefinitions: () => import('@core/domains/encoding/definitions'),
       getToolArrays: (module) => [module.encodingTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/encoding/manifest'),
+      loadManifest: () => import('@core/domains/encoding/manifest'),
     });
   });
 });

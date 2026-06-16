@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeVlqSegment,
   decodeVlqSegmentUnsigned,
-} from '@server/domains/sourcemap/handlers/shared';
-import { SourcemapToolHandlers } from '@server/domains/sourcemap/handlers';
+} from '@core/domains/sourcemap/handlers/shared';
+import { SourcemapToolHandlers } from '@core/domains/sourcemap/handlers';
 import { createCodeCollectorMock, parseJson } from '@tests/server/domains/shared/mock-factories';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 

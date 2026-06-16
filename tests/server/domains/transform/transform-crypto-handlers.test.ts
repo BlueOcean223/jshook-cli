@@ -63,7 +63,7 @@ describe('TransformToolHandlersCrypto', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    const mod = await import('@server/domains/transform/handlers.impl.transform-crypto');
+    const mod = await import('@core/domains/transform/handlers.impl.transform-crypto');
     TransformToolHandlersCrypto = mod.TransformToolHandlersCrypto;
   });
 
