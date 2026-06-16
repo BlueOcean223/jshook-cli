@@ -45,6 +45,7 @@
     "lint:md": "corepack pnpm dlx markdownlint-cli2 README.md README.zh.md docs/**/*.md skills/**/*.md",
     "test": "node scripts/run-vitest-smart.mjs run",
     "check": "corepack pnpm run lint && corepack pnpm run format:check && corepack pnpm run typecheck && corepack pnpm run test",
+    "smoke:pack": "node scripts/pack-smoke.mjs",
     "postinstall": "node scripts/postinstall.cjs",
     "install:full": "corepack pnpm install && corepack pnpm exec camoufox-js fetch"
   },

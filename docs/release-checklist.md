@@ -34,6 +34,7 @@ node dist/cli.mjs analyze README.md --json
 
 ```bash
 corepack pnpm pack --dry-run
+corepack pnpm run smoke:pack
 ```
 
 Then install the generated tarball in a temporary directory and run:
