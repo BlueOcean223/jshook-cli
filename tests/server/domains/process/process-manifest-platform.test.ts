@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@server/domains/process/index', () => ({
+vi.mock('@core/domains/process/index', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({ _mock: 'ProcessToolHandlers' })),
 }));
 
@@ -32,7 +32,7 @@ async function loadManifestWithPlatform(platform?: 'win32' | 'linux' | 'darwin')
     delete process.env.JSHOOK_REGISTRY_PLATFORM;
   }
 
-  const mod = await import('@server/domains/process/manifest');
+  const mod = await import('@core/domains/process/manifest');
   return mod.default;
 }
 

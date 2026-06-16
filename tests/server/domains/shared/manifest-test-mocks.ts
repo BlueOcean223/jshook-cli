@@ -88,7 +88,7 @@ vi.mock('@server/domains/platform/index', () => ({
   PlatformToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/process/index', () => ({
+vi.mock('@core/domains/process/index', () => ({
   ProcessToolHandlers: vi.fn(),
 }));
 

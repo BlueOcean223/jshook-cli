@@ -141,7 +141,7 @@ vi.mock('@server/domains/platform/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/process/index', () => ({
+vi.mock('@core/domains/process/index', () => ({
   ProcessToolHandlers: function () {
     return { _mock: 'ProcessToolHandlers' };
   },
@@ -188,7 +188,7 @@ import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@server/domains/network/manifest';
 import platformManifest from '@server/domains/platform/manifest';
-import processManifest from '@server/domains/process/manifest';
+import processManifest from '@core/domains/process/manifest';
 import sourcemapManifest from '@server/domains/sourcemap/manifest';
 import streamingManifest from '@server/domains/streaming/manifest';
 import transformManifest from '@server/domains/transform/manifest';

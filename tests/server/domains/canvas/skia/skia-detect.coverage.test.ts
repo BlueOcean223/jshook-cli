@@ -47,13 +47,13 @@ describe('skia-detect handlers', () => {
 
   describe('detectRenderer', () => {
     it('returns renderer info with auto canvasId', async () => {
-      const { detectRenderer } = await import('@server/domains/canvas/skia/skia-detect');
+      const { detectRenderer } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await detectRenderer(mockPageController, {});
       expect(result).toMatchObject({ canvasId: 'auto', detectionComplete: true });
     });
 
     it('uses provided canvasId', async () => {
-      const { detectRenderer } = await import('@server/domains/canvas/skia/skia-detect');
+      const { detectRenderer } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await detectRenderer(mockPageController, { canvasId: 'myCanvas' });
       expect(result).toMatchObject({ canvasId: 'myCanvas' });
     });
@@ -61,14 +61,14 @@ describe('skia-detect handlers', () => {
 
   describe('dumpScene', () => {
     it('returns scene tree', async () => {
-      const { dumpScene } = await import('@server/domains/canvas/skia/skia-detect');
+      const { dumpScene } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await dumpScene(mockPageController, {});
       expect(result).toMatchObject({ canvasId: 'auto', extractionComplete: true });
       expect((result as any).sceneTree).toBeDefined();
     });
 
     it('passes includeDrawCommands=false', async () => {
-      const { dumpScene } = await import('@server/domains/canvas/skia/skia-detect');
+      const { dumpScene } = await import('@core/domains/canvas/skia/skia-detect');
       await dumpScene(mockPageController, { includeDrawCommands: false });
       expect(mockExtractSceneTree).toHaveBeenCalledWith(mockPageController, undefined, false);
     });
@@ -77,14 +77,14 @@ describe('skia-detect handlers', () => {
   describe('correlateObjects', () => {
     it('throws when scene is empty', async () => {
       mockExtractSceneTree.mockResolvedValueOnce({ layers: [], drawCommands: [] });
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       await expect(correlateObjects(mockPageController, {})).rejects.toThrow(
         'No Skia scene data available',
       );
     });
 
     it('correlates with JS objects', async () => {
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       const getJSObjects = vi.fn().mockResolvedValue([{ id: 'obj1' }]);
       const result = await correlateObjects(mockPageController, {}, getJSObjects);
       expect(result).toMatchObject({ correlationComplete: true });
@@ -92,27 +92,27 @@ describe('skia-detect handlers', () => {
     });
 
     it('handles getJSObjects error gracefully', async () => {
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       const getJSObjects = vi.fn().mockRejectedValue(new Error('no heap'));
       const result = await correlateObjects(mockPageController, {}, getJSObjects);
       expect(result).toMatchObject({ correlationComplete: true });
     });
 
     it('works without getJSObjects callback', async () => {
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await correlateObjects(mockPageController, {});
       expect(result).toMatchObject({ correlationComplete: true });
     });
 
     it('filters by skiaNodeIds when provided', async () => {
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await correlateObjects(mockPageController, { skiaNodeIds: ['layer1'] });
       expect(mockCorrelateToJS).toHaveBeenCalled();
       expect(result).toMatchObject({ correlationComplete: true });
     });
 
     it('uses provided canvasId', async () => {
-      const { correlateObjects } = await import('@server/domains/canvas/skia/skia-detect');
+      const { correlateObjects } = await import('@core/domains/canvas/skia/skia-detect');
       const result = await correlateObjects(mockPageController, { canvasId: 'c1' });
       expect(result).toMatchObject({ canvasId: 'c1' });
     });

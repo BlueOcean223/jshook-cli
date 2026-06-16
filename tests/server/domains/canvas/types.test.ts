@@ -19,7 +19,7 @@ import type {
   DumpOpts,
   PickOpts,
   TraceOpts,
-} from '@server/domains/canvas/types';
+} from '@core/domains/canvas/types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('canvas domain types', () => {

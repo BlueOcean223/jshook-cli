@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { processToolDefinitions } from '@server/domains/process/definitions';
+import { processToolDefinitions } from '@core/domains/process/definitions';
 
 describe('process domain definitions', () => {
   it('declares the electron_attach CDP parameters it accepts at runtime', async () => {

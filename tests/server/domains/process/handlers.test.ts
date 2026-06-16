@@ -29,7 +29,7 @@ vi.mock('@src/modules/process/index', () => ({
   },
 }));
 
-import { ProcessToolHandlers } from '@server/domains/process/handlers';
+import { ProcessToolHandlers } from '@core/domains/process/handlers';
 
 describe('ProcessToolHandlers', () => {
   let handlers: ProcessToolHandlers;

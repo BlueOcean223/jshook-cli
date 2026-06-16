@@ -10,20 +10,20 @@
  * satisfies the contract defined here.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { PageController } from '@server/domains/canvas/dependencies';
+import type { PageController } from '@core/domains/canvas/dependencies';
 import type {
   CanvasEngineAdapter,
   CanvasProbeEnv,
   CanvasSceneNode,
   DumpOpts,
   PickOpts,
-} from '@server/domains/canvas/types';
+} from '@core/domains/canvas/types';
 
 // ── Adapter imports ──────────────────────────────────────────────────────────────
 
-import { PixiJSCanvasAdapter } from '@server/domains/canvas/adapters/pixi-adapter';
-import { PhaserCanvasAdapter } from '@server/domains/canvas/adapters/phaser-adapter';
-import { CocosCanvasAdapter } from '@server/domains/canvas/adapters/cocos-adapter';
+import { PixiJSCanvasAdapter } from '@core/domains/canvas/adapters/pixi-adapter';
+import { PhaserCanvasAdapter } from '@core/domains/canvas/adapters/phaser-adapter';
+import { CocosCanvasAdapter } from '@core/domains/canvas/adapters/cocos-adapter';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 

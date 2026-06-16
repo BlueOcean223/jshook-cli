@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CanvasToolHandlers } from '@server/domains/canvas/handlers';
-import { fingerprintCanvas, resolveAdapter } from '@server/domains/canvas/handlers/shared';
+import { CanvasToolHandlers } from '@core/domains/canvas/handlers';
+import { fingerprintCanvas, resolveAdapter } from '@core/domains/canvas/handlers/shared';
 import type {
   CanvasDomainDependencies,
   PageController,
   DebuggerManager,
   TraceRecorder,
-} from '@server/domains/canvas/dependencies';
+} from '@core/domains/canvas/dependencies';
 
 function executeEvaluateScript<T>(
   script: string,

@@ -252,7 +252,7 @@ vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
 vi.mock('@server/domains/network/handlers.impl.core.runtime', () => ({
   AdvancedToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/process/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/process/handlers.impl.core.runtime', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
@@ -384,7 +384,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('process/index.ts', () => {
     it('exports processToolDefinitions and ProcessToolHandlers', async () => {
-      const mod = await import('@server/domains/process/index');
+      const mod = await import('@core/domains/process/index');
       expect(mod.processToolDefinitions).toBeDefined();
       expect(Array.isArray(mod.processToolDefinitions)).toBe(true);
       expect(mod.ProcessToolHandlers).toBeDefined();

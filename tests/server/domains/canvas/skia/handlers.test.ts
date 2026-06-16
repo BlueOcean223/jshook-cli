@@ -46,11 +46,11 @@ vi.mock('@modules/skia-capture/SkiaSceneExtractor', () => {
   };
 });
 
-let SkiaCaptureHandlers: typeof import('@server/domains/canvas/skia').SkiaCaptureHandlers;
+let SkiaCaptureHandlers: typeof import('@core/domains/canvas/skia').SkiaCaptureHandlers;
 
 beforeEach(async () => {
   vi.resetModules();
-  const mod = await import('@server/domains/canvas/skia');
+  const mod = await import('@core/domains/canvas/skia');
   SkiaCaptureHandlers = mod.SkiaCaptureHandlers;
 });
 

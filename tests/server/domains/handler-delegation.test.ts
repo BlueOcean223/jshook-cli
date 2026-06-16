@@ -302,7 +302,7 @@ vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
 vi.mock('@server/domains/network/handlers.impl.core.runtime', () => ({
   AdvancedToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/process/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/process/handlers.impl.core.runtime', () => ({
   ProcessToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@server/domains/sourcemap/handlers.impl.sourcemap-main', () => ({
@@ -346,7 +346,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
     encoding: () => import('@server/domains/encoding/handlers'),
     graphql: () => import('@server/domains/graphql/handlers'),
     network: () => import('@server/domains/network/handlers'),
-    process: () => import('@server/domains/process/handlers'),
+    process: () => import('@core/domains/process/handlers'),
     sourcemap: () => import('@server/domains/sourcemap/handlers'),
     streaming: () => import('@server/domains/streaming/handlers'),
     transform: () => import('@server/domains/transform/handlers'),

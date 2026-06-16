@@ -1,11 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import type { PageController } from '@server/domains/canvas/dependencies';
+import type { PageController } from '@core/domains/canvas/dependencies';
 import {
   LayaCanvasAdapter,
   buildLayaSceneTreeDumpPayload,
   buildLayaHitTestPayload,
-} from '@server/domains/canvas/adapters/laya-adapter';
-import type { DumpOpts, PickOpts, CanvasProbeEnv } from '@server/domains/canvas/types';
+} from '@core/domains/canvas/adapters/laya-adapter';
+import type { DumpOpts, PickOpts, CanvasProbeEnv } from '@core/domains/canvas/types';
 
 function createEnv(pageController: PageController): CanvasProbeEnv {
   return {

@@ -21,7 +21,7 @@ import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry
 import type { MojoIPCHandlers } from '@server/domains/mojo-ipc/handlers';
 import type { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers';
 import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
-import type { SkiaCaptureHandlers } from '@server/domains/canvas/skia';
+import type { SkiaCaptureHandlers } from '@core/domains/canvas/skia';
 import type { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers';
 import type { V8InspectorHandlers } from '@core/domains/v8-inspector/handlers';
 import type {
@@ -159,7 +159,7 @@ export interface DomainInstances {
   coreMaintenanceHandlers?: import('@core/domains/maintenance/index').CoreMaintenanceHandlers;
   extensionManagementHandlers?: import('@core/domains/maintenance/index').ExtensionManagementHandlers;
   sandboxHandlers?: import('@core/domains/maintenance/handlers.sandbox').SandboxToolHandlers;
-  processHandlers?: import('@server/domains/process/index').ProcessToolHandlers;
+  processHandlers?: import('@core/domains/process/index').ProcessToolHandlers;
   workflowHandlers?: import('@core/domains/workflow/index').WorkflowHandlers;
   macroHandlers?: import('@core/domains/workflow/macro').MacroToolHandlers;
   wasmHandlers?: import('@server/domains/wasm/index').WasmToolHandlers;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canvasTools } from '@server/domains/canvas/definitions';
+import { canvasTools } from '@core/domains/canvas/definitions';
 
 describe('canvas domain definitions', () => {
   // ── Array shape ───────────────────────────────────────────────────────

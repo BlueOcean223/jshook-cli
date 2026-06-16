@@ -216,7 +216,7 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── process: handlers.ts -> handlers.impl.ts (composition facade) ──
   describe('process', () => {
     it('handlers.ts exports ProcessToolHandlers from the composition facade', async () => {
-      const handlers = await import('@server/domains/process/handlers');
+      const handlers = await import('@core/domains/process/handlers');
       const impl = await import('@core/domains/process/handlers.impl');
       expect(handlers.ProcessToolHandlers).toBeDefined();
       expect(handlers.ProcessToolHandlers).toBe(impl.ProcessToolHandlers);

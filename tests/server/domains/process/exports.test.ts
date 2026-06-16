@@ -17,9 +17,9 @@ describe('server/domains/process exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'process',
       definitionExportNames: ['processToolDefinitions'],
-      loadDefinitions: () => import('@server/domains/process/definitions'),
+      loadDefinitions: () => import('@core/domains/process/definitions'),
       getToolArrays: (module) => [module.processToolDefinitions as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/process/manifest'),
+      loadManifest: () => import('@core/domains/process/manifest'),
     });
   });
 });

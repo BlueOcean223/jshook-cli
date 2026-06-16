@@ -15,14 +15,14 @@ import type {
   DebuggerManager,
   EvidenceStore,
   PageController,
-} from '@server/domains/canvas/dependencies';
-import { CanvasToolHandlers } from '@server/domains/canvas/handlers';
-import type { CanvasProbeEnv, DumpOpts, PickOpts } from '@server/domains/canvas/types';
+} from '@core/domains/canvas/dependencies';
+import { CanvasToolHandlers } from '@core/domains/canvas/handlers';
+import type { CanvasProbeEnv, DumpOpts, PickOpts } from '@core/domains/canvas/types';
 import {
   LayaCanvasAdapter,
   buildLayaHitTestPayload,
   buildLayaSceneTreeDumpPayload,
-} from '@server/domains/canvas/adapters/laya-adapter';
+} from '@core/domains/canvas/adapters/laya-adapter';
 
 let mockDumpSceneCallback = vi.hoisted(
   () => null as ((env: CanvasProbeEnv, opts: DumpOpts) => Promise<unknown>) | null,
@@ -2504,15 +2504,15 @@ import {
   PixiJSCanvasAdapter,
   buildPixiSceneTreeDumpPayload,
   buildPixiHitTestPayload,
-} from '@server/domains/canvas/adapters/pixi-adapter';
+} from '@core/domains/canvas/adapters/pixi-adapter';
 import {
   buildPhaserSceneTreeDumpPayload,
   buildPhaserHitTestPayload,
-} from '@server/domains/canvas/adapters/phaser-adapter';
+} from '@core/domains/canvas/adapters/phaser-adapter';
 import {
   buildCocosSceneTreeDumpPayload,
   buildCocosHitTestPayload,
-} from '@server/domains/canvas/adapters/cocos-adapter';
+} from '@core/domains/canvas/adapters/cocos-adapter';
 
 describe('PixiJSCanvasAdapter payload builders', () => {
   describe('buildPixiSceneTreeDumpPayload', () => {

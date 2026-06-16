@@ -15,9 +15,9 @@ import type {
   EvidenceStore,
   PageController,
   TraceRecorder,
-} from '@server/domains/canvas/dependencies';
-import { CanvasToolHandlers } from '@server/domains/canvas/handlers';
-import type { CanvasProbeEnv, DumpOpts, PickOpts } from '@server/domains/canvas/types';
+} from '@core/domains/canvas/dependencies';
+import { CanvasToolHandlers } from '@core/domains/canvas/handlers';
+import type { CanvasProbeEnv, DumpOpts, PickOpts } from '@core/domains/canvas/types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 // ── Mock shared module ─────────────────────────────────────────────────────────

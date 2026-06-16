@@ -189,9 +189,9 @@ vi.mock('@core/domains/canvas/handlers', () => ({
 
 // ── Module under test ─────────────────────────────────────────────────────────
 
-import manifest from '@server/domains/canvas/manifest';
-import { canvasTools } from '@server/domains/canvas/definitions';
-import { skiaTools } from '@server/domains/canvas/skia/definitions';
+import manifest from '@core/domains/canvas/manifest';
+import { canvasTools } from '@core/domains/canvas/definitions';
+import { skiaTools } from '@core/domains/canvas/skia/definitions';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -749,8 +749,8 @@ describe('canvas tool end-to-end flows', () => {
 describe('canvas adapter registry', () => {
   it('resolveAdapter returns null for unknown engine', async () => {
     const { resolveAdapter } = await vi.importActual<
-      typeof import('@server/domains/canvas/handlers/shared')
-    >('@server/domains/canvas/handlers/shared');
+      typeof import('@core/domains/canvas/handlers/shared')
+    >('@core/domains/canvas/handlers/shared');
 
     const unknownDetection = {
       engine: 'UnknownEngine',
@@ -764,8 +764,8 @@ describe('canvas adapter registry', () => {
 
   it('resolveAdapter returns LayaCanvasAdapter for laya engine', async () => {
     const { resolveAdapter } = await vi.importActual<
-      typeof import('@server/domains/canvas/handlers/shared')
-    >('@server/domains/canvas/handlers/shared');
+      typeof import('@core/domains/canvas/handlers/shared')
+    >('@core/domains/canvas/handlers/shared');
     const layaDetection = {
       engine: 'LayaAir',
       adapterId: 'laya',
@@ -783,7 +783,7 @@ describe('canvas adapter registry', () => {
 
   it('LayaCanvasAdapter class exists and has correct interface', async () => {
     // The shared resolver constructs the ESM adapter classes directly.
-    const { LayaCanvasAdapter } = await import('@server/domains/canvas/adapters/laya-adapter');
+    const { LayaCanvasAdapter } = await import('@core/domains/canvas/adapters/laya-adapter');
 
     expect(LayaCanvasAdapter).toBeDefined();
     expect(typeof LayaCanvasAdapter).toBe('function');
@@ -794,7 +794,7 @@ describe('canvas adapter registry', () => {
   });
 
   it('LayaCanvasAdapter has required adapter interface methods', async () => {
-    const { LayaCanvasAdapter } = await import('@server/domains/canvas/adapters/laya-adapter');
+    const { LayaCanvasAdapter } = await import('@core/domains/canvas/adapters/laya-adapter');
     const adapter = new LayaCanvasAdapter();
 
     expect(adapter).toHaveProperty('id', 'laya');
@@ -855,7 +855,7 @@ describe('canvas cross-domain coordination', () => {
 describe('LayaCanvasAdapter integration', () => {
   it('buildLayaSceneTreeDumpPayload generates valid JS string', async () => {
     const { buildLayaSceneTreeDumpPayload } =
-      await import('@server/domains/canvas/adapters/laya-adapter');
+      await import('@core/domains/canvas/adapters/laya-adapter');
 
     const payload = buildLayaSceneTreeDumpPayload({ maxDepth: 10, onlyVisible: true });
 
@@ -867,8 +867,7 @@ describe('LayaCanvasAdapter integration', () => {
   });
 
   it('buildLayaHitTestPayload generates valid JS string', async () => {
-    const { buildLayaHitTestPayload } =
-      await import('@server/domains/canvas/adapters/laya-adapter');
+    const { buildLayaHitTestPayload } = await import('@core/domains/canvas/adapters/laya-adapter');
 
     const payload = buildLayaHitTestPayload({ x: 100, y: 200 });
 
@@ -879,7 +878,7 @@ describe('LayaCanvasAdapter integration', () => {
   });
 
   it('LayaCanvasAdapter can be instantiated', async () => {
-    const { LayaCanvasAdapter } = await import('@server/domains/canvas/adapters/laya-adapter');
+    const { LayaCanvasAdapter } = await import('@core/domains/canvas/adapters/laya-adapter');
     const adapter = new LayaCanvasAdapter();
 
     expect(adapter).toBeDefined();
@@ -888,7 +887,7 @@ describe('LayaCanvasAdapter integration', () => {
   });
 
   it('LayaCanvasAdapter.dumpScene is callable', async () => {
-    const { LayaCanvasAdapter } = await import('@server/domains/canvas/adapters/laya-adapter');
+    const { LayaCanvasAdapter } = await import('@core/domains/canvas/adapters/laya-adapter');
     const adapter = new LayaCanvasAdapter();
 
     const mockEvaluate = vi.fn(async () => ({
@@ -913,7 +912,7 @@ describe('LayaCanvasAdapter integration', () => {
   });
 
   it('LayaCanvasAdapter.pickAt is callable', async () => {
-    const { LayaCanvasAdapter } = await import('@server/domains/canvas/adapters/laya-adapter');
+    const { LayaCanvasAdapter } = await import('@core/domains/canvas/adapters/laya-adapter');
     const adapter = new LayaCanvasAdapter();
 
     const mockEvaluate = vi.fn(async () => ({

@@ -263,9 +263,7 @@ export class MCPServer implements MCPServerContext {
   declare boringsslInspectorHandlers:
     | import('@server/domains/boringssl-inspector/handlers').BoringsslInspectorHandlers
     | undefined;
-  declare skiaCaptureHandlers:
-    | import('@server/domains/canvas/skia').SkiaCaptureHandlers
-    | undefined;
+  declare skiaCaptureHandlers: import('@core/domains/canvas/skia').SkiaCaptureHandlers | undefined;
   declare binaryInstrumentHandlers:
     | import('@core/domains/binary-instrument/handlers').BinaryInstrumentHandlers
     | undefined;
@@ -323,7 +321,7 @@ export class MCPServer implements MCPServerContext {
   declare extensionManagementHandlers:
     | import('@core/domains/maintenance/index').ExtensionManagementHandlers
     | undefined;
-  declare processHandlers: import('@server/domains/process/index').ProcessToolHandlers | undefined;
+  declare processHandlers: import('@core/domains/process/index').ProcessToolHandlers | undefined;
   declare workflowHandlers: import('@core/domains/workflow/index').WorkflowHandlers | undefined;
   declare wasmHandlers: import('@server/domains/wasm/index').WasmToolHandlers | undefined;
   declare streamingHandlers:
