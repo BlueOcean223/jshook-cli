@@ -145,9 +145,9 @@ describe('runEnvironmentDoctor', () => {
 
   it('reports installed packages', async () => {
     const report = await runEnvironmentDoctor({ includeBridgeHealth: false });
-    const mcpSdk = report.packages.find((p) => p.name === '@modelcontextprotocol/sdk');
-    expect(mcpSdk).toBeDefined();
-    expect(['ok', 'missing']).toContain(mcpSdk!.status);
+    const puppeteer = report.packages.find((p) => p.name === 'rebrowser-puppeteer-core');
+    expect(puppeteer).toBeDefined();
+    expect(['ok', 'missing']).toContain(puppeteer!.status);
   });
 
   it('includes better-sqlite3 health in package checks', async () => {
