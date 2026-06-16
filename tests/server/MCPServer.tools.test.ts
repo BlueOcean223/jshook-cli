@@ -23,7 +23,7 @@ vi.mock('@core/tools/schema', () => ({
   buildZodShape: mocks.buildZodShape,
 }));
 
-vi.mock('@server/domains/shared/response', () => ({
+vi.mock('@core/domains/shared/response', () => ({
   toolErrorToResponse: mocks.toolErrorToResponse,
   asErrorResponse: mocks.asErrorResponse,
 }));

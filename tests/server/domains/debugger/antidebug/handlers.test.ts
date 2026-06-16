@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AntiDebugToolHandlers } from '@core/domains/debugger/antidebug/handlers';
-import type { CodeCollector } from '../../../../../src/server/domains/shared/modules/collector';
+import type { CodeCollector } from '../../../../../src/core/domains/shared/modules/collector';
 import {
   evaluateWithTimeout,
   evaluateOnNewDocumentWithTimeout,

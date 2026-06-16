@@ -1,7 +1,7 @@
 /**
  * Handlers for route_tool and describe_tool meta-tools.
  */
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import { routeToolRequest, describeTool, generateExampleArgs } from '@core/tools/router';

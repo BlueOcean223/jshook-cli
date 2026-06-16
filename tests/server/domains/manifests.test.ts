@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ── vi.mock declarations (hoisted) ──────────────────────────────────────────
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   AdvancedDeobfuscator: function () {
     return { _mock: 'AdvancedDeobfuscator' };
   },

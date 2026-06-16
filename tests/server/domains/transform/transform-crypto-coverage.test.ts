@@ -11,7 +11,7 @@ import './_transform-mocks';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   ScriptManager: vi.fn(),
 }));
 

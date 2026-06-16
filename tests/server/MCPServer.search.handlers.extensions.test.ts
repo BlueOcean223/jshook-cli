@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@server/domains/shared/response', () => ({
+vi.mock('@core/domains/shared/response', () => ({
   asTextResponse: mocks.asTextResponse,
 }));
 

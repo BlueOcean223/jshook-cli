@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@server/domains/shared/response', () => ({
+vi.mock('@core/domains/shared/response', () => ({
   asTextResponse: (text: string) => ({
     content: [{ type: 'text', text }],
   }),

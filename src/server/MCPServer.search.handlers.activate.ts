@@ -6,7 +6,7 @@ import {
   registerExtensionToolRecord,
   unregisterExtensionToolRecord,
 } from '@server/extensions/ExtensionManager.tools';
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import { getToolDomain } from '@core/tools/catalog';
 import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { MCPServerContext } from '@server/MCPServer.context';

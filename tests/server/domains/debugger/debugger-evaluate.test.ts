@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DebuggerEvaluateHandlers } from '@core/domains/debugger/handlers/debugger-evaluate';
-import type { RuntimeInspector } from '@server/domains/shared/modules';
+import type { RuntimeInspector } from '@core/domains/shared/modules';
 
 type EvaluateRuntimeInspector = Pick<RuntimeInspector, 'evaluate' | 'evaluateGlobal'>;
 

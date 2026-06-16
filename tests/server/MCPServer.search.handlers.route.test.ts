@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   getSearchEngine: vi.fn(() => ({ kind: 'engine' })),
 }));
 
-vi.mock('@server/domains/shared/response', () => ({
+vi.mock('@core/domains/shared/response', () => ({
   asTextResponse: (text: string) => ({
     content: [{ type: 'text', text }],
   }),

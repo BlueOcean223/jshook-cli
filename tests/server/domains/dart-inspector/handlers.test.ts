@@ -12,7 +12,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { resolve } from 'node:path';
 
 import { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 
 const FIXTURE_PATH = resolve(__dirname, '../../../fixtures/dart-inspector/tiny-libapp.so');
 

@@ -26,7 +26,7 @@ const mockClass = () =>
     run: vi.fn().mockResolvedValue({ ok: true, stdout: '', stderr: '', exitCode: 0 }),
   }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CodeAnalyzer: mockClass(),
   CamoufoxBrowserManager: mockClass(),
   AICaptchaDetector: mockClass(),
@@ -52,7 +52,7 @@ vi.mock('@server/domains/shared/modules', () => ({
   StealthScripts: mockClass(),
 }));
 
-vi.mock('@server/domains/shared/response', () => ({
+vi.mock('@core/domains/shared/response', () => ({
   asJsonResponse: vi.fn((_: any) => ({ content: [{ type: 'text', text: '{}' }] })),
   asTextResponse: vi.fn((_: string) => ({ content: [{ type: 'text', text: '' }] })),
   serializeError: vi.fn((e: any) => String(e)),

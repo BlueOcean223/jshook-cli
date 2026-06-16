@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as Modules from '@server/domains/shared/modules';
-import * as CollectorModules from '@server/domains/shared/modules/collector';
-import * as NativeModules from '@server/domains/shared/modules/native';
+import * as Modules from '@core/domains/shared/modules';
+import * as CollectorModules from '@core/domains/shared/modules/collector';
+import * as NativeModules from '@core/domains/shared/modules/native';
 
 describe('shared/modules', () => {
   it('should export core shared modules', () => {

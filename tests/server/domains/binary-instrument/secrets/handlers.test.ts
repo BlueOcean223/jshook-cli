@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { Buffer } from 'node:buffer';
 
 import { BinarySecretsHandlers } from '@core/domains/binary-instrument/secrets/handlers';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 import {
   FIXTURE_AES128_OFFSET,
   FIXTURE_HEX_OFFSET,

@@ -11,7 +11,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DebuggerManager } from '@server/domains/shared/modules';
+import type { DebuggerManager } from '@core/domains/shared/modules';
 import { EventBreakpointHandlers } from '@core/domains/debugger/handlers/event-breakpoint';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 

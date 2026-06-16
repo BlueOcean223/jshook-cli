@@ -1,7 +1,7 @@
 /**
  * Handlers for extensions_reload and extensions_list meta-tools.
  */
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 

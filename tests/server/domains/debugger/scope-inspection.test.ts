@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DebuggerManager, RuntimeInspector } from '@server/domains/shared/modules';
+import type { DebuggerManager, RuntimeInspector } from '@core/domains/shared/modules';
 import { ScopeInspectionHandlers } from '@core/domains/debugger/handlers/scope-inspection';
 
 describe('ScopeInspectionHandlers', () => {

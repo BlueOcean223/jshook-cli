@@ -4,7 +4,7 @@
  * Includes BM25 search, auto-activation of top results with TTL,
  * and nextActions guidance.
  */
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import {

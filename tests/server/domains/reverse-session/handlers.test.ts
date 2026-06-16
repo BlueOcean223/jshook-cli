@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mkdir, mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 import { ReverseSessionHandlers } from '@core/reverse-session/ReverseSessionHandlers';
 
 function parse<T>(response: unknown): T {

@@ -8,7 +8,7 @@ import { CacheManager } from '@utils/cache';
 import { TokenBudgetManager } from '@utils/TokenBudgetManager';
 import { UnifiedCacheManager } from '@utils/UnifiedCacheManager';
 import { DetailedDataManager } from '@utils/DetailedDataManager';
-import { asErrorResponse } from '@server/domains/shared/response';
+import { asErrorResponse } from '@core/domains/shared/response';
 import { LLMSamplingBridge } from '@server/LLMSamplingBridge';
 import { ElicitationBridge } from '@server/ElicitationBridge';
 import type { ToolProfile } from '@core/tools/catalog';

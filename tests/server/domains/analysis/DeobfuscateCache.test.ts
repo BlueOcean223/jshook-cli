@@ -8,8 +8,8 @@ import {
   CryptoDetector,
   HookManager,
   ScriptManager,
-} from '@server/domains/shared/modules';
-import { CodeCollector } from '@server/domains/shared/modules/collector';
+} from '@core/domains/shared/modules';
+import { CodeCollector } from '@core/domains/shared/modules/collector';
 import { PersistentCache } from '@utils/cache/PersistentCache';
 import { join } from 'path';
 import { tmpdir } from 'os';

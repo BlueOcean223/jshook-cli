@@ -36,7 +36,7 @@ vi.mock('@utils/WorkerPool', () => {
   return { WorkerPool: MockWorkerPool };
 });
 
-vi.mock('@server/domains/shared/modules', () => {
+vi.mock('@core/domains/shared/modules', () => {
   class MockScriptManager {
     getScriptSource = getScriptSourceMock;
     close = scriptManagerCloseMock;

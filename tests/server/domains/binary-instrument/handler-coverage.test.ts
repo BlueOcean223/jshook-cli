@@ -20,7 +20,7 @@ import {
   toHookTemplates,
 } from '@core/domains/binary-instrument/handlers/shared';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 
 interface ParsedToolResponse {
   success?: boolean;

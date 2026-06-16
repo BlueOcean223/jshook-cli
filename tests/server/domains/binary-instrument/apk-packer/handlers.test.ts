@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 
 let workDir: string;
 

@@ -22,7 +22,7 @@ const mockClass = () =>
     run: vi.fn().mockResolvedValue({ ok: true, stdout: '', stderr: '', exitCode: 0 }),
   }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CodeAnalyzer: mockClass(),
   CamoufoxBrowserManager: mockClass(),
   AICaptchaDetector: mockClass(),

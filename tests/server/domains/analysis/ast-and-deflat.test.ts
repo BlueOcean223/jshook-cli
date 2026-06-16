@@ -7,9 +7,9 @@ import type {
   CodeAnalyzer,
   CryptoDetector,
   HookManager,
-} from '@server/domains/shared/modules';
-import type { CodeCollector } from '@server/domains/shared/modules/collector';
-import type { ScriptManager } from '@server/domains/shared/modules';
+} from '@core/domains/shared/modules';
+import type { CodeCollector } from '@core/domains/shared/modules/collector';
+import type { ScriptManager } from '@core/domains/shared/modules';
 
 function parseJson(response: {
   content: Array<{ type: string; text?: string }>;

@@ -39,7 +39,7 @@ const manifestTestMocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('@server/domains/shared/registry', () => ({
+vi.mock('@core/domains/shared/registry', () => ({
   bindByDepKey: manifestTestMocks.bindByDepKey,
   defineMethodRegistrations: manifestTestMocks.defineMethodRegistrations,
   ensureBrowserCore: manifestTestMocks.ensureBrowserCore,
@@ -112,7 +112,7 @@ vi.mock('@core/domains/workflow/index', () => ({
   WorkflowHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   AdvancedDeobfuscator: vi.fn(),
   CodeAnalyzer: vi.fn(),
   CodeCollector: vi.fn(),

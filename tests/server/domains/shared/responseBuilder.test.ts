@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ResponseBuilder, R } from '@server/domains/shared/ResponseBuilder';
+import { ResponseBuilder, R } from '@core/domains/shared/ResponseBuilder';
 
 describe('ResponseBuilder', () => {
   describe('fluent api', () => {

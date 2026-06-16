@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionManagementHandlers } from '@core/domains/debugger/handlers/session-management';
-import type { DebuggerManager } from '@server/domains/shared/modules';
+import type { DebuggerManager } from '@core/domains/shared/modules';
 
 type SessionManagementDebuggerManager = Pick<
   DebuggerManager,

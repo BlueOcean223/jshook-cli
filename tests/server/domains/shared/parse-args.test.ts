@@ -9,7 +9,7 @@ import {
   argStringArray,
   argNumberArray,
   argObject,
-} from '@server/domains/shared/parse-args';
+} from '@core/domains/shared/parse-args';
 
 describe('parse-args', () => {
   describe('argString', () => {

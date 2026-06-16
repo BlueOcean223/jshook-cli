@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { PerformanceMonitor } from '@server/domains/shared/modules';
+import type { PerformanceMonitor } from '@core/domains/shared/modules';
 import * as testUrls from '@tests/shared/test-urls';
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,7 @@ vi.mock('@utils/logger', () => ({
   logger: mocks.loggerMock,
 }));
 
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   PerformanceMonitor: vi.fn(),
 }));
 

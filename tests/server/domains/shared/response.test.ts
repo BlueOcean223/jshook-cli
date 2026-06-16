@@ -6,7 +6,7 @@ import {
   asTextResponse,
   isToolResponse,
   serializeError,
-} from '@server/domains/shared/response';
+} from '@core/domains/shared/response';
 
 describe('shared response helpers', () => {
   it('asTextResponse returns MCP text payload', async () => {

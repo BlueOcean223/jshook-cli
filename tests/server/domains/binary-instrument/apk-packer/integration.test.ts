@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import manifest from '@core/domains/binary-instrument/manifest';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 import { discoverDomainManifests } from '@core/tools/discovery';
 import { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
 

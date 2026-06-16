@@ -20,7 +20,7 @@
  */
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { logger } from '@utils/logger';
-import { asErrorResponse } from '@server/domains/shared/response';
+import { asErrorResponse } from '@core/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { getAllDomains } from '@core/tools/registry';
 import { buildZodShape } from '@core/tools/schema';

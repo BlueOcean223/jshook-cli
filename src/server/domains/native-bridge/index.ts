@@ -5,7 +5,7 @@ import {
   IDA_BRIDGE_ENDPOINT,
   NATIVE_BRIDGE_TIMEOUT_MS,
 } from '@src/constants';
-import { asJsonResponse, serializeError } from '@server/domains/shared/response';
+import { asJsonResponse, serializeError } from '@core/domains/shared/response';
 export * from './definitions';
 
 interface BridgeResponse {

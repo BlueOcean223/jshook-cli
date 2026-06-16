@@ -8,7 +8,7 @@
  * automatic on-demand activation when the tool is not yet registered.
  */
 import { logger } from '@utils/logger';
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import { normalizeToolName } from '@server/MCPServer.search.validation';

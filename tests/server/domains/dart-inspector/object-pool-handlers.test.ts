@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { Buffer } from 'node:buffer';
 
 import { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 import { DART_SNAPSHOT_MAGIC } from '@modules/dart-inspector/snapshot-types';
 
 const KNOWN_HASH = '0000000000000000000000000000000000000000000000000000000000000003';

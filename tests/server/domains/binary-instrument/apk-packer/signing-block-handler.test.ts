@@ -7,7 +7,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
-import { R } from '@server/domains/shared/ResponseBuilder';
+import { R } from '@core/domains/shared/ResponseBuilder';
 import {
   buildAll,
   type FixturePaths,

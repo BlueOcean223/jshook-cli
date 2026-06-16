@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 // Mock shared modules before imports
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CodeCollector: vi.fn(),
   CodeAnalyzer: vi.fn(),
   CamoufoxBrowserManager: vi.fn(),

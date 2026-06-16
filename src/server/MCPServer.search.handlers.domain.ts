@@ -2,7 +2,7 @@
  * Handler for the activate_domain meta-tool.
  */
 import { logger } from '@utils/logger';
-import { asTextResponse } from '@server/domains/shared/response';
+import { asTextResponse } from '@core/domains/shared/response';
 import { getToolsByDomains } from '@core/tools/catalog';
 import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { MCPServerContext } from '@server/MCPServer.context';

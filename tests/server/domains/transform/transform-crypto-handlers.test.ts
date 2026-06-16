@@ -2,7 +2,7 @@ import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock shared modules before imports
-vi.mock('@server/domains/shared/modules', () => ({
+vi.mock('@core/domains/shared/modules', () => ({
   CodeCollector: vi.fn(),
   CodeAnalyzer: vi.fn(),
   CamoufoxBrowserManager: vi.fn(),

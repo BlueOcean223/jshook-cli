@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DebuggerControlHandlers } from '@core/domains/debugger/handlers/debugger-control';
-import type { DebuggerManager, RuntimeInspector } from '@server/domains/shared/modules';
+import type { DebuggerManager, RuntimeInspector } from '@core/domains/shared/modules';
 
 type ControlDebuggerManager = Pick<
   DebuggerManager,
