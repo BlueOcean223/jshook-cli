@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ADBBridgeHandlers } from '@server/domains/adb-bridge/handlers.impl';
+import { ADBBridgeHandlers } from '@core/domains/adb-bridge/handlers.impl';
 import { probeCommand } from '@modules/external/ToolProbe';
 import { execFile } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';

@@ -5,9 +5,9 @@
  * and the lazy `ensure()` factory (instance caching + idempotence).
  */
 import { describe, it, expect } from 'vitest';
-import manifest from '@server/domains/dart-inspector/manifest';
+import manifest from '@core/domains/dart-inspector/manifest';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { DartInspectorHandlers } from '@server/domains/dart-inspector/handlers';
+import { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
 
 function makeMockCtx(): MCPServerContext {
   return {} as MCPServerContext;

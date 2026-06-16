@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LogcatLineCollector } from '@server/domains/adb-bridge/logcat';
+import { LogcatLineCollector } from '@core/domains/adb-bridge/logcat';
 
 describe('LogcatLineCollector', () => {
   it('filters across chunk boundaries and keeps only the requested tail', () => {

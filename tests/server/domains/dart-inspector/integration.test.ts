@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
-import manifest from '@server/domains/dart-inspector/manifest';
+import manifest from '@core/domains/dart-inspector/manifest';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { R } from '@server/domains/shared/ResponseBuilder';
 import { discoverDomainManifests } from '@core/tools/discovery';

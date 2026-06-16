@@ -3,7 +3,7 @@ import * as child_process from 'child_process';
 import * as http from 'node:http';
 import * as net from 'node:net';
 import { once } from 'node:events';
-import { ProxyHandlers } from '@server/domains/proxy/index';
+import { ProxyHandlers } from '@core/domains/proxy/index';
 import { TEST_HTTP_URLS, withPath } from '@tests/shared/test-urls';
 
 vi.mock('child_process', () => {

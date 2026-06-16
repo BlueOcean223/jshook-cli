@@ -10,19 +10,19 @@ import type { ToolHandlerDeps } from '@core/tools/contracts';
 import type { TokenBudgetManager } from '@utils/TokenBudgetManager';
 import type { UnifiedCacheManager } from '@utils/UnifiedCacheManager';
 import type { DetailedDataManager } from '@utils/DetailedDataManager';
-import type { ADBBridgeHandlers } from '@server/domains/adb-bridge/handlers';
+import type { ADBBridgeHandlers } from '@core/domains/adb-bridge/handlers';
 import type { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
 import type { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
 import type { BinarySecretsHandlers } from '@core/domains/binary-instrument/secrets/handlers';
 import type { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/handlers';
 import type { CrossDomainHandlers } from '@core/domains/cross-domain/handlers';
-import type { DartInspectorHandlers } from '@server/domains/dart-inspector/handlers';
+import type { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
-import type { MojoIPCHandlers } from '@server/domains/mojo-ipc/handlers';
+import type { MojoIPCHandlers } from '@core/domains/mojo-ipc/handlers';
 import type { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers';
 import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
 import type { SkiaCaptureHandlers } from '@core/domains/canvas/skia';
-import type { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers';
+import type { SyscallHookHandlers } from '@core/domains/syscall-hook/handlers';
 import type { V8InspectorHandlers } from '@core/domains/v8-inspector/handlers';
 import type {
   ExtensionListResult,
@@ -178,7 +178,7 @@ export interface DomainInstances {
     | import('@core/domains/instrumentation/index').InstrumentationHandlers
     | undefined;
   sharedStateBoardHandlers?: import('@server/domains/coordination/state-board').SharedStateBoardHandlers;
-  proxyHandlers?: import('@server/domains/proxy/index').ProxyHandlers;
+  proxyHandlers?: import('@core/domains/proxy/index').ProxyHandlers;
 }
 
 /** Methods exposed by the server context for cross-module use. */

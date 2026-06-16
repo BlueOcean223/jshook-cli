@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syscallHookToolDefinitions } from '@server/domains/syscall-hook/definitions';
+import { syscallHookToolDefinitions } from '@core/domains/syscall-hook/definitions';
 
 describe('syscall-hook definitions', () => {
   it('declares the simulate flag for syscall_start_monitor', async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { syscallHookToolDefinitions } from '@server/domains/syscall-hook/definitions';
-import { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers.impl';
+import { syscallHookToolDefinitions } from '@core/domains/syscall-hook/definitions';
+import { SyscallHookHandlers } from '@core/domains/syscall-hook/handlers.impl';
 
 describe('SyscallHookHandlers — eBPF trace behavioral tests', () => {
   it('documents relative elapsed timestamps in the syscall event schema', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adbBridgeTools } from '@server/domains/adb-bridge/definitions';
+import { adbBridgeTools } from '@core/domains/adb-bridge/definitions';
 
 type ADBBridgeTool = (typeof adbBridgeTools)[number];
 

@@ -8,9 +8,8 @@
  *   - ripgrep is not installed; or
  *   - The caller explicitly passes `forceFallback: true` (tests).
  *
- * Pattern safety is enforced by {@link compileSafePattern}, which mirrors
- * the dual red-line strategy documented in
- * `src/server/domains/dart-inspector/CLAUDE.md`:
+ * Pattern safety is enforced by {@link compileSafePattern}, using a
+ * dual red-line strategy:
  *
  *   1. Compile-time: reject obvious catastrophic-backtracking shapes
  *      (`(.+)+`, `(a|b)+c+`, …) before constructing a `RegExp`.

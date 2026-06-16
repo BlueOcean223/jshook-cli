@@ -274,11 +274,11 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/binary-instrument/apk-packer/handlers').ApkPackerHandlers
     | undefined;
   declare adbBridgeHandlers:
-    | import('@server/domains/adb-bridge/handlers').ADBBridgeHandlers
+    | import('@core/domains/adb-bridge/handlers').ADBBridgeHandlers
     | undefined;
-  declare mojoIpcHandlers: import('@server/domains/mojo-ipc/handlers').MojoIPCHandlers | undefined;
+  declare mojoIpcHandlers: import('@core/domains/mojo-ipc/handlers').MojoIPCHandlers | undefined;
   declare syscallHookHandlers:
-    | import('@server/domains/syscall-hook/handlers').SyscallHookHandlers
+    | import('@core/domains/syscall-hook/handlers').SyscallHookHandlers
     | undefined;
   declare protocolAnalysisHandlers:
     | import('@server/domains/protocol-analysis/handlers').ProtocolAnalysisHandlers

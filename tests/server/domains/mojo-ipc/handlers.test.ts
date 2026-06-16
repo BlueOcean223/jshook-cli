@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MojoIPCHandlers } from '@server/domains/mojo-ipc/handlers.impl';
+import { MojoIPCHandlers } from '@core/domains/mojo-ipc/handlers.impl';
 
 describe('MojoIPCHandlers', () => {
   let monitor: {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers.impl';
+import { SyscallHookHandlers } from '@core/domains/syscall-hook/handlers.impl';
 
 describe('SyscallHookHandlers', () => {
   let monitor: {
