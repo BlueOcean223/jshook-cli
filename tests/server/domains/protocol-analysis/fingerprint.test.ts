@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers/handler-class';
+import { ProtocolAnalysisHandlers } from '@core/domains/protocol-analysis/handlers/handler-class';
 import type { ToolResponse } from '@server/types';
 import { TEST_HOSTS } from '@tests/shared/test-urls';
 

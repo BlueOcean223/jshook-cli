@@ -281,7 +281,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/syscall-hook/handlers').SyscallHookHandlers
     | undefined;
   declare protocolAnalysisHandlers:
-    | import('@server/domains/protocol-analysis/handlers').ProtocolAnalysisHandlers
+    | import('@core/domains/protocol-analysis/handlers').ProtocolAnalysisHandlers
     | undefined;
   declare extensionRegistryHandlers:
     | import('@core/domains/extension-registry/handlers').ExtensionRegistryHandlers

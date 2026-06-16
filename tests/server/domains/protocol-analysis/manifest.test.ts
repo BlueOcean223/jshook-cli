@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '@server/domains/protocol-analysis/manifest';
+import manifest from '@core/domains/protocol-analysis/manifest';
 
 describe('protocol-analysis manifest', () => {
   it('declares stateless compute routing patterns for decode and protocol inference tasks', async () => {

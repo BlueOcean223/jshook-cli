@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { protocolAnalysisTools } from '@server/domains/protocol-analysis/definitions';
+import { protocolAnalysisTools } from '@core/domains/protocol-analysis/definitions';
 
 describe('protocol-analysis definitions', () => {
   const getTool = (name: string) => protocolAnalysisTools.find((tool) => tool.name === name);

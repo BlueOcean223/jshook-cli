@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
+import { ProtocolAnalysisHandlers } from '@core/domains/protocol-analysis/handlers';
 
 describe('ProtocolAnalysisHandlers', () => {
   let handlers: ProtocolAnalysisHandlers;

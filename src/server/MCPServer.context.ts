@@ -20,7 +20,7 @@ import type { DartInspectorHandlers } from '@core/domains/dart-inspector/handler
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
 import type { MojoIPCHandlers } from '@core/domains/mojo-ipc/handlers';
 import type { NativeEmulatorHandlers } from '@core/domains/native-emulator/handlers';
-import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
+import type { ProtocolAnalysisHandlers } from '@core/domains/protocol-analysis/handlers';
 import type { SkiaCaptureHandlers } from '@core/domains/canvas/skia';
 import type { SyscallHookHandlers } from '@core/domains/syscall-hook/handlers';
 import type { V8InspectorHandlers } from '@core/domains/v8-inspector/handlers';
