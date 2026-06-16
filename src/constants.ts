@@ -186,8 +186,6 @@ export const CDP_JSON_VERSION_PATH = '/json/version';
 export const CDP_LOOPBACK_HOST = '127.0.0.1';
 
 // ── Output Paths ──
-export const MCP_ARTIFACTS_HAR_DIR = 'artifacts/har';
-export const MCP_ARTIFACTS_REPORTS_DIR = 'artifacts/reports';
 export const CAPTCHA_SCREENSHOT_FALLBACK_DIR = 'screenshots/captcha';
 
 export const WORKFLOW_BATCH_MAX_ACCOUNTS = int('WORKFLOW_BATCH_MAX_ACCOUNTS', 50);
