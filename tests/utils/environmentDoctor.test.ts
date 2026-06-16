@@ -82,6 +82,20 @@ function createDeferred<T>() {
   return { promise, resolve, reject };
 }
 
+function snapshotEnv(keys: readonly string[]): Record<string, string | undefined> {
+  return Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+}
+
+function restoreEnv(snapshot: Record<string, string | undefined>): void {
+  for (const [key, value] of Object.entries(snapshot)) {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // runEnvironmentDoctor
 // ---------------------------------------------------------------------------
@@ -381,10 +395,16 @@ describe('runEnvironmentDoctor', () => {
   });
 
   it('uses production defaults when NODE_ENV is production', async () => {
-    const origSig = process.env.MCP_PLUGIN_SIGNATURE_REQUIRED;
-    const origStrict = process.env.MCP_PLUGIN_STRICT_LOAD;
-    const origEnv = process.env.NODE_ENV;
+    const snapshot = snapshotEnv([
+      'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
+      'MCP_PLUGIN_SIGNATURE_REQUIRED',
+      'JSHOOK_PLUGIN_STRICT_LOAD',
+      'MCP_PLUGIN_STRICT_LOAD',
+      'NODE_ENV',
+    ]);
+    delete process.env.JSHOOK_PLUGIN_SIGNATURE_REQUIRED;
     delete process.env.MCP_PLUGIN_SIGNATURE_REQUIRED;
+    delete process.env.JSHOOK_PLUGIN_STRICT_LOAD;
     delete process.env.MCP_PLUGIN_STRICT_LOAD;
     process.env.NODE_ENV = 'production';
 
@@ -393,9 +413,7 @@ describe('runEnvironmentDoctor', () => {
       expect(report.config.pluginSignatureRequired).toBe('true (production default)');
       expect(report.config.pluginStrictLoad).toBe('true (production default)');
     } finally {
-      process.env.MCP_PLUGIN_SIGNATURE_REQUIRED = origSig;
-      process.env.MCP_PLUGIN_STRICT_LOAD = origStrict;
-      process.env.NODE_ENV = origEnv;
+      restoreEnv(snapshot);
     }
   });
 
@@ -444,6 +462,39 @@ describe('runEnvironmentDoctor', () => {
     expect(report.config).toHaveProperty('transport');
     expect(report.config).toHaveProperty('toolProfile');
     expect(report.config).toHaveProperty('artifactRetention');
+  });
+
+  it('prefers JSHOOK extension config aliases over legacy MCP values', async () => {
+    const snapshot = snapshotEnv([
+      'JSHOOK_PLUGIN_ROOTS',
+      'MCP_PLUGIN_ROOTS',
+      'JSHOOK_WORKFLOW_ROOTS',
+      'MCP_WORKFLOW_ROOTS',
+      'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
+      'MCP_PLUGIN_SIGNATURE_REQUIRED',
+      'JSHOOK_PLUGIN_STRICT_LOAD',
+      'MCP_PLUGIN_STRICT_LOAD',
+    ]);
+
+    try {
+      process.env.JSHOOK_PLUGIN_ROOTS = 'jshook-plugins';
+      process.env.MCP_PLUGIN_ROOTS = 'legacy-plugins';
+      process.env.JSHOOK_WORKFLOW_ROOTS = 'jshook-workflows';
+      process.env.MCP_WORKFLOW_ROOTS = 'legacy-workflows';
+      process.env.JSHOOK_PLUGIN_SIGNATURE_REQUIRED = 'false';
+      process.env.MCP_PLUGIN_SIGNATURE_REQUIRED = 'true';
+      process.env.JSHOOK_PLUGIN_STRICT_LOAD = '0';
+      process.env.MCP_PLUGIN_STRICT_LOAD = 'true';
+
+      const report = await runEnvironmentDoctor({ includeBridgeHealth: false });
+
+      expect(report.config.pluginRoots).toBe('jshook-plugins');
+      expect(report.config.workflowRoots).toBe('jshook-workflows');
+      expect(report.config.pluginSignatureRequired).toBe('false');
+      expect(report.config.pluginStrictLoad).toBe('0');
+    } finally {
+      restoreEnv(snapshot);
+    }
   });
 
   it('includes platform limitations', async () => {

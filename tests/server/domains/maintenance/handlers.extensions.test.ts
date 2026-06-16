@@ -43,6 +43,10 @@ describe('ExtensionManagementHandlers', () => {
 
   afterEach(() => {
     delete process.env.EXTENSION_REGISTRY_BASE_URL;
+    delete process.env.JSHOOK_PLUGIN_ROOTS;
+    delete process.env.MCP_PLUGIN_ROOTS;
+    delete process.env.JSHOOK_WORKFLOW_ROOTS;
+    delete process.env.MCP_WORKFLOW_ROOTS;
     vi.clearAllTimers();
   });
 
@@ -699,9 +703,40 @@ describe('ExtensionManagementHandlers', () => {
 
       // even if entryFile is missing (it will error at the end), we can check the path used in error message
       const data = JSON.parse(res.content[0].text);
-      expect(data.installDir).toContain('wf-test'); // Wait, default workflow roots
+      expect(data.installDir.replace(/\\/g, '/')).toContain('/custom/workflow/root/wf-test');
 
       delete process.env.MCP_WORKFLOW_ROOTS;
+    });
+
+    it('prefers JSHOOK configured roots over legacy MCP roots', async () => {
+      process.env.JSHOOK_WORKFLOW_ROOTS = '/jshook/workflow/root';
+      process.env.MCP_WORKFLOW_ROOTS = '/legacy/workflow/root';
+      const mockFetch = global.fetch as any;
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          workflows: [
+            {
+              slug: 'wf-test',
+              id: '1',
+              meta: {},
+              source: {
+                subpath: 'subdir',
+                entry: 'index.js',
+              },
+            },
+          ],
+        }),
+      });
+
+      vi.mocked(fs.existsSync).mockImplementation(() => false);
+
+      const resPromise = handlers.handleInstallExtension('wf-test') as any;
+      vi.runAllTimers();
+      const res = await resPromise;
+
+      const data = JSON.parse(res.content[0].text);
+      expect(data.installDir.replace(/\\/g, '/')).toContain('/jshook/workflow/root/wf-test');
     });
 
     it('rejects relative path escapes in subpath', async () => {

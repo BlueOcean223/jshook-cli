@@ -32,8 +32,10 @@ function parseFirstRoot(raw: string | undefined): string | undefined {
 }
 
 export function resolveDefaultExtensionRoot(kind: 'plugin' | 'workflow'): string {
-  const envKey = kind === 'workflow' ? 'MCP_WORKFLOW_ROOTS' : 'MCP_PLUGIN_ROOTS';
-  const configured = parseFirstRoot(process.env[envKey]);
+  const primaryEnvKey = kind === 'workflow' ? 'JSHOOK_WORKFLOW_ROOTS' : 'JSHOOK_PLUGIN_ROOTS';
+  const legacyEnvKey = kind === 'workflow' ? 'MCP_WORKFLOW_ROOTS' : 'MCP_PLUGIN_ROOTS';
+  const configured =
+    parseFirstRoot(process.env[primaryEnvKey]) ?? parseFirstRoot(process.env[legacyEnvKey]);
   if (configured) {
     return resolve(configured);
   }

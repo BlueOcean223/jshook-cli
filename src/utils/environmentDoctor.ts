@@ -73,6 +73,10 @@ function readInstalledPackageJson(packageName: string): { version?: string } {
   return require(resolvePackageJsonPath(packageName)) as { version?: string };
 }
 
+function readAliasedEnv(primaryKey: string, legacyKey: string, fallback: string): string {
+  return process.env[primaryKey] ?? process.env[legacyKey] ?? fallback;
+}
+
 export async function runEnvironmentDoctor(options?: {
   includeBridgeHealth?: boolean;
 }): Promise<EnvironmentDoctorReport> {
@@ -153,14 +157,26 @@ export async function runEnvironmentDoctor(options?: {
     config: {
       transport: (process.env.MCP_TRANSPORT ?? 'stdio').toLowerCase(),
       toolProfile: (process.env.MCP_TOOL_PROFILE ?? 'search').toLowerCase(),
-      pluginRoots: process.env.MCP_PLUGIN_ROOTS ?? '<jshook-install>/plugins',
-      workflowRoots: process.env.MCP_WORKFLOW_ROOTS ?? '<jshook-install>/workflows',
-      pluginSignatureRequired:
-        process.env.MCP_PLUGIN_SIGNATURE_REQUIRED ??
-        (process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false'),
-      pluginStrictLoad:
-        process.env.MCP_PLUGIN_STRICT_LOAD ??
-        (process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false'),
+      pluginRoots: readAliasedEnv(
+        'JSHOOK_PLUGIN_ROOTS',
+        'MCP_PLUGIN_ROOTS',
+        '<jshook-install>/plugins',
+      ),
+      workflowRoots: readAliasedEnv(
+        'JSHOOK_WORKFLOW_ROOTS',
+        'MCP_WORKFLOW_ROOTS',
+        '<jshook-install>/workflows',
+      ),
+      pluginSignatureRequired: readAliasedEnv(
+        'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
+        'MCP_PLUGIN_SIGNATURE_REQUIRED',
+        process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false',
+      ),
+      pluginStrictLoad: readAliasedEnv(
+        'JSHOOK_PLUGIN_STRICT_LOAD',
+        'MCP_PLUGIN_STRICT_LOAD',
+        process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false',
+      ),
       artifactRetention: getArtifactRetentionConfig(),
     },
     limitations,
