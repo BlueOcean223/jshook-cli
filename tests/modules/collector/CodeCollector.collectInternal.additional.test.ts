@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CodeFile, DependencyGraph, CollectCodeOptions } from '@internal-types/index';
-import type { DeepPartial } from '../../server/domains/shared/mock-factories';
+import type { DeepPartial } from '@tests/shared/mock-factories';
 
 type ResponseHandler = (payload: any) => void | Promise<void>;
 type CompressionResult = {

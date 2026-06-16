@@ -15,7 +15,7 @@ vi.unmock('@modules/captcha/CaptchaDetector');
 vi.unmock('@src/modules/captcha/CaptchaDetector');
 
 import { CaptchaDetector } from '@modules/captcha/CaptchaDetector';
-import { createPageMock } from '../../server/domains/shared/mock-factories';
+import { createPageMock } from '@tests/shared/mock-factories';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 function runInBrowserContext<T>(

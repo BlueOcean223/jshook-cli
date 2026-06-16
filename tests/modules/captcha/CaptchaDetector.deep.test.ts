@@ -16,7 +16,7 @@ vi.unmock('@src/modules/captcha/CaptchaDetector');
 
 import { CaptchaDetector } from '@modules/captcha/CaptchaDetector';
 import type { CaptchaDetectionResult } from '@modules/captcha/types';
-import { createPageMock } from '../../server/domains/shared/mock-factories';
+import { createPageMock } from '@tests/shared/mock-factories';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 class TestCaptchaDetector extends CaptchaDetector {
