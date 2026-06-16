@@ -25,7 +25,7 @@ const state = vi.hoisted(() => ({
   buildListResult: vi.fn(),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: state.allTools,
 }));
 

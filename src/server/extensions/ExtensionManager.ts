@@ -21,7 +21,7 @@ import type {
   ToolResponse,
 } from '@server/plugins/PluginContract';
 import type { WorkflowContract } from '@server/workflows/WorkflowContract';
-import { allTools } from '@server/ToolCatalog';
+import { allTools } from '@core/tools/catalog';
 import { logger } from '@utils/logger';
 import { INSTALLED_EXTENSION_METADATA_FILENAME } from '@server/extensions/types';
 import type {

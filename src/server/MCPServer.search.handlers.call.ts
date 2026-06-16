@@ -132,7 +132,7 @@ export async function handleCallTool(
     // (it may not be in unit-test contexts with minimal mocks).
     let autoActivated = false;
     try {
-      const { ensureAllDomainsLoaded } = await import('@server/registry/index');
+      const { ensureAllDomainsLoaded } = await import('@core/tools/registry');
       await ensureAllDomainsLoaded();
 
       const { getToolByName } = await import('@server/MCPServer.search.helpers');
@@ -141,7 +141,7 @@ export async function handleCallTool(
 
       if (toolDef) {
         const { activateToolNames } = await import('@server/MCPServer.search.handlers.activate');
-        const { getToolDomain } = await import('@server/ToolCatalog');
+        const { getToolDomain } = await import('@core/tools/catalog');
         const domain = getToolDomain(name);
         if (domain && !ctx.enabledDomains.has(domain)) {
           const { handleActivateDomain } = await import('@server/MCPServer.search.handlers.domain');

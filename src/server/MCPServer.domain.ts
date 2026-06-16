@@ -8,7 +8,7 @@
  *  - `resolveEnabledDomains`: derive enabled domain set from tools
  */
 import { logger } from '@utils/logger';
-import { getToolDomain } from '@server/ToolCatalog';
+import { getToolDomain } from '@core/tools/catalog';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { ToolError } from '@errors/ToolError';

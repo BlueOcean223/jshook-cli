@@ -5,7 +5,7 @@ import {
   getToolsForProfile,
   parseToolDomains,
   type ToolProfile,
-} from '@server/ToolCatalog';
+} from '@core/tools/catalog';
 
 export function resolveToolsForRegistration(): { tools: Tool[]; profile: ToolProfile } {
   const transportMode = (process.env.MCP_TRANSPORT ?? 'stdio').toLowerCase();

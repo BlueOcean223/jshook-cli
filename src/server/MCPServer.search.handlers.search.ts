@@ -16,7 +16,7 @@ import {
 import { describeTool, generateExampleArgs } from '@core/tools/router';
 import { activateToolNames } from '@server/MCPServer.search.handlers.activate';
 import { ACTIVATION_TTL_MINUTES, SEARCH_AUTO_ACTIVATE_DOMAINS } from '@src/constants';
-import { getAllKnownDomains } from '@server/registry/index';
+import { getAllKnownDomains } from '@core/tools/registry';
 
 export async function handleSearchTools(
   ctx: MCPServerContext,

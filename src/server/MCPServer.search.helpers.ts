@@ -20,12 +20,14 @@ import {
 import type { CoreSearchRuntimeContext } from '@core/search/runtime';
 import type { ToolSearchEngine } from '@core/search/ToolSearchEngineImpl';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { allTools, getToolDomain } from '@server/ToolCatalog';
-import { getAllRegistrations } from '@server/registry/index';
+import { allTools, getToolDomain } from '@core/tools/catalog';
+import { getAllRegistrations } from '@core/tools/registry';
 import { SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER } from '@src/constants';
 
+const coreSearchContextCache = new WeakMap<object, CoreSearchRuntimeContext>();
+
 function asCoreSearchContext(ctx: MCPServerContext): CoreSearchRuntimeContext {
-  return {
+  const current = {
     ...ctx,
     selectedTools: ctx.selectedTools ?? [],
     activatedToolNames: ctx.activatedToolNames ?? new Set<string>(),
@@ -35,6 +37,15 @@ function asCoreSearchContext(ctx: MCPServerContext): CoreSearchRuntimeContext {
     extensionToolsByName: ctx.extensionToolsByName ?? new Map(),
     extensionWorkflowRuntimeById: ctx.extensionWorkflowRuntimeById ?? new Map(),
   } as CoreSearchRuntimeContext;
+
+  const cached = coreSearchContextCache.get(ctx);
+  if (cached) {
+    Object.assign(cached, current);
+    return cached;
+  }
+
+  coreSearchContextCache.set(ctx, current);
+  return current;
 }
 
 export function getActiveToolNames(ctx: MCPServerContext): Set<string> {

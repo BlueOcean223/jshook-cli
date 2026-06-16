@@ -13,7 +13,7 @@ vi.mock('@utils/logger', () => ({
   logger: mocks.logger,
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolsForProfile: mocks.getToolsForProfile,
   getToolsByDomains: mocks.getToolsByDomains,
   parseToolDomains: mocks.parseToolDomains,

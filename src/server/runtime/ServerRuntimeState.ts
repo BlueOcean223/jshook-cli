@@ -1,5 +1,5 @@
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { allTools } from '@server/ToolCatalog';
+import { allTools } from '@core/tools/catalog';
 import { logger } from '@utils/logger';
 
 export interface BrowserAttachRuntimeSnapshot {

@@ -4,7 +4,7 @@ import { ZodError, type z } from 'zod';
 import { logger } from '@utils/logger';
 import { ToolError, type ToolErrorCode } from '@errors/ToolError';
 import type { ToolArgs } from '@server/types';
-import { buildZodShape } from '@server/MCPServer.schema';
+import { buildZodShape } from '@core/tools/schema';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { attachToolRequestMeta } from '@server/runtime/tool-request-meta';
 
@@ -58,7 +58,7 @@ function handleToolError(toolName: string, error: unknown): never {
   );
 }
 
-import type { BuiltTool } from '@server/registry/tool-builder';
+import type { BuiltTool } from '@core/tools/tool-builder';
 import { MCP_COMPACT_SCHEMA } from '@src/constants';
 
 type JsonSchemaObj = Record<string, unknown> & {

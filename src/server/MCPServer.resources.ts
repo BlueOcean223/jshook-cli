@@ -3,7 +3,7 @@ import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ReverseEvidenceGraph } from '@server/evidence/ReverseEvidenceGraph';
 import type { InstrumentationSessionManager } from '@server/instrumentation/InstrumentationSession';
 import type { TabRegistry } from '@modules/browser/TabRegistry';
-import { getAllRegistrations, getAllKnownDomains } from '@server/registry/index';
+import { getAllRegistrations, getAllKnownDomains } from '@core/tools/registry';
 import { getSearchEngine } from '@server/MCPServer.search.helpers';
 import { getRuntimeState } from '@server/runtime/ServerRuntimeState';
 

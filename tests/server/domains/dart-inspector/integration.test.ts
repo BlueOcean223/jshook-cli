@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import manifest from '@server/domains/dart-inspector/manifest';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { R } from '@server/domains/shared/ResponseBuilder';
-import { discoverDomainManifests } from '@server/registry/discovery';
+import { discoverDomainManifests } from '@core/tools/discovery';
 
 const FIXTURE_DIR = join(
   dirname(fileURLToPath(import.meta.url)),

@@ -3,12 +3,12 @@
  */
 import { logger } from '@utils/logger';
 import { asTextResponse } from '@server/domains/shared/response';
-import { getToolsByDomains } from '@server/ToolCatalog';
-import { createToolHandlerMap } from '@server/ToolHandlerMap';
+import { getToolsByDomains } from '@core/tools/catalog';
+import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import { registerExtensionToolRecord } from '@server/extensions/ExtensionManager.tools';
-import { getAllKnownDomains, ensureDomainLoaded } from '@server/registry/index';
+import { getAllKnownDomains, ensureDomainLoaded } from '@core/tools/registry';
 import { getActiveToolNames } from '@server/MCPServer.search.helpers';
 import { startDomainTtl } from '@server/MCPServer.activation.ttl';
 import { getRuntimeState } from '@server/runtime/ServerRuntimeState';

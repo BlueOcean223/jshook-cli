@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock('@server/MCPServer.schema', () => ({
+vi.mock('@core/tools/schema', () => ({
   buildZodShape: mocks.buildZodShape,
 }));
 

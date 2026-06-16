@@ -1,6 +1,6 @@
-import { getToolDomain } from '@server/ToolCatalog';
+import { getToolDomain } from '@core/tools/catalog';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import type { ToolProfileId } from '@server/registry/contracts';
+import type { ToolProfileId } from '@core/tools/contracts';
 import type { ExtensionToolRecord } from '@server/extensions/types';
 
 const DEFAULT_EXTENSION_PROFILES: readonly ToolProfileId[] = ['search', 'workflow', 'full'];

@@ -1,6 +1,6 @@
 // Per-worker setup: initialise the tool registry before any test in this worker.
 import { beforeAll, afterEach, vi } from 'vitest';
-import { initRegistry } from '@server/registry/index';
+import { initRegistry } from '@core/tools/registry';
 
 // Set test environment variables
 process.env.ENABLE_INJECTION_TOOLS = 'true';

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { DEFAULT_SEARCH_CONFIG } from '@src/config/search-defaults';
-import { createToolHandlerMap } from '@server/ToolHandlerMap';
+import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { DeepPartial } from './domains/shared/mock-factories';
 
@@ -65,10 +65,9 @@ const toolCatalogMock = vi.hoisted(() => {
   };
 });
 
-vi.mock('@server/ToolCatalog', () => toolCatalogMock);
 vi.mock('@core/tools/catalog', () => toolCatalogMock);
 
-vi.mock('@server/ToolHandlerMap', () => ({
+vi.mock('@core/tools/handler-map', () => ({
   createToolHandlerMap: vi.fn(() => ({})),
 }));
 
@@ -135,13 +134,7 @@ const registryMock = vi.hoisted(() => ({
   ],
 }));
 
-vi.mock('@server/registry/index', () => registryMock);
-vi.mock('@core/tools/registry', () => ({
-  ...registryMock,
-  ensureAllDomainsLoaded: vi.fn(async () => {
-    throw new Error('force server search fallback');
-  }),
-}));
+vi.mock('@core/tools/registry', () => registryMock);
 
 vi.mock('@core/search/ToolSearchEngineImpl', () => ({
   ToolSearchEngine: class MockToolSearchEngine {

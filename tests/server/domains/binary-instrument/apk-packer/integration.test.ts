@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import manifest from '@server/domains/binary-instrument/manifest';
 import { R } from '@server/domains/shared/ResponseBuilder';
-import { discoverDomainManifests } from '@server/registry/discovery';
+import { discoverDomainManifests } from '@core/tools/discovery';
 import { ApkPackerHandlers } from '@server/domains/binary-instrument/apk-packer/handlers';
 
 let workDir: string;

@@ -1,5 +1,5 @@
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { tool } from '@server/registry/tool-builder';
+import { tool } from '@core/tools/tool-builder';
 
 export const nativeBridgeTools: Tool[] = [
   tool('native_bridge_status', (t) =>

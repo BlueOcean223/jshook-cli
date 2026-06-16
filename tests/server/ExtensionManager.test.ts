@@ -12,7 +12,7 @@ vi.mock('@src/utils/logger', () => ({
 }));
 
 // Mock ToolCatalog to avoid importing the full catalog
-vi.mock('@src/server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: [{ name: 'builtin_tool_a' }, { name: 'builtin_tool_b' }],
   getTierIndex: vi.fn((tier: string) => {
     const order = ['search', 'workflow', 'full'];

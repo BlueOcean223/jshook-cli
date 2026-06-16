@@ -11,17 +11,17 @@ import { DetailedDataManager } from '@utils/DetailedDataManager';
 import { asErrorResponse } from '@server/domains/shared/response';
 import { LLMSamplingBridge } from '@server/LLMSamplingBridge';
 import { ElicitationBridge } from '@server/ElicitationBridge';
-import type { ToolProfile } from '@server/ToolCatalog';
-import { getToolDomain } from '@server/ToolCatalog';
-import { ToolExecutionRouter } from '@server/ToolExecutionRouter';
+import type { ToolProfile } from '@core/tools/catalog';
+import { getToolDomain } from '@core/tools/catalog';
+import { ToolExecutionRouter } from '@core/tools/execution-router';
 import { ToolCallContextGuard } from '@server/ToolCallContextGuard';
 import { ToolCircuitBreaker } from '@server/security/ToolCircuitBreaker';
 import { LargeDataOffloader } from '@server/ToolResponseOffloader';
-import { createToolHandlerMap } from '@server/ToolHandlerMap';
+import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { ToolArgs } from '@server/types';
 import { resolveToolsForRegistration } from '@server/MCPServer.registration';
 import { createDomainProxy, resolveEnabledDomains } from '@server/MCPServer.domain';
-import { getLoaderMetadata } from '@server/registry/discovery';
+import { getLoaderMetadata } from '@core/tools/discovery';
 import { refreshDomainTtlForTool } from '@server/MCPServer.activation.ttl';
 import type { DomainTtlEntry } from '@server/MCPServer.activation.ttl';
 import { closeServer, startHttpTransport, startStdioTransport } from '@server/MCPServer.transport';
@@ -36,7 +36,7 @@ import { registerServerResources } from '@server/MCPServer.resources';
 import { registerServerPrompts } from '@server/MCPServer.prompts';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import { createServerEventBus, type EventBus, type ServerEventMap } from '@server/EventBus';
-import { getAllManifests, ensureDomainLoaded } from '@server/registry/index';
+import { getAllManifests, ensureDomainLoaded } from '@core/tools/registry';
 import {
   RuntimeSnapshotScheduler,
   getStateDir,
@@ -47,7 +47,7 @@ import {
 } from '@server/runtime/ServerRuntimeState';
 import { BrowserSessionCoordinator } from '@server/runtime/BrowserSessionCoordinator';
 import { parseBrowserSessionSnapshot } from '@server/runtime/BrowserSessionCoordinator';
-import type { ToolHandlerDeps } from '@server/registry/contracts';
+import type { ToolHandlerDeps } from '@core/tools/contracts';
 import type {
   ExtensionListResult,
   ExtensionPluginRecord,

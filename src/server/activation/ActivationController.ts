@@ -17,7 +17,7 @@ import type { ActivationControllerOptions, BoostRule, EventRecord } from './type
 import { CompoundConditionEngine, type ConditionState } from './CompoundConditionEngine';
 import { PredictiveBooster } from './PredictiveBooster';
 import { AutoPruner } from './AutoPruner';
-import { getToolDomain, getProfileDomains } from '@server/ToolCatalog';
+import { getToolDomain, getProfileDomains } from '@core/tools/catalog';
 import { logger } from '@utils/logger';
 import {
   ACTIVATION_BOOST_WINDOW_MS,

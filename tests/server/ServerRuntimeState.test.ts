@@ -36,17 +36,17 @@ const state = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   ensureDomainLoaded: state.ensureDomainLoaded,
   getAllKnownDomains: state.getAllKnownDomains,
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: state.allTools,
   getToolsByDomains: state.getToolsByDomains,
 }));
 
-vi.mock('@server/ToolHandlerMap', () => ({
+vi.mock('@core/tools/handler-map', () => ({
   createToolHandlerMap: state.createToolHandlerMap,
 }));
 

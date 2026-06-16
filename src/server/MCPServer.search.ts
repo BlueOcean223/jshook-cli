@@ -22,8 +22,8 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { logger } from '@utils/logger';
 import { asErrorResponse } from '@server/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import { getAllDomains } from '@server/registry/index';
-import { buildZodShape } from '@server/MCPServer.schema';
+import { getAllDomains } from '@core/tools/registry';
+import { buildZodShape } from '@core/tools/schema';
 import type { z } from 'zod';
 import type { ToolResponse } from '@server/types';
 
@@ -44,7 +44,7 @@ import { handleActivateDomain } from '@server/MCPServer.search.handlers.domain';
 import { handleRouteTool, handleDescribeTool } from '@server/MCPServer.search.handlers.route';
 import { handleCallTool } from '@server/MCPServer.search.handlers.call';
 import { getRuntimeState } from '@server/runtime/ServerRuntimeState';
-import { ensureAllDomainsLoaded } from '@server/registry/index';
+import { ensureAllDomainsLoaded } from '@core/tools/registry';
 import { attachToolRequestMeta } from '@server/runtime/tool-request-meta';
 
 // ── single-source meta-tool definitions ──

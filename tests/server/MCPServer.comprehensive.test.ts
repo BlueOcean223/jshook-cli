@@ -135,7 +135,7 @@ vi.mock('@src/utils/logger', () => ({
   },
 }));
 
-vi.mock('@src/server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolsForProfile: mocks.getToolsForProfile,
   getToolsByDomains: mocks.getToolsByDomains,
   parseToolDomains: mocks.parseToolDomains,
@@ -144,11 +144,11 @@ vi.mock('@src/server/ToolCatalog', () => ({
   allTools: [],
 }));
 
-vi.mock('@src/server/ToolHandlerMap', () => ({
+vi.mock('@core/tools/handler-map', () => ({
   createToolHandlerMap: mocks.createToolHandlerMap,
 }));
 
-vi.mock('@src/server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   getAllManifests: () => mocks.allManifests,
   getAllRegistrations: () => [],
   getAllDomains: () => new Set(),
@@ -162,7 +162,7 @@ vi.mock('@src/server/registry/index', () => ({
   ensureDomainLoaded: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock(import('@server/registry/discovery'), () => ({
+vi.mock(import('@core/tools/discovery'), () => ({
   getLoaderMetadata: () =>
     mocks.allManifests.map((m: any) => ({
       domain: m.domain,

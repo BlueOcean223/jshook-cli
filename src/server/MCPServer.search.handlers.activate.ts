@@ -7,13 +7,13 @@ import {
   unregisterExtensionToolRecord,
 } from '@server/extensions/ExtensionManager.tools';
 import { asTextResponse } from '@server/domains/shared/response';
-import { getToolDomain } from '@server/ToolCatalog';
-import { createToolHandlerMap } from '@server/ToolHandlerMap';
+import { getToolDomain } from '@core/tools/catalog';
+import { createToolHandlerMap } from '@core/tools/handler-map';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import { normalizeToolName, validateToolNameArray } from '@server/MCPServer.search.validation';
 import { getActiveToolNames, getToolByName } from '@server/MCPServer.search.helpers';
-import { ensureAllDomainsLoaded } from '@server/registry/index';
+import { ensureAllDomainsLoaded } from '@core/tools/registry';
 
 interface ActivationSummary {
   activated: string[];

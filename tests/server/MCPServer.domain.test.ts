@@ -15,7 +15,7 @@ vi.mock('@utils/logger', () => ({
   logger: mocks.logger,
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolDomain: mocks.getToolDomain,
 }));
 

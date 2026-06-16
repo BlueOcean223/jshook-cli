@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { ToolRegistration } from '@server/registry/contracts';
+import type { ToolRegistration } from '@core/tools/contracts';
 
 import { manifestTestMocksInstalled } from '../shared/manifest-test-mocks';
 

@@ -36,15 +36,15 @@ vi.mock('@server/domains/shared/response', () => ({
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolsByDomains: state.getToolsByDomains,
 }));
 
-vi.mock('@server/ToolHandlerMap', () => ({
+vi.mock('@core/tools/handler-map', () => ({
   createToolHandlerMap: state.createToolHandlerMap,
 }));
 
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   getAllDomains: () => new Set(['browser', 'network']),
   getAllKnownDomains: () => new Set(['browser', 'network']),
   ensureDomainLoaded: vi.fn().mockResolvedValue(null),

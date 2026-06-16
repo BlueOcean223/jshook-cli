@@ -28,7 +28,7 @@ vi.mock('@server/domains/shared/response', () => ({
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: [
     tool('browser_launch', 'Launch browser'),
     tool('page_navigate', 'Navigate page'),
@@ -41,7 +41,7 @@ vi.mock('@server/ToolCatalog', () => ({
   },
 }));
 
-vi.mock('@server/ToolHandlerMap', () => ({
+vi.mock('@core/tools/handler-map', () => ({
   createToolHandlerMap: state.createToolHandlerMap,
 }));
 
@@ -49,7 +49,7 @@ vi.mock('@utils/logger', () => ({
   logger: state.logger,
 }));
 
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   ensureAllDomainsLoaded: vi.fn().mockResolvedValue(undefined),
 }));
 

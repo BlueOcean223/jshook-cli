@@ -7,11 +7,11 @@ import type { TokenBudgetManager } from '@utils/TokenBudgetManager';
 import type { UnifiedCacheManager } from '@utils/UnifiedCacheManager';
 import type { DetailedDataManager } from '@utils/DetailedDataManager';
 import type { EventBus, ServerEventMap } from '@server/EventBus';
-import type { ToolExecutionRouter } from '@server/ToolExecutionRouter';
-import type { ToolHandlerDeps } from '@server/registry/contracts';
+import type { ToolExecutionRouter } from '@core/tools/execution-router';
+import type { ToolHandlerDeps } from '@core/tools/contracts';
 import type { ExtensionReloadResult, ExtensionListResult } from '@server/extensions/types';
 import type { ToolResponse } from '@server/types';
-import type { ToolProfile } from '@server/ToolCatalog';
+import type { ToolProfile } from '@core/tools/catalog';
 import type { McpLogTransport } from '@server/transport/McpLogTransport';
 
 import type {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
 
 // Prevent setup.ts initRegistry from timing out when child_process is mocked
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   initRegistry: vi.fn(async () => {}),
 }));
 

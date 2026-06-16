@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolDomain: vi.fn((name: string) => {
     if (name.startsWith('page_')) return 'browser';
     if (name.startsWith('debug_')) return 'debugger';

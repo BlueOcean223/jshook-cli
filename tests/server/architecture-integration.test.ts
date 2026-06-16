@@ -50,7 +50,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   getRegistrations: () => mocks.registrations,
   getAllRegistrations: () => mocks.registrations,
   getRegistrationByName: (name: string) => mocks.registrations.find((r) => r.tool.name === name),
@@ -76,7 +76,7 @@ vi.mock('@utils/logger', () => ({
 describe('Architecture Integration — Dynamic Activation', () => {
   describe('O(1) Registry Lookup', () => {
     it('getRegistrationByName returns correct registration', async () => {
-      const { getRegistrationByName } = await import('@server/registry/index');
+      const { getRegistrationByName } = await import('@core/tools/registry');
 
       const reg = getRegistrationByName('page_navigate');
       expect(reg).toBeDefined();
@@ -85,7 +85,7 @@ describe('Architecture Integration — Dynamic Activation', () => {
     });
 
     it('getRegistrationByName returns undefined for unknown tools', async () => {
-      const { getRegistrationByName } = await import('@server/registry/index');
+      const { getRegistrationByName } = await import('@core/tools/registry');
 
       expect(getRegistrationByName('nonexistent_tool')).toBeUndefined();
     });

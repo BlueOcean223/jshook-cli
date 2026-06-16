@@ -9,7 +9,7 @@ vi.mock('@src/utils/logger', () => ({
   },
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   getToolDomain: vi.fn((name: string) => {
     const map: Record<string, string> = {
       page_navigate: 'browser',

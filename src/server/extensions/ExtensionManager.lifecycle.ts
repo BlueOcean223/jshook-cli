@@ -6,7 +6,7 @@ import { clearDomainTtl } from '@server/MCPServer.activation.ttl';
 import { logger } from '@utils/logger';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ExtensionListResult } from '@server/extensions/types';
-import type { ToolProfileId } from '@server/registry/contracts';
+import type { ToolProfileId } from '@core/tools/contracts';
 import { unregisterExtensionToolRecord } from '@server/extensions/ExtensionManager.tools';
 import { shouldAutoRegisterExtensionTool } from '@server/extensions/ExtensionManager.tools';
 
