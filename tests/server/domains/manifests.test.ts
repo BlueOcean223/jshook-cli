@@ -72,7 +72,7 @@ vi.mock('@services/LLMService', () => ({
 }));
 
 // Handler class mocks — each returns a unique instance
-vi.mock('@server/domains/analysis/index', () => ({
+vi.mock('@core/domains/analysis/index', () => ({
   CoreAnalysisHandlers: function () {
     return { _mock: 'CoreAnalysisHandlers' };
   },
@@ -179,7 +179,7 @@ vi.mock('@core/domains/workflow/index', () => ({
 
 // ── Manifest imports ────────────────────────────────────────────────────────
 
-import analysisManifest from '@server/domains/analysis/manifest';
+import analysisManifest from '@core/domains/analysis/manifest';
 import browserManifest from '@core/domains/browser/manifest';
 import debuggerManifest from '@core/domains/debugger/manifest';
 import encodingManifest from '@core/domains/encoding/manifest';

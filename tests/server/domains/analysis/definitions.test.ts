@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coreTools } from '@server/domains/analysis/definitions';
+import { coreTools } from '@core/domains/analysis/definitions';
 
 describe('server/domains/analysis/definitions', () => {
   it('exports coreTools as a non-empty array', async () => {

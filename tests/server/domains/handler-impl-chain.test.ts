@@ -53,7 +53,7 @@ vi.mock('@utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('@server/domains/analysis/handlers.web-tools', () => ({
+vi.mock('@core/domains/analysis/handlers.web-tools', () => ({
   runSourceMapExtract: vi.fn(),
   runWebpackEnumerate: vi.fn(),
 }));
@@ -175,8 +175,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── analysis: handlers.ts -> handlers.impl.ts (no .impl.core) ──
   describe('analysis chain', () => {
     it('handlers.ts and handlers.impl.ts export the same CoreAnalysisHandlers', async () => {
-      const handlers = await import('@server/domains/analysis/handlers');
-      const impl = await import('@server/domains/analysis/handlers.impl');
+      const handlers = await import('@core/domains/analysis/handlers');
+      const impl = await import('@core/domains/analysis/handlers.impl');
       expect(handlers.CoreAnalysisHandlers).toBeDefined();
       expect(typeof handlers.CoreAnalysisHandlers).toBe('function');
       expect(handlers.CoreAnalysisHandlers).toBe(impl.CoreAnalysisHandlers);

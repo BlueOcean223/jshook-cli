@@ -155,7 +155,7 @@ export interface DomainInstances {
   analyzer?: import('@modules/analyzer/CodeAnalyzer').CodeAnalyzer;
   cryptoDetector?: import('@modules/crypto/CryptoDetector').CryptoDetector;
   hookManager?: import('@modules/hook/HookManager').HookManager;
-  coreAnalysisHandlers?: import('@server/domains/analysis/index').CoreAnalysisHandlers;
+  coreAnalysisHandlers?: import('@core/domains/analysis/index').CoreAnalysisHandlers;
   coreMaintenanceHandlers?: import('@core/domains/maintenance/index').CoreMaintenanceHandlers;
   extensionManagementHandlers?: import('@core/domains/maintenance/index').ExtensionManagementHandlers;
   sandboxHandlers?: import('@core/domains/maintenance/handlers.sandbox').SandboxToolHandlers;

@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CoreAnalysisHandlers } from '@server/domains/analysis/handlers';
+import { CoreAnalysisHandlers } from '@core/domains/analysis/handlers';
 
 const webcrackState = vi.hoisted(() => ({
   runWebcrack: vi.fn<(...args: any[]) => Promise<Record<string, unknown>>>(async () => ({

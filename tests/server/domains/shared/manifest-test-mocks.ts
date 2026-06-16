@@ -46,7 +46,7 @@ vi.mock('@server/domains/shared/registry', () => ({
   toolLookup: manifestTestMocks.toolLookup,
 }));
 
-vi.mock('@server/domains/analysis/index', () => ({
+vi.mock('@core/domains/analysis/index', () => ({
   CoreAnalysisHandlers: vi.fn(),
 }));
 

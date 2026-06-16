@@ -17,9 +17,9 @@ describe('server/domains/analysis exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'core',
       definitionExportNames: ['coreTools'],
-      loadDefinitions: () => import('@server/domains/analysis/definitions'),
+      loadDefinitions: () => import('@core/domains/analysis/definitions'),
       getToolArrays: (module) => [module.coreTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/analysis/manifest'),
+      loadManifest: () => import('@core/domains/analysis/manifest'),
     });
   });
 });

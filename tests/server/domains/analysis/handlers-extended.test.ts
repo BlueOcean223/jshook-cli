@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { CoreAnalysisHandlers } from '@server/domains/analysis/handlers';
-import { runSourceMapExtract } from '@server/domains/analysis/handlers.web-tools';
+import { CoreAnalysisHandlers } from '@core/domains/analysis/handlers';
+import { runSourceMapExtract } from '@core/domains/analysis/handlers.web-tools';
 import * as testUrls from '@tests/shared/test-urls';
 import { buildTestUrl } from '@tests/shared/test-urls';
 

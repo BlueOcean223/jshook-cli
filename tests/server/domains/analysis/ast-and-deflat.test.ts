@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CoreAnalysisHandlers } from '@server/domains/analysis/handlers';
+import { CoreAnalysisHandlers } from '@core/domains/analysis/handlers';
 import type {
   Deobfuscator,
   AdvancedDeobfuscator,

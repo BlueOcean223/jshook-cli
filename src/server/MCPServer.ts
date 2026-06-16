@@ -309,7 +309,7 @@ export class MCPServer implements MCPServerContext {
   declare cryptoDetector: import('@modules/crypto/CryptoDetector').CryptoDetector | undefined;
   declare hookManager: import('@modules/hook/HookManager').HookManager | undefined;
   declare coreAnalysisHandlers:
-    | import('@server/domains/analysis/index').CoreAnalysisHandlers
+    | import('@core/domains/analysis/index').CoreAnalysisHandlers
     | undefined;
   declare coreMaintenanceHandlers:
     | import('@core/domains/maintenance/index').CoreMaintenanceHandlers

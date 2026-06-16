@@ -164,7 +164,7 @@ vi.mock(import('@src/constants'), async (importOriginal) => {
 });
 
 // Analysis web-tools
-vi.mock('@server/domains/analysis/handlers.web-tools', () => ({
+vi.mock('@core/domains/analysis/handlers.web-tools', () => ({
   runSourceMapExtract: vi.fn(),
   runWebpackEnumerate: vi.fn(),
 }));
@@ -277,7 +277,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('analysis/index.ts', () => {
     it('exports coreTools and CoreAnalysisHandlers', async () => {
-      const mod = await import('@server/domains/analysis/index');
+      const mod = await import('@core/domains/analysis/index');
       expect(mod.coreTools).toBeDefined();
       expect(Array.isArray(mod.coreTools)).toBe(true);
       expect(mod.CoreAnalysisHandlers).toBeDefined();

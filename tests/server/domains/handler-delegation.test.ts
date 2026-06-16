@@ -209,7 +209,7 @@ vi.mock(import('@src/constants'), async (importOriginal) => {
 });
 
 // Analysis web-tools
-vi.mock('@server/domains/analysis/handlers.web-tools', () => ({
+vi.mock('@core/domains/analysis/handlers.web-tools', () => ({
   runSourceMapExtract: vi.fn(),
   runWebpackEnumerate: vi.fn(),
 }));
@@ -342,7 +342,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
   type PureDomain = (typeof pureReExportDomains)[number]['domain'];
 
   const pureHandlerModuleLoaders = {
-    analysis: () => import('@server/domains/analysis/handlers'),
+    analysis: () => import('@core/domains/analysis/handlers'),
     encoding: () => import('@core/domains/encoding/handlers'),
     graphql: () => import('@server/domains/graphql/handlers'),
     network: () => import('@core/domains/network/handlers'),
