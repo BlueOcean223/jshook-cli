@@ -1,9 +1,9 @@
 /**
- * LLMDeobfuscator — uses MCP sampling delegation to enhance deobfuscation
+ * LLMDeobfuscator — uses sampling delegation to enhance deobfuscation
  * with LLM-powered semantic analysis.
  *
- * This module leverages the connected client's LLM (via `sampling/createMessage`)
- * to perform tasks that rule-based engines struggle with, such as:
+ * This module leverages an injected sampling bridge to perform tasks that
+ * rule-based engines struggle with, such as:
  * - Inferring meaningful variable names from obfuscated identifiers
  * - Suggesting function purposes from code patterns
  *
@@ -12,8 +12,20 @@
  * @module LLMDeobfuscator
  */
 
-import type { LLMSamplingBridge } from '@server/LLMSamplingBridge';
 import { logger } from '@utils/logger';
+
+export interface LlmSamplingRequest {
+  systemPrompt: string;
+  userMessage: string;
+  maxTokens?: number;
+  modelHint?: string;
+  temperature?: number;
+}
+
+export interface LlmSamplingBridge {
+  isSamplingSupported(): boolean;
+  sampleText(params: LlmSamplingRequest): Promise<string | null>;
+}
 
 /** Maximum code snippet size sent to the LLM (chars) to avoid token overflow */
 const MAX_CODE_SNIPPET = 2000;
@@ -27,7 +39,7 @@ export interface NameSuggestion {
 }
 
 export class LLMDeobfuscator {
-  constructor(private readonly bridge: LLMSamplingBridge) {}
+  constructor(private readonly bridge: LlmSamplingBridge) {}
 
   /**
    * Check if the underlying sampling bridge supports LLM delegation.

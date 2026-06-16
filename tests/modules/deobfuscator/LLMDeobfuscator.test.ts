@@ -1,12 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { LLMDeobfuscator } from '@modules/deobfuscator/LLMDeobfuscator';
-import type { LLMSamplingBridge } from '@server/LLMSamplingBridge';
+import { LLMDeobfuscator, type LlmSamplingBridge } from '@modules/deobfuscator/LLMDeobfuscator';
 
-function createMockBridge(supported: boolean, response?: string | null): LLMSamplingBridge {
+function createMockBridge(supported: boolean, response?: string | null): LlmSamplingBridge {
   return {
     isSamplingSupported: vi.fn(() => supported),
     sampleText: vi.fn(async () => response ?? null),
-  } as unknown as LLMSamplingBridge;
+  };
 }
 
 describe('LLMDeobfuscator', () => {

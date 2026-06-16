@@ -174,7 +174,7 @@ const manifest = {
             content: [
               {
                 type: 'text' as const,
-                text: JSON.stringify({ success: false, error: 'Server context not initialized' }),
+                text: JSON.stringify({ success: false, error: 'Runtime context not initialized' }),
               },
             ],
           };
