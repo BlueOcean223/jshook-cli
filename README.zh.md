@@ -9,12 +9,13 @@
 
 ## 当前状态
 
-项目仍在迁移中：
+当前状态：
 
 - Phase 1 tools protocol 已可用；
 - Phase 2 无状态 workflow 已可用；
 - 基础 daemon/session 模式已可用于命名 `--session` 工具调用；
-- 部分 core 内部仍通过 transitional adapter 复用原 server 模块。
+- `route` 输出已是 CLI-native：先 `describe`，再 `call`，不需要单独 activation 命令；
+- `src/core` / `src/cli` 不再导入 `src/server` 或 MCP SDK 模块。
 
 ## 使用方式
 
@@ -33,6 +34,7 @@ node dist/cli.mjs tools search "javascript deobfuscation" --top 10 --json
 node dist/cli.mjs tools route "collect scripts from a page and detect obfuscation" --json
 node dist/cli.mjs tools describe detect_obfuscation --json
 node dist/cli.mjs tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
+node dist/cli.mjs tools describe adb_device_list --json  # full-tier 工具，按需加载
 ```
 
 高层 workflow：
@@ -55,6 +57,8 @@ node dist/cli.mjs daemon stop --json
 ## 开发检查
 
 ```bash
+corepack pnpm run lint
+corepack pnpm run lint:md
 corepack pnpm run typecheck
 corepack pnpm test
 corepack pnpm run build

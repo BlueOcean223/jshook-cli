@@ -8,7 +8,7 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 - Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
 - Known domains: 31 generated domain manifests.
 - Core-migrated domains: all 31 generated domain manifests now load from `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
-- Tool registrations: about 459 tools. A lightweight manifest scan counts 459 direct `tool:` registrations.
+- Tool registrations: 459 tools. The generated domain index also emits a build-time tool-to-domain map so full-tier tools can be described or called on demand without loading every domain first.
 - MCP coupling hotspot: `MCPServerContext` remains part of `src/server/**` protocol compatibility and server-facing tests; it must not leak back into `src/core/**` or `src/cli/**`.
 
 ## Risk buckets
@@ -68,7 +68,7 @@ These must not leak into final `src/core/**`:
 
 ## Current transitional core status
 
-`src/core/context.ts` and `src/core/runtime.ts` provide the local CLI runtime facade. It deliberately does **not** start MCP transports. Registry/catalog/schema/validation/event-bus/domain proxy/search/router code now has core-owned implementations. Current boundary check:
+`src/core/context.ts` and `src/core/runtime.ts` provide the local CLI runtime facade. It deliberately does **not** start MCP transports. Registry/catalog/schema/validation/event-bus/domain proxy/search/router code now has core-owned implementations. CLI `route` output is adapted to CLI commands, and `describe` / `call` can lazy-load full-tier domains by tool name. Current boundary check:
 
 ```bash
 rg "@server|@modelcontextprotocol|McpServer" src/core src/cli
@@ -93,4 +93,5 @@ src/cli    -> src/server # not allowed after Phase 0 completion
 
 1. Collapse any remaining duplicate server-side search/router modules into adapters/re-exports once MCP-specific tests are ready to move to core import paths.
 2. Keep `src/server` focused on protocol entry, transport, MCP registration/resources/prompts, and compatibility shims.
-3. Continue hardening stateful daemon/session boundaries for browser, debugger, network, and reverse-engineering workflows.
+3. Continue replacing broad `LocalCoreRuntime` context shims with typed runtime dependencies.
+4. Continue hardening stateful daemon/session boundaries for browser, debugger, network, and reverse-engineering workflows.

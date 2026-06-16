@@ -24,7 +24,7 @@ Always prefer JSON output: add `--json` to every command.
 
 If you do not know the exact command or tool:
 
-1. Route the task:
+1. Route the task. The route result contains CLI commands for `describe` and `call`; do not use MCP-style activation commands.
 
    ```bash
    jshook tools route "<task>" --json
@@ -55,7 +55,7 @@ If you do not know the exact command or tool:
    jshook tools call <tool> --args-file args.json --json
    ```
 
-Do not guess tool arguments. Use `describe` first. Use `route` for multi-step tasks. Use `search` for finding exact tools. Use `list` to browse by domain. Use `call` as the universal execution escape hatch.
+Do not guess tool arguments. Use `describe` first. Use `route` for multi-step tasks. Use `search` for finding exact tools. Use `list` to browse by domain. Use `call` as the universal execution escape hatch. `tools call` automatically loads out-of-profile domains when needed.
 
 For complex arguments (nested JSON or more than about 200 characters), write a temporary JSON file and use `--args-file` instead of `--args` to avoid shell escaping issues.
 

@@ -6,12 +6,13 @@ The goal is to support AI agents and humans that can run shell commands but do n
 
 ## Current status
 
-This repository is in active migration:
+Current status:
 
 - Phase 1 tools protocol is available.
 - Phase 2 stateless workflows are available.
 - Baseline daemon/session mode is available for named `--session` tool calls.
-- Some core internals still use transitional adapters around the original server modules.
+- CLI route output is CLI-native: use `describe`, then `call`; no separate activation command is needed.
+- Core/CLI code no longer imports `src/server` or MCP SDK modules.
 
 ## Usage
 
@@ -30,6 +31,7 @@ node dist/cli.mjs tools search "javascript deobfuscation" --top 10 --json
 node dist/cli.mjs tools route "collect scripts from a page and detect obfuscation" --json
 node dist/cli.mjs tools describe detect_obfuscation --json
 node dist/cli.mjs tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
+node dist/cli.mjs tools describe adb_device_list --json  # full-tier tool, loaded on demand
 ```
 
 High-level workflows:
@@ -52,6 +54,8 @@ node dist/cli.mjs daemon stop --json
 ## Development checks
 
 ```bash
+corepack pnpm run lint
+corepack pnpm run lint:md
 corepack pnpm run typecheck
 corepack pnpm test
 corepack pnpm run build

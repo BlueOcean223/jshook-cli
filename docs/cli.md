@@ -7,7 +7,7 @@ corepack pnpm install
 corepack pnpm run build
 ```
 
-Use the tools protocol for discovery and low-level invocation:
+Use the tools protocol for discovery and low-level invocation. Route output is CLI-native: inspect a schema with `describe`, then invoke with `call`; there is no separate activation command in CLI mode.
 
 ```bash
 node dist/cli.mjs tools list --json
@@ -15,6 +15,7 @@ node dist/cli.mjs tools search "javascript deobfuscation" --top 10 --json
 node dist/cli.mjs tools route "collect scripts from a page and detect obfuscation" --json
 node dist/cli.mjs tools describe detect_obfuscation --json
 node dist/cli.mjs tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
+node dist/cli.mjs tools describe adb_device_list --json  # full-tier tool, loaded on demand
 ```
 
 Use high-level stateless workflows when they match the task:
@@ -50,4 +51,4 @@ Most usage should pass options on the command line. Environment variables are ma
 - `JSHOOK_DAEMON_STATE_DIR` to override the daemon pid/port/token state directory.
 - `JSHOOK_DAEMON_SESSION_TTL_MS` and `JSHOOK_DAEMON_MAX_SESSIONS` for session cleanup tuning.
 
-Some transitional internals still accept legacy `MCP_*` names for artifact paths and plugin settings. Prefer CLI flags where available; these names should be normalized during core extraction.
+Some legacy environment variable names are still accepted for artifact paths and plugin settings. Prefer CLI flags where available; these names should be normalized as the CLI configuration surface matures.
