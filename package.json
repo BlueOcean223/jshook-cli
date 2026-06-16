@@ -17,6 +17,7 @@
   "license": "AGPL-3.0-only",
   "files": [
     "dist/",
+    "docs/README.md",
     "docs/cli.md",
     "docs/daemon.md",
     "docs/release-checklist.md",

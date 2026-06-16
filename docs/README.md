@@ -7,5 +7,6 @@ The CLI project keeps only docs that are relevant to the current migration and c
 ## Documents
 
 - [CLI usage](./cli.md)
+- [Daemon usage](./daemon.md)
+- [Release checklist](./release-checklist.md)
 - [Roadmap](./roadmap.md)
-- [Core extraction inventory](./development/core-extraction-inventory.md)
