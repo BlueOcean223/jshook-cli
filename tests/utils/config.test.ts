@@ -24,6 +24,8 @@ describe('config utilities', () => {
     vi.restoreAllMocks();
     process.env = { ...originalEnv };
     dotenvMock.config.mockClear();
+    delete process.env.JSHOOK_SERVER_NAME;
+    delete process.env.JSHOOK_SERVER_VERSION;
     delete process.env.MCP_SERVER_NAME;
     delete process.env.MCP_SERVER_VERSION;
     delete process.env.PUPPETEER_HEADLESS;
@@ -92,7 +94,17 @@ describe('config utilities', () => {
     expect(config.search.intentToolBoostRules.length).toBeGreaterThan(0);
   });
 
-  it('reads MCP server metadata from environment', async () => {
+  it('reads runtime server metadata from JSHOOK environment variables', async () => {
+    process.env.JSHOOK_SERVER_NAME = 'custom-server';
+    process.env.JSHOOK_SERVER_VERSION = '9.9.9';
+
+    const { getConfig } = await import('@utils/config');
+    const config = getConfig();
+    expect(config.mcp.name).toBe('custom-server');
+    expect(config.mcp.version).toBe('9.9.9');
+  });
+
+  it('falls back to legacy MCP server metadata environment variables', async () => {
     process.env.MCP_SERVER_NAME = 'custom-server';
     process.env.MCP_SERVER_VERSION = '9.9.9';
 
@@ -100,6 +112,18 @@ describe('config utilities', () => {
     const config = getConfig();
     expect(config.mcp.name).toBe('custom-server');
     expect(config.mcp.version).toBe('9.9.9');
+  });
+
+  it('prefers JSHOOK server metadata over legacy MCP environment variables', async () => {
+    process.env.JSHOOK_SERVER_NAME = 'jshook-server';
+    process.env.JSHOOK_SERVER_VERSION = '2.0.0';
+    process.env.MCP_SERVER_NAME = 'legacy-server';
+    process.env.MCP_SERVER_VERSION = '1.0.0';
+
+    const { getConfig } = await import('@utils/config');
+    const config = getConfig();
+    expect(config.mcp.name).toBe('jshook-server');
+    expect(config.mcp.version).toBe('2.0.0');
   });
 
   it('reads reverse-engineering runtime limits from environment', async () => {

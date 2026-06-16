@@ -188,7 +188,9 @@ const ConfigSchema = z.object({
   CHROME_PATH: z.string().optional(),
   BROWSER_EXECUTABLE_PATH: z.string().optional(),
 
-  // MCP
+  // Runtime metadata (JSHOOK_* preferred; MCP_* retained as legacy fallback)
+  JSHOOK_SERVER_NAME: z.string().optional(),
+  JSHOOK_SERVER_VERSION: z.string().optional(),
   MCP_SERVER_NAME: z.string().optional().default(CONFIG_DEFAULTS.mcp.name),
   MCP_SERVER_VERSION: z.string().optional().default(CONFIG_DEFAULTS.mcp.version),
 
@@ -514,6 +516,20 @@ function stringEnv(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function firstStringEnv(
+  env: Record<string, unknown>,
+  keys: readonly string[],
+  fallback: string,
+): string {
+  for (const key of keys) {
+    const value = env[key];
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+  }
+  return fallback;
+}
+
 function coerceBooleanEnv(value: unknown, fallback: boolean): boolean {
   if (typeof value === 'boolean') {
     return value;
@@ -808,8 +824,16 @@ export function getConfig(): Config {
       executablePath: configuredExecutablePath?.trim() || undefined,
     },
     mcp: {
-      name: (env.MCP_SERVER_NAME as string) || CONFIG_DEFAULTS.mcp.name,
-      version: (env.MCP_SERVER_VERSION as string) || CONFIG_DEFAULTS.mcp.version,
+      name: firstStringEnv(
+        env,
+        ['JSHOOK_SERVER_NAME', 'MCP_SERVER_NAME'],
+        CONFIG_DEFAULTS.mcp.name,
+      ),
+      version: firstStringEnv(
+        env,
+        ['JSHOOK_SERVER_VERSION', 'MCP_SERVER_VERSION'],
+        CONFIG_DEFAULTS.mcp.version,
+      ),
     },
     cache: {
       enabled: coerceBooleanEnv(env.ENABLE_CACHE, CONFIG_DEFAULTS.cache.enabled),
