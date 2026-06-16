@@ -99,12 +99,12 @@ vi.mock('@utils/logger', () => ({
   logger: mocks.logger,
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: mocks.builtinTools,
   getToolDomain: (name: string) => mocks.domainMap.get(name) ?? null,
 }));
 
-vi.mock('@server/MCPServer.search.helpers', () => ({
+vi.mock('@core/search/runtime', () => ({
   getActiveToolNames: (ctx: any) =>
     new Set<string>([
       ...ctx.selectedTools.map((candidate: { name: string }) => candidate.name),

@@ -47,11 +47,11 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('@utils/logger', () => ({ logger: mocks.logger }));
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   allTools: mocks.builtinTools,
   getToolDomain: (name: string) => mocks.domainMap.get(name) ?? null,
 }));
-vi.mock('@server/MCPServer.search.helpers', () => ({
+vi.mock('@core/search/runtime', () => ({
   getActiveToolNames: (ctx: any) =>
     new Set<string>([
       ...ctx.selectedTools.map((tool: { name: string }) => tool.name),
@@ -102,7 +102,7 @@ function createCtx(overrides: Record<string, unknown> = {}) {
 
 async function importFreshIntentModule(manifests: Array<Record<string, unknown>>) {
   vi.resetModules();
-  vi.doMock('@server/registry/index', () => ({
+  vi.doMock('@core/tools/registry', () => ({
     getAllManifests: () => manifests,
   }));
   return import('@server/ToolRouter.intent');
@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.doUnmock('@server/registry/index');
+  vi.doUnmock('@core/tools/registry');
 });
 
 describe('ToolRouter coverage additions', () => {

@@ -7,7 +7,7 @@ import { getEffectivePrerequisites } from '@server/ToolRouter.policy';
 
 // We need to reset the internal cache between tests
 // The module caches prerequisites lazily
-vi.mock('@server/registry/index', () => ({
+vi.mock('@core/tools/registry', () => ({
   getAllManifests: vi.fn(() => [
     {
       kind: 'domain-manifest',
