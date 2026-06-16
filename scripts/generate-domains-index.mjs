@@ -64,6 +64,53 @@ function extractAllStringArrays(searchSource, propName) {
   return values;
 }
 
+function extractToolNamesFromSource(source) {
+  const names = new Set();
+  const patterns = [
+    /tool\s*:\s*(?:t|toolByName)\(\s*['"`]([^'"`]+)['"`]/g,
+    /tool\s*:\s*['"`]([^'"`]+)['"`]/g,
+  ];
+
+  for (const re of patterns) {
+    for (const match of source.matchAll(re)) {
+      if (match[1]) names.add(match[1]);
+    }
+  }
+
+  return [...names].sort();
+}
+
+function extractToolNamesFromDefinitionsSource(source) {
+  const names = new Set();
+  const patterns = [
+    /\btool\(\s*['"`]([^'"`]+)['"`]/g,
+    /\bname\s*:\s*['"`]([^'"`]+)['"`]/g,
+  ];
+
+  for (const re of patterns) {
+    for (const match of source.matchAll(re)) {
+      if (match[1]) names.add(match[1]);
+    }
+  }
+
+  return [...names].sort();
+}
+
+async function extractFallbackToolNamesFromDefinitions(domainDir) {
+  const entries = await fs.readdir(domainDir, { withFileTypes: true }).catch(() => []);
+  const names = new Set();
+
+  for (const entry of entries) {
+    if (!entry.isFile() || !/^definitions.*\.ts$/.test(entry.name)) continue;
+    const source = await fs.readFile(path.join(domainDir, entry.name), 'utf-8').catch(() => '');
+    for (const name of extractToolNamesFromDefinitionsSource(source)) {
+      names.add(name);
+    }
+  }
+
+  return [...names].sort();
+}
+
 function formatLoaderEntry(e) {
   const profilesStr = e.profiles.map((p) => `'${p}'`).join(', ');
   const secondaryStr = e.secondaryDepKeys.map((k) => `'${k}'`).join(', ');
@@ -181,6 +228,11 @@ async function main() {
     const registrationProfiles = extractAllStringArrays(manifestSource, 'profiles');
     const profiles = [...new Set([...manifestProfiles, ...registrationProfiles])];
     const secondaryDepKeys = extractStringArray(manifestSource, 'secondaryDepKeys', source);
+    const directToolNames = extractToolNamesFromSource(source);
+    const toolNames =
+      directToolNames.length > 0
+        ? directToolNames
+        : await extractFallbackToolNamesFromDefinitions(path.join(sourceInfo.rootDir, domain));
 
     loaderEntries.push({
       directory: domain,
@@ -189,6 +241,7 @@ async function main() {
       profiles: profiles.length > 0 ? profiles : ['full'],
       secondaryDepKeys,
       sourceRoot: sourceInfo.sourceRoot,
+      toolNames,
     });
   }
 
@@ -201,8 +254,13 @@ async function main() {
       `  ${formatObjectKey(e.domain)}: [${e.profiles.map((p) => `'${p}'`).join(', ')}],`,
   );
   const metaExport = `\n/** Domains included in each profile tier (derived at build time from manifest sources). */\nexport const DOMAIN_PROFILE_MAP: Readonly<Record<string, readonly string[]>> = {\n${metaLines.join('\n')}\n};\n`;
+  const toolDomainLines = loaderEntries
+    .flatMap((entry) => entry.toolNames.map((toolName) => [toolName, entry.domain]))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([toolName, domain]) => `  ${formatObjectKey(toolName)}: '${domain}',`);
+  const toolDomainExport = `\n/** Build-time tool to domain map used before lazy manifests are loaded. */\nexport const TOOL_DOMAIN_MAP: Readonly<Record<string, string>> = {\n${toolDomainLines.join('\n')}\n};\n`;
 
-  await fs.writeFile(OUT_FILE, content + metaExport, 'utf-8');
+  await fs.writeFile(OUT_FILE, content + metaExport + toolDomainExport, 'utf-8');
   console.log(`[generate-domains-index] Generated registry with ${domains.length} domains.`);
 }
 

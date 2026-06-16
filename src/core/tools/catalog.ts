@@ -9,6 +9,7 @@ import {
   getAllRegistrations,
   getRegistrationByName,
 } from './registry';
+import { TOOL_DOMAIN_MAP } from './generated-domains.js';
 import type { ToolProfileId } from './types';
 
 // Re-export ToolDomain as string for backward compatibility.
@@ -27,9 +28,11 @@ function getToolGroups(): Record<string, CoreTool[]> {
   return toolGroups;
 }
 
-/** Invalidate the toolGroups cache when new domains are registered at runtime. */
+/** Invalidate catalog caches when new domains are registered at runtime. */
 export function clearToolGroupsCache(): void {
   toolGroups = null;
+  toolDomainByName = null;
+  allToolsCache = null;
 }
 
 function getToolDomainByName(): ReadonlyMap<string, string> {
@@ -109,7 +112,7 @@ export function getToolsForProfile(profile: ToolProfile): CoreTool[] {
 }
 
 export function getToolDomain(toolName: string): string | null {
-  return getToolDomainByName().get(toolName) ?? null;
+  return getToolDomainByName().get(toolName) ?? TOOL_DOMAIN_MAP[toolName] ?? null;
 }
 
 export function getProfileDomains(profile: ToolProfile): string[] {

@@ -275,6 +275,13 @@ export class LocalCoreRuntime implements CoreContext {
     return toToolSummary(registration.tool);
   }
 
+  async describeToolAsync(name: string): Promise<CoreToolSummary | null> {
+    const canonicalName = normalizeToolName(name);
+    const registration = await this.ensureToolRegistration(canonicalName);
+    if (!registration) return null;
+    return toToolSummary(registration.tool);
+  }
+
   async searchTools(query: string, options: { top?: number } = {}): Promise<unknown[]> {
     const engine = await getSearchEngine(this.ctx as never);
     const results = await engine.search(
@@ -308,9 +315,8 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async invokeTool(name: string, args: Record<string, unknown>): Promise<ToolInvocationResult> {
-    await ensureAllDomainsLoaded();
     const canonicalName = normalizeToolName(name);
-    const registration = getRegistrationByName(canonicalName);
+    const registration = await this.ensureToolRegistration(canonicalName);
     if (!registration) {
       throw new Error(`Tool not found: ${canonicalName}`);
     }
@@ -348,6 +354,21 @@ export class LocalCoreRuntime implements CoreContext {
       | { dispose?: () => void }
       | undefined;
     scheduler?.dispose?.();
+  }
+
+  private async ensureToolRegistration(canonicalName: string) {
+    let registration = getRegistrationByName(canonicalName);
+    if (registration) return registration;
+
+    const domain = getToolDomain(canonicalName);
+    if (domain) {
+      await ensureDomainLoaded(domain);
+      registration = getRegistrationByName(canonicalName);
+      if (registration) return registration;
+    }
+
+    await ensureAllDomainsLoaded();
+    return getRegistrationByName(canonicalName);
   }
 
   private createContext(): Record<string, any> {
@@ -472,13 +493,6 @@ export class LocalCoreRuntime implements CoreContext {
     this.ctx.setDomainInstance('activeToolArgs', args);
     try {
       const response = await this.ctx.router.execute(name, args);
-      try {
-        const engine = await getSearchEngine(this.ctx as never);
-        engine.recordToolCallFeedback(name, '');
-        engine.associateLastSearch(name);
-      } catch {
-        // Search feedback improves daemon/session ranking but must not affect tool calls.
-      }
       try {
         this.ctx.tokenBudget.recordToolCall(name, args, response);
       } catch {

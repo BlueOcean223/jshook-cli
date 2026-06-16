@@ -23,6 +23,7 @@ export interface CoreContext {
   logger: CoreLogger;
   listTools(options?: { domain?: string; profile?: ToolProfile }): CoreToolSummary[];
   describeTool(name: string): CoreToolSummary | null;
+  describeToolAsync(name: string): Promise<CoreToolSummary | null>;
   searchTools(query: string, options?: { top?: number }): Promise<unknown[]>;
   routeTools(
     task: string,

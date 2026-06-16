@@ -29,9 +29,14 @@ export function validateToolArgsAgainstSchema(
     return z.object(shape).parse(args) as Record<string, unknown>;
   } catch (error) {
     if (error instanceof ZodError) {
-      throw new Error(`Invalid arguments for "${toolName}": ${normalizeMessage(error)}`, {
-        cause: error,
-      });
+      const validationError = new Error(
+        `Invalid arguments for "${toolName}": ${normalizeMessage(error)}`,
+        { cause: error },
+      ) as Error & { code: string; details?: unknown; hint?: string };
+      validationError.code = 'VALIDATION';
+      validationError.details = { issues: error.issues };
+      validationError.hint = `Run: jshook tools describe ${toolName} --json`;
+      throw validationError;
     }
     throw error;
   }

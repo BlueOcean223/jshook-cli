@@ -113,7 +113,7 @@ async function executeOperation(
         preferredDomain: operation.preferredDomain,
       });
     case 'tools.describe': {
-      const described = session.runtime.describeTool(operation.tool);
+      const described = await session.runtime.describeToolAsync(operation.tool);
       if (!described) throw new Error(`Tool not found: ${operation.tool}`);
       return described;
     }

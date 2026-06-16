@@ -4,6 +4,7 @@
  * Every domain under domains/STAR/manifest.ts exports a default DomainManifest.
  * The registry discovers and aggregates them at startup - no manual imports needed.
  */
+import type { CoreDomainContext } from '@core/domains/shared/context';
 import type { CoreTool, ToolArgs, ToolProfileId } from './types';
 export type { ToolProfileId } from './types';
 
@@ -61,9 +62,9 @@ export interface DomainManifest<
   readonly registrations: readonly ToolRegistration[];
 
   // Lazy factory - called once (via Proxy) to create the domain handler.
-  // The returned object is cached by the domain proxy in MCPServer.
+  // The returned object is cached by the domain proxy/runtime.
   // Supports async factories for dynamic imports (e.g., native koffi modules).
-  readonly ensure: (ctx: any) => THandler | Promise<THandler>;
+  readonly ensure: (ctx: CoreDomainContext) => THandler | Promise<THandler>;
 
   // ── Optional routing metadata (used by ToolRouter) ──
 

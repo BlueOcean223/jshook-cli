@@ -174,7 +174,7 @@ async function listRuntimeTools(
 async function describeRuntimeTool(runtime: CliRuntime, tool: string) {
   return isDaemonSessionRuntime(runtime)
     ? runtime.describeToolAsync(tool)
-    : runtime.describeTool(tool);
+    : runtime.describeToolAsync(tool);
 }
 
 function parseTop(value: string | undefined): number {
@@ -186,6 +186,100 @@ function parseTop(value: string | undefined): number {
     });
   }
   return parsed;
+}
+
+function cliToolArg(value: string): string {
+  return /^[A-Za-z0-9_.:-]+$/.test(value) ? value : JSON.stringify(value);
+}
+
+function cliDescribeCommand(toolName: string): string {
+  return `jshook tools describe ${cliToolArg(toolName)} --json`;
+}
+
+function cliCallCommand(toolName: string): string {
+  return `jshook tools call ${cliToolArg(toolName)} --args-file args.json --json`;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function writeAutoActivationNotice(result: unknown): void {
+  const record = asRecord(result);
+  if (record?.wasAutoActivated !== true) return;
+  const tool = typeof record.tool === 'string' ? record.tool : 'unknown tool';
+  const domain = typeof record.domain === 'string' ? record.domain : 'unknown domain';
+  process.stderr.write(`INFO: auto-activated domain ${domain} for ${tool}\n`);
+}
+
+function adaptRouteForCli(task: string, response: unknown): unknown {
+  const route = asRecord(response);
+  if (!route) return response;
+
+  const rawRecommendations = Array.isArray(route.recommendations) ? route.recommendations : [];
+  const recommendations = rawRecommendations.map((item) => {
+    const recommendation = asRecord(item);
+    const toolName = typeof recommendation?.name === 'string' ? recommendation.name : undefined;
+    if (!recommendation || !toolName) return item;
+
+    const adapted: Record<string, unknown> = { ...recommendation };
+    delete adapted.activationCommand;
+    adapted.describeCommand = cliDescribeCommand(toolName);
+    adapted.callCommand = cliCallCommand(toolName);
+    return adapted;
+  });
+
+  const plannedToolNames = new Set<string>();
+  const rawNextActions = Array.isArray(route.nextActions) ? route.nextActions : [];
+  for (const item of rawNextActions) {
+    const action = asRecord(item);
+    if (action?.action !== 'call' || typeof action.toolName !== 'string') continue;
+    plannedToolNames.add(action.toolName);
+  }
+  if (plannedToolNames.size === 0) {
+    for (const item of recommendations.slice(0, 3)) {
+      const recommendation = asRecord(item);
+      if (typeof recommendation?.name === 'string') plannedToolNames.add(recommendation.name);
+    }
+  }
+
+  const nextActions: Array<Record<string, unknown>> = [];
+  const firstTool = plannedToolNames.values().next().value as string | undefined;
+  if (firstTool) {
+    nextActions.push({
+      step: 1,
+      action: 'describe',
+      toolName: firstTool,
+      command: cliDescribeCommand(firstTool),
+      description: `Inspect ${firstTool} schema before preparing args.`,
+    });
+  }
+
+  let step = nextActions.length + 1;
+  for (const toolName of plannedToolNames) {
+    const originalCallAction = rawNextActions
+      .map(asRecord)
+      .find((action) => action?.action === 'call' && action.toolName === toolName);
+    nextActions.push({
+      step: step++,
+      action: 'call',
+      toolName,
+      command: cliCallCommand(toolName),
+      exampleArgs: originalCallAction?.exampleArgs,
+      description: `Call ${toolName}; tools call auto-activates its domain when needed.`,
+    });
+  }
+
+  return {
+    ...route,
+    task,
+    recommendations,
+    nextActions,
+    cliNote:
+      'CLI does not require a separate activation step. Use describe first, then tools call; out-of-profile domains are activated on demand.',
+  };
 }
 
 function registerToolsCommands(program: Command): void {
@@ -222,7 +316,10 @@ function registerToolsCommands(program: Command): void {
       .option('--top <n>', 'maximum recommendations', '5'),
   ).action(async (task: string, options: ToolsSearchOptions, command: Command) => {
     await runWithRuntime('tools route', command, options, async (runtime) =>
-      runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+      adaptRouteForCli(
+        task,
+        await runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+      ),
     );
   });
 
@@ -250,7 +347,9 @@ function registerToolsCommands(program: Command): void {
   ).action(async (tool: string, options: ToolsCallOptions, command: Command) => {
     await runWithRuntime('tools call', command, options, async (runtime) => {
       const args = await readJsonArgs(options);
-      return runtime.invokeTool(tool, args);
+      const result = await runtime.invokeTool(tool, args);
+      writeAutoActivationNotice(result);
+      return result;
     });
   });
 }
@@ -353,7 +452,10 @@ function registerAliases(program: Command): void {
       .option('--top <n>', 'maximum recommendations', '5'),
   ).action(async (task: string, options: ToolsSearchOptions, command: Command) => {
     await runWithRuntime('tools route', command, options, async (runtime) =>
-      runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+      adaptRouteForCli(
+        task,
+        await runtime.routeTools(task, { maxRecommendations: parseTop(options.top) }),
+      ),
     );
   });
 
@@ -384,7 +486,9 @@ function registerAliases(program: Command): void {
   ).action(async (tool: string, options: ToolsCallOptions, command: Command) => {
     await runWithRuntime('tools call', command, options, async (runtime) => {
       const args = await readJsonArgs(options);
-      return runtime.invokeTool(tool, args);
+      const result = await runtime.invokeTool(tool, args);
+      writeAutoActivationNotice(result);
+      return result;
     });
   });
 }
