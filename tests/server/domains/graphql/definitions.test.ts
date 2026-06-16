@@ -6,7 +6,7 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { graphqlTools } from '@server/domains/graphql/definitions';
+import { graphqlTools } from '@core/domains/graphql/definitions';
 
 describe('graphql definitions', () => {
   describe('tool array structure', () => {
@@ -196,28 +196,28 @@ describe('graphql definitions', () => {
 
 describe('graphql barrel/re-export chain', () => {
   it('handlers.ts re-exports GraphQLToolHandlers', async () => {
-    const handlers = await import('@server/domains/graphql/handlers');
+    const handlers = await import('@core/domains/graphql/handlers');
     expect(handlers.GraphQLToolHandlers).toBeDefined();
     expect(typeof handlers.GraphQLToolHandlers).toBe('function');
   });
 
   it('index.ts re-exports graphqlTools and GraphQLToolHandlers', async () => {
-    const indexModule = await import('@server/domains/graphql/index');
+    const indexModule = await import('@core/domains/graphql/index');
     expect(indexModule.graphqlTools).toBeDefined();
     expect(indexModule.GraphQLToolHandlers).toBeDefined();
     expect(Array.isArray(indexModule.graphqlTools)).toBe(true);
   });
 
   it('GraphQLToolHandlers from handlers.ts is the same class as from index.ts', async () => {
-    const fromHandlers = await import('@server/domains/graphql/handlers');
-    const fromIndex = await import('@server/domains/graphql/index');
+    const fromHandlers = await import('@core/domains/graphql/handlers');
+    const fromIndex = await import('@core/domains/graphql/index');
     expect(fromHandlers.GraphQLToolHandlers).toBe(fromIndex.GraphQLToolHandlers);
   });
 });
 
 describe('graphql manifest', () => {
   it('exports a valid domain manifest', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     expect(manifest).toBeDefined();
@@ -228,14 +228,14 @@ describe('graphql manifest', () => {
   });
 
   it('includes workflow and full profiles', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     expect(manifest.profiles).toEqual(['workflow', 'full']);
   });
 
   it('has registrations for all 6 tools', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     expect(manifest.registrations).toHaveLength(6);
@@ -249,7 +249,7 @@ describe('graphql manifest', () => {
   });
 
   it('all registrations have domain set to graphql', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     for (const reg of manifest.registrations) {
@@ -258,7 +258,7 @@ describe('graphql manifest', () => {
   });
 
   it('all registrations have a bind function', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     for (const reg of manifest.registrations) {
@@ -267,7 +267,7 @@ describe('graphql manifest', () => {
   });
 
   it('ensure function creates handlers when called', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     const ctx: any = {
@@ -282,7 +282,7 @@ describe('graphql manifest', () => {
   });
 
   it('ensure function reuses existing handlers', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     const ctx: any = {
@@ -296,7 +296,7 @@ describe('graphql manifest', () => {
   });
 
   it('ensure function reuses existing collector', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     const existingCollector = { existing: true };

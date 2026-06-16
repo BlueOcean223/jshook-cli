@@ -102,7 +102,7 @@ vi.mock('@core/domains/encoding/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/graphql/index', () => ({
+vi.mock('@core/domains/graphql/index', () => ({
   GraphQLToolHandlers: function () {
     return { _mock: 'GraphQLToolHandlers' };
   },
@@ -183,7 +183,7 @@ import analysisManifest from '@core/domains/analysis/manifest';
 import browserManifest from '@core/domains/browser/manifest';
 import debuggerManifest from '@core/domains/debugger/manifest';
 import encodingManifest from '@core/domains/encoding/manifest';
-import graphqlManifest from '@server/domains/graphql/manifest';
+import graphqlManifest from '@core/domains/graphql/manifest';
 import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@core/domains/network/manifest';

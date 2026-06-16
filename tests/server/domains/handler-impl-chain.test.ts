@@ -140,7 +140,7 @@ vi.mock('@utils/outputPaths', () => ({ resolveOutputDirectory: vi.fn() }));
 vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/graphql/handlers.impl', () => ({
+vi.mock('@core/domains/graphql/handlers.impl', () => ({
   GraphQLToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/network/handlers.impl.core.runtime.intercept', () => ({
@@ -196,8 +196,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── graphql: handlers.ts -> handlers.impl.ts ──
   describe('graphql', () => {
     it('handlers.ts exports the same GraphQLToolHandlers as handlers.impl.ts', async () => {
-      const handlers = await import('@server/domains/graphql/handlers');
-      const impl = await import('@server/domains/graphql/handlers.impl');
+      const handlers = await import('@core/domains/graphql/handlers');
+      const impl = await import('@core/domains/graphql/handlers.impl');
       expect(handlers.GraphQLToolHandlers).toBeDefined();
       expect(handlers.GraphQLToolHandlers).toBe(impl.GraphQLToolHandlers);
     });

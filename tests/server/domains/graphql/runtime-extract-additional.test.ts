@@ -11,7 +11,7 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersExtract } from '@server/domains/graphql/handlers.impl.core.runtime.extract';
+import { GraphQLToolHandlersExtract } from '@core/domains/graphql/handlers.impl.core.runtime.extract';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 interface ExtractQueriesResponse {

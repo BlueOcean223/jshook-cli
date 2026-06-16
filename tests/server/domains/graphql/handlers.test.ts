@@ -7,7 +7,7 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlers } from '@server/domains/graphql/handlers';
+import { GraphQLToolHandlers } from '@core/domains/graphql/handlers';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('GraphQLToolHandlers', () => {

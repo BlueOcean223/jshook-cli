@@ -327,7 +327,7 @@ export class MCPServer implements MCPServerContext {
   declare antidebugHandlers:
     | import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers
     | undefined;
-  declare graphqlHandlers: import('@server/domains/graphql/index').GraphQLToolHandlers | undefined;
+  declare graphqlHandlers: import('@core/domains/graphql/index').GraphQLToolHandlers | undefined;
   declare platformHandlers:
     | import('@server/domains/platform/index').PlatformToolHandlers
     | undefined;

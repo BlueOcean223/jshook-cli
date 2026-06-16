@@ -19,8 +19,8 @@ import {
   parseMatchType,
   generateRuleId,
   findMatchingRule,
-} from '@server/domains/graphql/handlers/shared';
-import type { ScriptReplaceRule } from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+} from '@core/domains/graphql/handlers/shared';
+import type { ScriptReplaceRule } from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 import { TEST_FTP_URLS, TEST_HTTP_URLS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 /**

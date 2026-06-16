@@ -7,8 +7,8 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersIntrospection } from '@server/domains/graphql/handlers.impl.core.runtime.introspection';
-import type { BrowserFetchResult } from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+import { GraphQLToolHandlersIntrospection } from '@core/domains/graphql/handlers.impl.core.runtime.introspection';
+import type { BrowserFetchResult } from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 import { TEST_FTP_URLS, TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('GraphQLToolHandlersIntrospection', () => {

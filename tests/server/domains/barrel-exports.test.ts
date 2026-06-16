@@ -246,7 +246,7 @@ vi.mock('@core/domains/browser/handlers/camoufox-flow', () => ({
 vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/graphql/handlers.impl.core.runtime', () => ({
   GraphQLToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/network/handlers.impl.core.runtime', () => ({
@@ -328,7 +328,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('graphql/index.ts', () => {
     it('exports graphqlTools and GraphQLToolHandlers', async () => {
-      const mod = await import('@server/domains/graphql/index');
+      const mod = await import('@core/domains/graphql/index');
       expect(mod.graphqlTools).toBeDefined();
       expect(Array.isArray(mod.graphqlTools)).toBe(true);
       expect(mod.GraphQLToolHandlers).toBeDefined();

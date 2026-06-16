@@ -7,9 +7,9 @@ vi.mock('@core/domains/network/replay', () => ({
 }));
 
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
-import { GraphQLToolHandlers } from '@server/domains/graphql/handlers';
-import { graphqlTools } from '@server/domains/graphql/definitions';
-import manifest from '@server/domains/graphql/manifest';
+import { GraphQLToolHandlers } from '@core/domains/graphql/handlers';
+import { graphqlTools } from '@core/domains/graphql/definitions';
+import manifest from '@core/domains/graphql/manifest';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('graphql_enum_schema', () => {

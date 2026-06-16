@@ -66,7 +66,7 @@ vi.mock('@core/domains/encoding/index', () => ({
   EncodingToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/graphql/index', () => ({
+vi.mock('@core/domains/graphql/index', () => ({
   GraphQLToolHandlers: vi.fn(),
 }));
 

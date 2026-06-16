@@ -166,7 +166,7 @@ export interface DomainInstances {
   streamingHandlers?: import('@core/domains/streaming/index').StreamingToolHandlers;
   encodingHandlers?: import('@core/domains/encoding/index').EncodingToolHandlers;
   antidebugHandlers?: import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers;
-  graphqlHandlers?: import('@server/domains/graphql/index').GraphQLToolHandlers;
+  graphqlHandlers?: import('@core/domains/graphql/index').GraphQLToolHandlers;
   platformHandlers?: import('@server/domains/platform/index').PlatformToolHandlers;
   sourcemapHandlers?: import('@core/domains/sourcemap/index').SourcemapToolHandlers;
   transformHandlers?: import('@core/domains/transform/index').TransformToolHandlers;

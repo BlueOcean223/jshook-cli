@@ -17,9 +17,9 @@ describe('server/domains/graphql exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'graphql',
       definitionExportNames: ['graphqlTools'],
-      loadDefinitions: () => import('@server/domains/graphql/definitions'),
+      loadDefinitions: () => import('@core/domains/graphql/definitions'),
       getToolArrays: (module) => [module.graphqlTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/graphql/manifest'),
+      loadManifest: () => import('@core/domains/graphql/manifest'),
     });
   });
 });

@@ -7,8 +7,8 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersExtract } from '@server/domains/graphql/handlers.impl.core.runtime.extract';
-import type { ExtractedGraphQLQuery } from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+import { GraphQLToolHandlersExtract } from '@core/domains/graphql/handlers.impl.core.runtime.extract';
+import type { ExtractedGraphQLQuery } from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 import { TEST_URLS, TEST_WS_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('GraphQLToolHandlersExtract - edge cases', () => {

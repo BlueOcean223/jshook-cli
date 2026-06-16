@@ -11,9 +11,9 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersIntrospection } from '@server/domains/graphql/handlers.impl.core.runtime.introspection';
-import { GraphQLToolHandlersRuntime } from '@server/domains/graphql/handlers.impl.core.runtime.replay';
-import { GraphQLToolHandlersScriptReplace } from '@server/domains/graphql/handlers.impl.core.runtime.script-replace';
+import { GraphQLToolHandlersIntrospection } from '@core/domains/graphql/handlers.impl.core.runtime.introspection';
+import { GraphQLToolHandlersRuntime } from '@core/domains/graphql/handlers.impl.core.runtime.replay';
+import { GraphQLToolHandlersScriptReplace } from '@core/domains/graphql/handlers.impl.core.runtime.script-replace';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 interface IntrospectResponse {
@@ -591,7 +591,7 @@ describe('GraphQLToolHandlersScriptReplace - additional coverage', () => {
 // ---------------------------------------------------------------------------
 describe('graphql manifest bind functions', () => {
   it('bind functions invoke the correct handler methods', async () => {
-    const manifestModule = await import('@server/domains/graphql/manifest');
+    const manifestModule = await import('@core/domains/graphql/manifest');
     const manifest = manifestModule.default;
 
     // Create a mock context that ensure() will populate

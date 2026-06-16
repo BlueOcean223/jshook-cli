@@ -7,7 +7,7 @@ import {
   GRAPHQL_MAX_GRAPH_NODES,
   GRAPHQL_MAX_GRAPH_EDGES,
   INTROSPECTION_QUERY,
-} from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+} from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 
 import type {
   ScriptMatchType,
@@ -18,7 +18,7 @@ import type {
   CallGraphEdge,
   BrowserFetchResult,
   ExtractedGraphQLQuery,
-} from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+} from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('GraphQL runtime shared constants', () => {

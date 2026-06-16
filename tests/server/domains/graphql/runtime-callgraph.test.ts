@@ -7,11 +7,11 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersCallGraph } from '@server/domains/graphql/handlers.impl.core.runtime.callgraph';
+import { GraphQLToolHandlersCallGraph } from '@core/domains/graphql/handlers.impl.core.runtime.callgraph';
 import type {
   CallGraphNode,
   CallGraphEdge,
-} from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+} from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 
 describe('GraphQLToolHandlersCallGraph', () => {
   const page = {

@@ -11,8 +11,8 @@ vi.mock('@core/domains/network/replay', () => ({
   isSsrfTarget: vi.fn(async () => isSsrfTargetMock()),
 }));
 
-import { GraphQLToolHandlersCallGraph } from '@server/domains/graphql/handlers.impl.core.runtime.callgraph';
-import type { CallGraphEdge } from '@server/domains/graphql/handlers.impl.core.runtime.shared';
+import { GraphQLToolHandlersCallGraph } from '@core/domains/graphql/handlers.impl.core.runtime.callgraph';
+import type { CallGraphEdge } from '@core/domains/graphql/handlers.impl.core.runtime.shared';
 
 interface CallGraphResponse {
   success: boolean;

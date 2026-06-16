@@ -296,7 +296,7 @@ vi.mock('@core/domains/browser/handlers/camoufox-flow', () => ({
 vi.mock('@core/domains/encoding/handlers.impl.core.runtime', () => ({
   EncodingToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/graphql/handlers.impl.core.runtime', () => ({
   GraphQLToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/network/handlers.impl.core.runtime', () => ({
@@ -344,7 +344,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
   const pureHandlerModuleLoaders = {
     analysis: () => import('@core/domains/analysis/handlers'),
     encoding: () => import('@core/domains/encoding/handlers'),
-    graphql: () => import('@server/domains/graphql/handlers'),
+    graphql: () => import('@core/domains/graphql/handlers'),
     network: () => import('@core/domains/network/handlers'),
     process: () => import('@core/domains/process/handlers'),
     sourcemap: () => import('@core/domains/sourcemap/handlers'),
