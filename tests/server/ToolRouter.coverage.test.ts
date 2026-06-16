@@ -187,7 +187,7 @@ describe('ToolRouter coverage additions', () => {
     });
 
     expect(buildCallToolCommand('custom_tool', schema)).toBe(
-      'call_tool({ name: "custom_tool", args: {"enumFallback":"<enumFallback>","copiedDefault":{"nested":true},"requiredArray":[],"requiredObject":{}} })',
+      'jshook tools call custom_tool --args-file args.json --json',
     );
   });
 

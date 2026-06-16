@@ -4,22 +4,68 @@
 import { asTextResponse } from '@server/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
-import { buildCallToolCommand, routeToolRequest, describeTool } from '@server/ToolRouter';
+import { routeToolRequest, describeTool, generateExampleArgs } from '@server/ToolRouter';
 import type { RouterResponse } from '@server/ToolRouter';
 import { activateToolNames } from '@server/MCPServer.search.handlers.activate';
 import { handleActivateDomain } from '@server/MCPServer.search.handlers.domain';
 import { getSearchEngine } from '@server/MCPServer.search.helpers';
 import { ACTIVATION_TTL_MINUTES } from '@src/constants';
 
-function populateCallCommands(response: RouterResponse): RouterResponse {
+function buildMcpCallToolCommand(
+  name: string,
+  schema: RouterResponse['recommendations'][number]['inputSchema'],
+): string {
+  return `call_tool({ name: ${JSON.stringify(name)}, args: ${JSON.stringify(generateExampleArgs(schema))} })`;
+}
+
+function extractDescribeCommandToolNames(command: string): string[] {
+  const names: string[] = [];
+  for (const match of command.matchAll(
+    /jshook tools describe\s+("(?:\\.|[^"\\])*"|[^\s]+)\s+--json/g,
+  )) {
+    const raw = match[1];
+    if (!raw) continue;
+    if (raw.startsWith('"')) {
+      try {
+        names.push(JSON.parse(raw) as string);
+        continue;
+      } catch {
+        /* fall through with raw token */
+      }
+    }
+    names.push(raw);
+  }
+  return names;
+}
+
+function populateProtocolCommands(response: RouterResponse): RouterResponse {
+  const inactiveRecommendationNames = response.recommendations
+    .filter((recommendation) => !recommendation.isActive)
+    .map((recommendation) => recommendation.name);
+
   return {
     ...response,
     recommendations: response.recommendations.map((recommendation) => ({
       ...recommendation,
-      callCommand:
-        recommendation.callCommand ??
-        buildCallToolCommand(recommendation.name, recommendation.inputSchema),
+      activationCommand: recommendation.isActive
+        ? recommendation.activationCommand
+        : `activate_tools with names: [${JSON.stringify(recommendation.name)}]`,
+      callCommand: buildMcpCallToolCommand(recommendation.name, recommendation.inputSchema),
     })),
+    nextActions: response.nextActions.map((action) => {
+      if (action.action !== 'activate') return action;
+      const names = action.toolName
+        ? [action.toolName]
+        : extractDescribeCommandToolNames(action.command);
+      const activationNames = names.length > 0 ? names : inactiveRecommendationNames;
+      return {
+        ...action,
+        command: `activate_tools with names: [${activationNames.map((name) => JSON.stringify(name)).join(', ')}]`,
+        description: action.description
+          .replace(/^Inspect /, 'Activate ')
+          .replace(' workflow runner schema for ', ' workflow runner for '),
+      };
+    }),
   };
 }
 
@@ -61,7 +107,7 @@ export async function handleRouteTool(
   // SECURITY: Default autoActivate to false to prevent privilege escalation.
   // Previously defaulted to true, allowing prompt injection to activate powerful tools.
   const autoActivate = context?.autoActivate === true;
-  let response = populateCallCommands(await routeToolRequest({ task, context }, ctx, engine));
+  let response = populateProtocolCommands(await routeToolRequest({ task, context }, ctx, engine));
 
   if (autoActivate) {
     const inactiveRecs = response.recommendations.filter(
@@ -110,7 +156,7 @@ export async function handleRouteTool(
       }
 
       if (activated) {
-        response = populateCallCommands(
+        response = populateProtocolCommands(
           await routeToolRequest(
             { task, context: { ...context, autoActivate: false } },
             ctx,

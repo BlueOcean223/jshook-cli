@@ -147,7 +147,10 @@ export async function getSearchEngine(ctx: MCPServerContext): Promise<ToolSearch
 
 export function buildDomainDescription(ctx: MCPServerContext): string {
   try {
-    return buildCoreDomainDescription(asCoreSearchContext(ctx));
+    return buildCoreDomainDescription(asCoreSearchContext(ctx)).replace(
+      'Use tools describe for exact matches, or tools list --domain <domain> for a capability domain.',
+      'Use activate_tools for exact matches, activate_domain for an entire domain.',
+    );
   } catch {
     const groups: Record<string, number> = {};
     try {

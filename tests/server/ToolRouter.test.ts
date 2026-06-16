@@ -284,8 +284,8 @@ describe('ToolRouter', () => {
       action: 'activate',
       toolName: undefined,
       command:
-        'activate_tools with names: ["browser_attach", "browser_launch", "network_monitor", "page_navigate", "network_get_requests"]',
-      description: 'Activate 5 recommended tools',
+        'jshook tools describe browser_attach --json && jshook tools describe browser_launch --json && jshook tools describe network_monitor --json && jshook tools describe page_navigate --json && jshook tools describe network_get_requests --json',
+      description: 'Inspect 5 recommended tools',
     });
   });
 
@@ -327,7 +327,7 @@ describe('ToolRouter', () => {
     expect(response.recommendations).toHaveLength(4);
     expect(response.recommendations[0]!.name).toBe('network_get_requests');
     expect(response.recommendations[0]!.activationCommand).toBe(
-      'activate_tools with names: ["network_get_requests"]',
+      'jshook tools describe network_get_requests --json',
     );
   });
 
@@ -560,8 +560,8 @@ describe('ToolRouter', () => {
       action: 'activate',
       toolName: undefined,
       command:
-        'activate_tools with names: ["browser_attach", "browser_launch", "network_monitor", "network_get_requests", "debugger_lifecycle", "detect_crypto", "ai_hook"]',
-      description: 'Activate 7 preset tools for 签名定位 / Signature Locate',
+        'jshook tools describe browser_attach --json && jshook tools describe browser_launch --json && jshook tools describe network_monitor --json && jshook tools describe network_get_requests --json && jshook tools describe debugger_lifecycle --json && jshook tools describe detect_crypto --json && jshook tools describe ai_hook --json',
+      description: 'Inspect 7 preset tools for 签名定位 / Signature Locate',
     });
     expect(response.nextActions[1]).toEqual({
       step: 2,
@@ -663,8 +663,8 @@ describe('ToolRouter', () => {
         step: 1,
         action: 'activate',
         toolName: 'run_extension_workflow',
-        command: 'activate_tools with names: ["run_extension_workflow"]',
-        description: 'Activate workflow runner for Signing Capture Workflow',
+        command: 'jshook tools describe run_extension_workflow --json',
+        description: 'Inspect workflow runner schema for Signing Capture Workflow',
       },
       {
         step: 2,
@@ -711,7 +711,7 @@ describe('ToolRouter', () => {
         command: 'get_token_budget_stats',
         exampleArgs: {},
         description:
-          'Call get_token_budget_stats. Use describe_tool("get_token_budget_stats") only if you need the full schema.',
+          'Call get_token_budget_stats. Run jshook tools describe get_token_budget_stats --json only if you need the full schema.',
       },
     ]);
   });
@@ -749,8 +749,9 @@ describe('ToolRouter', () => {
       step: 1,
       action: 'activate',
       toolName: undefined,
-      command: 'activate_tools with names: ["get_token_budget_stats", "page_navigate"]',
-      description: 'Activate 2 recommended tools',
+      command:
+        'jshook tools describe get_token_budget_stats --json && jshook tools describe page_navigate --json',
+      description: 'Inspect 2 recommended tools',
     });
   });
 
@@ -1283,7 +1284,7 @@ describe('ToolRouter', () => {
   describe('ToolRouter.renderer — buildCallToolCommand', () => {
     it('generates command with empty args when schema is undefined', () => {
       const cmd = buildCallToolCommand('some_tool', undefined as any);
-      expect(cmd).toBe('call_tool({ name: "some_tool", args: {} })');
+      expect(cmd).toBe('jshook tools call some_tool --args-file args.json --json');
     });
   });
 

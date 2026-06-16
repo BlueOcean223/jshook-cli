@@ -193,7 +193,7 @@ export function buildDomainDescription(ctx: CoreSearchRuntimeContext): string {
     `Search ${totalTools} tools across ${domainCount} capability domains. ` +
     `This includes built-in tools plus any loaded plugin/workflow tools (${extensionCount} currently loaded). ` +
     `In search-tier sessions, call this before assuming a capability is unavailable. ` +
-    `Use activate_tools for exact matches, activate_domain for an entire domain. ` +
+    `Use tools describe for exact matches, or tools list --domain <domain> for a capability domain. ` +
     `Domains: ${parts}. ` +
     `Query tip: before searching, distill your intent into key concepts (action verb + target + domain). ` +
     `Pass distilled keywords, not full sentences — the search engine works on token matching, not semantic ` +

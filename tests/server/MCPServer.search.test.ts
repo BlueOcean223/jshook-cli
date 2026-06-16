@@ -685,7 +685,6 @@ describe('MCPServer.search', () => {
     expect(response.nextActions[0]).toEqual({
       step: 1,
       action: 'activate',
-      toolName: undefined,
       command:
         'activate_tools with names: ["browser_launch", "network_enable", "page_navigate", "network_get_requests"]',
       description: 'Activate 4 recommended tools',

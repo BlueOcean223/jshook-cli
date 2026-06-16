@@ -51,9 +51,9 @@ export interface RouterResponse {
     inputSchema: CoreTool['inputSchema'];
     score: number;
     isActive: boolean;
-    /** Activation command if not active */
+    /** CLI preparation command if not active */
     activationCommand?: string;
-    /** Direct call_tool command template */
+    /** Direct CLI call command template */
     callCommand?: string;
     /** Prerequisite checks — what must be satisfied before using this tool */
     prerequisites?: Array<{
@@ -129,7 +129,11 @@ import {
   rerankResultsForContext,
 } from './router.policy';
 
-import { buildCallToolCommand, generateExampleArgs } from './router.renderer';
+import {
+  buildCallToolCommand,
+  buildDescribeToolCommand,
+  generateExampleArgs,
+} from './router.renderer';
 
 // ── Main Router Orchestrator ──
 
@@ -280,7 +284,7 @@ export async function routeToolRequest(
     };
 
     if (!toolIsActive) {
-      recommendation.activationCommand = `activate_tools with names: ["${result.name}"]`;
+      recommendation.activationCommand = buildDescribeToolCommand(result.name);
     }
 
     const prereqs = getEffectivePrerequisites()[result.name];
@@ -322,9 +326,11 @@ export async function routeToolRequest(
         step: stepNumber++,
         action: 'activate',
         toolName: activationCandidates.length === 1 ? activationCandidates[0]!.name : undefined,
-        command: `activate_tools with names: [${activationCandidates.map((tool) => `"${tool.name}"`).join(', ')}]`,
+        command: activationCandidates
+          .map((tool) => buildDescribeToolCommand(tool.name))
+          .join(' && '),
         description:
-          `Activate ${activationCandidates.length} preset tool` +
+          `Inspect ${activationCandidates.length} preset tool` +
           `${activationCandidates.length === 1 ? '' : 's'} for ` +
           `${routeMatchMetadata!.name}`,
       });
@@ -370,8 +376,8 @@ export async function routeToolRequest(
         step: stepNumber++,
         action: 'activate',
         toolName: workflowRecommendation.name,
-        command: `activate_tools with names: ["${workflowRecommendation.name}"]`,
-        description: `Activate workflow runner for ${routeMatchMetadata.name}`,
+        command: buildDescribeToolCommand(workflowRecommendation.name),
+        description: `Inspect workflow runner schema for ${routeMatchMetadata.name}`,
       });
     }
 
@@ -394,7 +400,7 @@ export async function routeToolRequest(
       command: recommendations[0].name,
       exampleArgs: generateExampleArgs(recommendations[0].inputSchema),
       description:
-        `Call ${recommendations[0].name}. Use describe_tool("${recommendations[0].name}") only if ` +
+        `Call ${recommendations[0].name}. Run ${buildDescribeToolCommand(recommendations[0].name)} only if ` +
         `you need the full ` +
         `schema.`,
     });
@@ -404,9 +410,9 @@ export async function routeToolRequest(
       step: 1,
       action: 'activate',
       toolName: activationCandidates.length === 1 ? topInactive.name : undefined,
-      command: `activate_tools with names: [${activationCandidates.map((tool) => `"${tool.name}"`).join(', ')}]`,
+      command: activationCandidates.map((tool) => buildDescribeToolCommand(tool.name)).join(' && '),
       description:
-        `Activate ${activationCandidates.length} recommended tool` +
+        `Inspect ${activationCandidates.length} recommended tool` +
         `${activationCandidates.length === 1 ? '' : 's'}`,
     });
     nextActions.push({
@@ -416,7 +422,7 @@ export async function routeToolRequest(
       command: topInactive.name,
       exampleArgs: generateExampleArgs(topInactive.inputSchema),
       description:
-        `Call ${topInactive.name}. Use describe_tool("${topInactive.name}") only if you need the ` +
+        `Call ${topInactive.name}. Run ${buildDescribeToolCommand(topInactive.name)} only if you need the ` +
         `full schema.`,
     });
   }
@@ -435,4 +441,9 @@ export async function routeToolRequest(
 
 // ── Re-exported sub-module utilities (backward compatibility) ──
 
-export { buildCallToolCommand, describeTool, generateExampleArgs } from './router.renderer';
+export {
+  buildCallToolCommand,
+  buildDescribeToolCommand,
+  describeTool,
+  generateExampleArgs,
+} from './router.renderer';

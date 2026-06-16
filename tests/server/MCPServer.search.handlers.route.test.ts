@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({
   buildCallToolCommand: vi.fn(
     (name: string, _schema: any) => `call_tool({ name: "${name}", args: {} })`,
   ),
+  generateExampleArgs: vi.fn(() => ({})),
   activateToolNames: vi.fn(),
   handleActivateDomain: vi.fn(),
   getSearchEngine: vi.fn(() => ({ kind: 'engine' })),
@@ -21,6 +22,7 @@ vi.mock('@server/ToolRouter', () => ({
   routeToolRequest: state.routeToolRequest,
   describeTool: state.describeTool,
   buildCallToolCommand: state.buildCallToolCommand,
+  generateExampleArgs: state.generateExampleArgs,
 }));
 
 vi.mock('@server/MCPServer.search.handlers.activate', () => ({
@@ -159,6 +161,7 @@ describe('MCPServer.search.handlers.route', () => {
           name: 'page_navigate',
           domain: 'browser',
           isActive: false,
+          activationCommand: 'activate_tools with names: ["page_navigate"]',
           callCommand: 'call_tool({ name: "page_navigate", args: {} })',
         },
       ],

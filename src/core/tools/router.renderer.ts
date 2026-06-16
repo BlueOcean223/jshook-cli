@@ -46,10 +46,19 @@ export function generateExampleArgs(schema: CoreTool['inputSchema']): Record<str
   return example;
 }
 
-// ── Call Tool Command Builder ──
+// ── CLI Call Command Builder ──
 
 export function buildCallToolCommand(toolName: string, schema: CoreTool['inputSchema']): string {
-  return `call_tool({ name: "${toolName}", args: ${JSON.stringify(generateExampleArgs(schema))} })`;
+  void schema;
+  return `jshook tools call ${formatCliToolArg(toolName)} --args-file args.json --json`;
+}
+
+export function buildDescribeToolCommand(toolName: string): string {
+  return `jshook tools describe ${formatCliToolArg(toolName)} --json`;
+}
+
+function formatCliToolArg(value: string): string {
+  return /^[A-Za-z0-9_.:-]+$/.test(value) ? value : JSON.stringify(value);
 }
 
 // ── Describe Tool Utility ──
