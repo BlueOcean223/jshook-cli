@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { invokePlugin, getAvailablePlugins } from '@modules/binary-instrument/ExtensionBridge';
-import type { MCPServerContext } from '@server/MCPServer.context';
+import {
+  invokePlugin,
+  getAvailablePlugins,
+  type ExtensionBridgeContext,
+} from '@modules/binary-instrument/ExtensionBridge';
 import type { ExtensionBridgeConfig } from '@modules/binary-instrument/types';
 
 describe('ExtensionBridge', () => {
@@ -18,7 +21,7 @@ describe('ExtensionBridge', () => {
     return {
       extensionPluginsById: new Map(plugins.map((p) => [p, {}])),
       extensionPluginRuntimeById: runtimeById,
-    } as unknown as MCPServerContext;
+    } satisfies ExtensionBridgeContext;
   }
 
   describe('invokePlugin', () => {
@@ -63,7 +66,7 @@ describe('ExtensionBridge', () => {
       const ctx = {
         extensionPluginsById: new Map([['plugin_frida_bridge', {}]]),
         extensionPluginRuntimeById: runtimeById,
-      } as unknown as MCPServerContext;
+      } satisfies ExtensionBridgeContext;
 
       const config: ExtensionBridgeConfig = {
         pluginId: 'plugin_frida_bridge',
@@ -91,7 +94,7 @@ describe('ExtensionBridge', () => {
       const ctx = {
         extensionPluginsById: new Map([['plugin_frida_bridge', {}]]),
         extensionPluginRuntimeById: runtimeById,
-      } as unknown as MCPServerContext;
+      } satisfies ExtensionBridgeContext;
 
       const config: ExtensionBridgeConfig = {
         pluginId: 'plugin_frida_bridge',
@@ -119,7 +122,7 @@ describe('ExtensionBridge', () => {
       const ctx = {
         extensionPluginsById: new Map([['plugin_frida_bridge', {}]]),
         extensionPluginRuntimeById: runtimeById,
-      } as unknown as MCPServerContext;
+      } satisfies ExtensionBridgeContext;
 
       const config: ExtensionBridgeConfig = {
         pluginId: 'plugin_frida_bridge',
