@@ -1,7 +1,6 @@
 {
   "name": "jshook-cli",
   "version": "0.1.0",
-  "private": true,
   "description": "CLI for jshook JavaScript analysis and security tooling",
   "keywords": [
     "cli",
@@ -16,6 +15,17 @@
     "network-monitoring"
   ],
   "license": "AGPL-3.0-only",
+  "files": [
+    "dist/",
+    "docs/cli.md",
+    "docs/daemon.md",
+    "docs/release-checklist.md",
+    "docs/roadmap.md",
+    "skills/jshook/SKILL.md",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
   "bin": {
     "jshook": "dist/cli.mjs"
   },

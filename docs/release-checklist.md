@@ -1,0 +1,67 @@
+# Release Checklist
+
+Use this checklist for release preparation. Do not publish until every item is checked.
+
+## Metadata
+
+- Confirm `package.json` version is correct.
+- Confirm `package.json` repository, bugs, and homepage fields point to the final public repository.
+- Confirm `bin.jshook` points to `dist/cli.mjs`.
+- Confirm `files` only includes publishable runtime files, docs, license, and skill instructions.
+- Confirm generated artifacts, local references, coverage, tests, and scratch directories are not packed.
+
+## Quality Gates
+
+```bash
+corepack pnpm run format:check
+corepack pnpm run lint
+corepack pnpm run lint:md
+corepack pnpm run typecheck
+corepack pnpm test
+corepack pnpm run build
+```
+
+## CLI Smoke
+
+```bash
+node dist/cli.mjs --version
+node dist/cli.mjs tools describe detect_obfuscation --json
+node dist/cli.mjs tools route "javascript deobfuscation" --json
+node dist/cli.mjs analyze README.md --json
+```
+
+## Pack Smoke
+
+```bash
+corepack pnpm pack --dry-run
+```
+
+Then install the generated tarball in a temporary directory and run:
+
+```bash
+jshook --version
+jshook tools describe detect_obfuscation --json
+jshook tools route "javascript deobfuscation" --json
+```
+
+## Optional Dependencies
+
+- Basic install must support `jshook --version`, `tools list/search/route/describe --json`, and static `analyze`.
+- Browser, native, ADB, proxy, vector search, and binary deobfuscation dependencies must remain lazy-loaded.
+- Missing optional dependencies must produce structured errors with install hints.
+- `install:full` remains the local setup command for complete browser/native capability preparation.
+
+## Platform Smoke
+
+Run the CLI smoke on:
+
+- Windows with supported Node.
+- Linux with supported Node.
+- macOS with supported Node.
+
+## Publish And Rollback
+
+- Run `npm publish --dry-run` before the real publish.
+- Publish only from a clean git worktree and tagged commit.
+- If publish fails before package availability, fix locally and retry with the same version.
+- If a bad package is published, deprecate the version with a clear message and publish a fixed patch version.

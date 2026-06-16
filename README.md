@@ -61,6 +61,8 @@ corepack pnpm test
 corepack pnpm run build
 ```
 
+Release preparation is tracked in [docs/release-checklist.md](docs/release-checklist.md).
+
 ## License
 
 This project is licensed under AGPL-3.0-only.

@@ -64,6 +64,8 @@ corepack pnpm test
 corepack pnpm run build
 ```
 
+发布准备流程见 [docs/release-checklist.md](docs/release-checklist.md)。
+
 ## License
 
 本项目许可证为 AGPL-3.0-only。
