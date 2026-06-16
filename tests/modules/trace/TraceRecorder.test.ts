@@ -6,8 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rm, mkdtemp } from 'node:fs/promises';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { EventBus } from '@server/EventBus';
-import type { ServerEventMap } from '@server/EventBus';
+import { EventBus, type CoreEventMap } from '@core/events/event-bus';
 import { TraceDB } from '@modules/trace/TraceDB';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
@@ -51,12 +50,12 @@ function createMockCDPSession(): CDPSessionLike & {
 
 describe('TraceRecorder', () => {
   let recorder: TraceRecorderInstance;
-  let eventBus: EventBus<ServerEventMap>;
+  let eventBus: EventBus<CoreEventMap>;
 
   beforeEach(async () => {
     currentTestDir = await mkdtemp(join(tmpdir(), 'trace-recorder-test-'));
     recorder = new TraceRecorder();
-    eventBus = new EventBus<ServerEventMap>();
+    eventBus = new EventBus<CoreEventMap>();
   });
 
   afterEach(async () => {
@@ -123,7 +122,13 @@ describe('TraceRecorder', () => {
     await recorder.start(eventBus, null);
 
     // Emit a test event
-    eventBus.emit('tool:called', { name: 'test_tool', args: {} } as never);
+    eventBus.emit('tool:called', {
+      toolName: 'test_tool',
+      domain: null,
+      timestamp: new Date().toISOString(),
+      success: true,
+      args: {},
+    });
     // Small delay for async event handling
     await new Promise((r) => setTimeout(r, 50));
 
@@ -139,7 +144,13 @@ describe('TraceRecorder', () => {
     await recorder.start(eventBus, null);
 
     // Emit events with different namespaces
-    eventBus.emit('tool:called', { name: 'test', args: {} } as never);
+    eventBus.emit('tool:called', {
+      toolName: 'test',
+      domain: null,
+      timestamp: new Date().toISOString(),
+      success: true,
+      args: {},
+    });
     await new Promise((r) => setTimeout(r, 50));
 
     const db = recorder.getDB()!;
@@ -607,7 +618,13 @@ describe('TraceRecorder', () => {
     };
 
     // Should not throw
-    eventBus.emit('tool:called', { name: 'test', args: {} } as never);
+    eventBus.emit('tool:called', {
+      toolName: 'test',
+      domain: null,
+      timestamp: new Date().toISOString(),
+      success: true,
+      args: {},
+    });
     await new Promise((r) => setTimeout(r, 50));
 
     // Restore and stop
