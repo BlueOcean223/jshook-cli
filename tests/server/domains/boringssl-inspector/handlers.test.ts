@@ -14,7 +14,7 @@ import {
   type Socket as NetSocket,
 } from 'node:net';
 import { describe, expect, it, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
-import { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/index';
+import { BoringsslInspectorHandlers } from '@core/domains/boringssl-inspector/index';
 import { disableKeyLog } from '@modules/boringssl-inspector/TLSKeyLogExtractor';
 import { TEST_HOSTS } from '@tests/shared/test-urls';
 

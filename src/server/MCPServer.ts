@@ -261,7 +261,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/v8-inspector/handlers').V8InspectorHandlers
     | undefined;
   declare boringsslInspectorHandlers:
-    | import('@server/domains/boringssl-inspector/handlers').BoringsslInspectorHandlers
+    | import('@core/domains/boringssl-inspector/handlers').BoringsslInspectorHandlers
     | undefined;
   declare skiaCaptureHandlers: import('@core/domains/canvas/skia').SkiaCaptureHandlers | undefined;
   declare binaryInstrumentHandlers:

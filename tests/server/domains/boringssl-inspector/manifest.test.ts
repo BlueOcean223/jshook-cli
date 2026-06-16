@@ -1,4 +1,4 @@
-import manifest from '@server/domains/boringssl-inspector/manifest';
+import manifest from '@core/domains/boringssl-inspector/manifest';
 import { describe, expect, it } from 'vitest';
 
 describe('BoringSSL Inspector Domain Manifest', () => {

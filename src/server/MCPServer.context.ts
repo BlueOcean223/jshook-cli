@@ -14,7 +14,7 @@ import type { ADBBridgeHandlers } from '@core/domains/adb-bridge/handlers';
 import type { ApkPackerHandlers } from '@core/domains/binary-instrument/apk-packer/handlers';
 import type { BinaryInstrumentHandlers } from '@core/domains/binary-instrument/handlers';
 import type { BinarySecretsHandlers } from '@core/domains/binary-instrument/secrets/handlers';
-import type { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/handlers';
+import type { BoringsslInspectorHandlers } from '@core/domains/boringssl-inspector/handlers';
 import type { CrossDomainHandlers } from '@core/domains/cross-domain/handlers';
 import type { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
