@@ -6,8 +6,8 @@ describe('search/ToolSearchEngine barrel', () => {
   });
 
   it('re-exports the implementation class', async () => {
-    const barrel = await import('@server/search/ToolSearchEngine');
-    const impl = await import('@server/search/ToolSearchEngineImpl');
+    const barrel = await import('@core/search/ToolSearchEngine');
+    const impl = await import('@core/search/ToolSearchEngineImpl');
 
     expect(barrel.ToolSearchEngine).toBe(impl.ToolSearchEngine);
   });

@@ -1,10 +1,10 @@
 /**
  * Shared search quality fixture — single source of truth for:
- *   - tests/server/search/SearchQuality.test.ts (regression)
+ *   - tests/core/search/SearchQuality.test.ts (regression)
  *   - scripts/search-tune/ (offline parameter tuning)
  */
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import type { ToolProfile } from '@server/ToolCatalog';
+import type { CoreTool } from '@core/tools/types';
+import type { ToolProfile } from '@core/tools/catalog';
 
 // ── public types ──
 
@@ -46,14 +46,14 @@ export interface SearchEvalCase {
 }
 
 export interface SearchQualityFixture {
-  readonly tools: readonly Tool[];
+  readonly tools: readonly CoreTool[];
   readonly domainByToolName: ReadonlyMap<string, string>;
   readonly cases: readonly SearchEvalCase[];
 }
 
 // ── helpers ──
 
-function makeTool(name: string, description: string): Tool {
+function makeTool(name: string, description: string): CoreTool {
   return { name, description, inputSchema: { type: 'object', properties: {} } };
 }
 
@@ -152,7 +152,7 @@ export function resolveSearchQualityToolDomain(name: string): string | null {
 
 // ── mock tool catalog ──
 
-const TOOLS: readonly Tool[] = [
+const TOOLS: readonly CoreTool[] = [
   // browser
   makeTool('page_navigate', 'Navigate to a URL in the browser tab'),
   makeTool('page_click', 'Click on a DOM element'),

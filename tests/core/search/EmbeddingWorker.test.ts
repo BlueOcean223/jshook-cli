@@ -43,7 +43,7 @@ describe('EmbeddingWorker', () => {
 
   async function loadWorker() {
     // Import the module — this triggers registration of the message handler
-    await import('@server/search/EmbeddingWorker');
+    await import('@core/search/EmbeddingWorker');
     expect(mockParentPort.on).toHaveBeenCalledWith('message', expect.any(Function));
   }
 

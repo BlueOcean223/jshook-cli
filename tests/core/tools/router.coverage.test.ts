@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initRegistry } from '@server/registry/index';
+import { initRegistry } from '@core/tools/registry';
 
 await initRegistry();
 
@@ -60,22 +60,18 @@ vi.mock('@core/search/runtime', () => ({
   getVisibleDomainsForTier: () => new Set<string>(),
   getBaseTier: () => 'full',
 }));
-vi.mock('@server/extensions/ExtensionManager', () => ({
-  ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
-}));
-
-import { routeToolRequest } from '@server/ToolRouter';
+import { routeToolRequest } from '@core/tools/router';
 import {
   buildCallToolCommand,
   describeTool,
   generateExampleArgs,
-} from '@server/ToolRouter.renderer';
+} from '@core/tools/router.renderer';
 import {
   buildPresetToolSequence,
   buildRouteMatchMetadata,
   buildWorkflowToolSequence,
   rerankResultsForContext,
-} from '@server/ToolRouter.policy';
+} from '@core/tools/router.policy';
 import {
   getRoutingState,
   getToolDescription,
@@ -83,8 +79,8 @@ import {
   probeActivePage,
   probeCapturedRequests,
   probeNetworkEnabled,
-} from '@server/ToolRouter.probe';
-import { isBrowserOrNetworkTask, isMaintenanceTask } from '@server/ToolRouter.intent';
+} from '@core/tools/router.probe';
+import { isBrowserOrNetworkTask, isMaintenanceTask } from '@core/tools/router.intent';
 
 function createCtx(overrides: Record<string, unknown> = {}) {
   return {
@@ -96,6 +92,7 @@ function createCtx(overrides: Record<string, unknown> = {}) {
     metaToolsByName: new Map(),
     pageController: undefined,
     consoleMonitor: undefined,
+    ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
     ...overrides,
   } as any;
 }
@@ -105,7 +102,7 @@ async function importFreshIntentModule(manifests: Array<Record<string, unknown>>
   vi.doMock('@core/tools/registry', () => ({
     getAllManifests: () => manifests,
   }));
-  return import('@server/ToolRouter.intent');
+  return import('@core/tools/router.intent');
 }
 
 beforeEach(() => {

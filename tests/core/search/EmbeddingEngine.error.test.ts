@@ -60,7 +60,7 @@ describe('search/EmbeddingEngine error handling', () => {
 
   it('rejects pending requests when the worker posts an error message', async () => {
     workerState.mode = 'message-error';
-    const { EmbeddingEngine } = await import('@server/search/EmbeddingEngine');
+    const { EmbeddingEngine } = await import('@core/search/EmbeddingEngine');
     const engine = new EmbeddingEngine();
 
     await expect(engine.embed('broken')).rejects.toThrow('worker said no');
@@ -69,7 +69,7 @@ describe('search/EmbeddingEngine error handling', () => {
 
   it('rejects pending requests when the worker emits an error event', async () => {
     workerState.mode = 'worker-error';
-    const { EmbeddingEngine } = await import('@server/search/EmbeddingEngine');
+    const { EmbeddingEngine } = await import('@core/search/EmbeddingEngine');
     const engine = new EmbeddingEngine();
 
     await expect(engine.embed('broken')).rejects.toThrow('thread exploded');
@@ -78,7 +78,7 @@ describe('search/EmbeddingEngine error handling', () => {
 
   it('rejects pending requests when the worker exits with a non-zero code', async () => {
     workerState.mode = 'exit-error';
-    const { EmbeddingEngine } = await import('@server/search/EmbeddingEngine');
+    const { EmbeddingEngine } = await import('@core/search/EmbeddingEngine');
     const engine = new EmbeddingEngine();
 
     await expect(engine.embed('broken')).rejects.toThrow('Embedding worker exited with code 2');

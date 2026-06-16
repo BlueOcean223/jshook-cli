@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SynonymExpander } from '@server/search/SynonymExpander';
+import { SynonymExpander } from '@core/search/SynonymExpander';
 
 import { vi } from 'vitest';
 

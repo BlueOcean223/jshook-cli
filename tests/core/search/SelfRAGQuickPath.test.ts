@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import type { CoreTool } from '@core/tools/types';
 
 const state = vi.hoisted(() => ({
-  allTools: [] as Tool[],
+  allTools: [] as CoreTool[],
   getToolDomain: vi.fn((name: string) => {
     if (name.startsWith('page_')) return 'browser';
     if (name.startsWith('debug_')) return 'debugger';
@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
   },
@@ -65,7 +65,7 @@ vi.mock('@src/constants', () => ({
   SEARCH_SELF_RAG_ENABLED: true,
 }));
 
-function makeTool(name: string, description: string): Tool {
+function makeTool(name: string, description: string): CoreTool {
   return {
     name,
     description,
@@ -86,7 +86,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('debug_pause', 'Pause execution'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('page_navigate', 5);
@@ -102,7 +102,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('debug_pause', 'Pause execution'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('hook', 5);
@@ -119,7 +119,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('network_intercept', 'Intercept and capture network requests'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -138,7 +138,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('page_click', 'Click an element'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('page_navigate', 5, new Set(['page_navigate']));
@@ -153,7 +153,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('page_click', 'Click an element'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('zzzznonexistent', 5);
@@ -167,7 +167,7 @@ describe('search/SelfRAGQuickPath', () => {
       makeTool('navigate_helper', 'Helper for navigation'),
     ];
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('page_navigate', 5);

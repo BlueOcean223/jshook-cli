@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IntentBoostImpl } from '@server/search/IntentBoost';
+import { IntentBoostImpl } from '@core/search/IntentBoost';
 
 describe('search/IntentBoost', () => {
   it('uses the built-in default rules when no config is provided', () => {

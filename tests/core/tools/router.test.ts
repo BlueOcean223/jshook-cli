@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initRegistry } from '@server/registry/index';
+import { initRegistry } from '@core/tools/registry';
 import {
   RERANK_BROWSER_LAUNCH_BOOST,
   RERANK_BROWSER_ATTACH_BOOST,
@@ -114,34 +114,30 @@ vi.mock('@core/search/runtime', () => ({
   getBaseTier: () => 'full' as const,
 }));
 
-vi.mock('@server/extensions/ExtensionManager', () => ({
-  ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
-}));
-
-import { describeTool, generateExampleArgs, routeToolRequest } from '@server/ToolRouter';
+import { describeTool, generateExampleArgs, routeToolRequest } from '@core/tools/router';
 import {
   getToolDescription,
   getToolDomainFromContext,
   isToolActive,
   getAvailableToolNames,
   probeCapturedRequests,
-} from '../../src/server/ToolRouter.probe';
+} from '@core/tools/router.probe';
 import {
   buildWorkflowToolSequence,
   buildPresetToolSequence,
   rerankResultsForContext,
   getEffectivePrerequisites,
-} from '@server/ToolRouter.policy';
+} from '@core/tools/router.policy';
 import {
   detectWorkflowIntent,
   matchWorkflowRoute,
   isBrowserOrNetworkTask,
   isMaintenanceTask,
   isStatelessComputeTask,
-} from '@server/ToolRouter.intent';
+} from '@core/tools/router.intent';
 // Import renderer functions directly to avoid circular dependency chain:
 // ToolRouter.ts → ToolRouter.renderer.ts → ToolRouter.probe.ts
-import { buildCallToolCommand } from '../../src/server/ToolRouter.renderer';
+import { buildCallToolCommand } from '@core/tools/router.renderer';
 
 function createCtx(overrides: Record<string, unknown> = {}) {
   return {
@@ -153,6 +149,7 @@ function createCtx(overrides: Record<string, unknown> = {}) {
     metaToolsByName: new Map(),
     pageController: undefined,
     consoleMonitor: undefined,
+    ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
     ...overrides,
   } as any;
 }
@@ -262,7 +259,7 @@ describe('ToolRouter', () => {
       searchEngine,
     );
 
-    expect(mocks.ensureWorkflowsLoaded).toHaveBeenCalledWith(ctx);
+    expect(mocks.ensureWorkflowsLoaded).toHaveBeenCalledOnce();
     expect(searchEngine.search).toHaveBeenCalledWith(
       'capture network traffic for this page',
       10,

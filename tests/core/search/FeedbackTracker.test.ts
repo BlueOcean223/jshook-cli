@@ -11,7 +11,7 @@
  *   Between [N, 2N) the up step is scaled by 0.3.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { FeedbackTracker } from '@server/search/FeedbackTracker';
+import { FeedbackTracker } from '@core/search/FeedbackTracker';
 import {
   SEARCH_VECTOR_COSINE_WEIGHT,
   SEARCH_VECTOR_LEARN_UP,

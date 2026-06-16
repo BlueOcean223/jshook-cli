@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { ToolSearchEngine } from '@server/ToolSearch';
-import { initRegistry } from '@server/registry/index';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { ToolSearchEngine } from '@core/search/ToolSearchEngineImpl';
+import { initRegistry } from '@core/tools/registry';
+import type { CoreTool } from '@core/tools/types';
 
 await initRegistry();
 
 /* ---------- helper ---------- */
 
-function makeTool(name: string, description: string): Tool {
+function makeTool(name: string, description: string): CoreTool {
   return {
     name,
     description,
@@ -18,7 +18,7 @@ function makeTool(name: string, description: string): Tool {
 /* ---------- tests ---------- */
 
 describe('ToolSearchEngine', () => {
-  const testTools: Tool[] = [
+  const testTools: CoreTool[] = [
     makeTool('page_navigate', 'Navigate to a URL in the browser tab'),
     makeTool('debugger_pause', 'Pause JavaScript execution at the current point'),
     makeTool('breakpoint', 'Set, remove, or list breakpoints'),
@@ -124,7 +124,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('applies domain score multipliers for workflow-biased ranking', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('browser_flow_helper', 'Execute a reusable flow helper'),
       makeTool('workflow_flow_helper', 'Execute a reusable flow helper'),
     ];
@@ -142,7 +142,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('expands english workflow intent terms for API capture queries', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('run_extension_workflow', 'Run a capture-oriented extension workflow'),
       makeTool('api_probe_batch', 'Probe API endpoints in batch and summarize responses'),
       makeTool('page_navigate', 'Navigate to a URL in the browser tab'),
@@ -161,7 +161,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('expands english registration intent for workflow onboarding tools', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('run_extension_workflow', 'Execute extension workflow by workflowId'),
       makeTool('page_script_run', 'Run a reusable in-page script helper'),
       makeTool('page_type', 'Type text into an input field'),
@@ -180,7 +180,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('applies explicit intent-to-tool boosts for english zero-overlap intent phrases', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('run_extension_workflow', 'Composite flow helper without API keywords'),
       makeTool('api_probe_batch', 'Composite flow helper without probe keywords'),
       makeTool('page_navigate', 'Navigate to a URL in the browser tab'),
@@ -199,7 +199,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('applies tool score multipliers for extension-priority ranking', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('builtin_flow_search', 'Inspect flow details and capture outputs'),
       makeTool('plugin_flow_search', 'Inspect flow details and capture outputs'),
     ];
@@ -213,7 +213,7 @@ describe('ToolSearchEngine', () => {
   });
 
   it('prioritizes workflow entry tools for register/captcha/keygen intent', async () => {
-    const rankedTools: Tool[] = [
+    const rankedTools: CoreTool[] = [
       makeTool('run_extension_workflow', 'Execute extension workflow by workflowId'),
       makeTool('list_extension_workflows', 'List loaded extension workflows'),
       makeTool('page_script_run', 'Run a reusable registration helper script'),
@@ -238,7 +238,7 @@ describe('ToolSearchEngine', () => {
 
   describe('TF-IDF cosine hybrid scoring (§4.1.3)', () => {
     it('boosts semantically aligned results via TF-IDF cosine', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('network_capture', 'Capture and inspect HTTP network requests and responses'),
         makeTool('page_click', 'Click an element on the page'),
         makeTool('network_replay', 'Replay captured HTTP network requests for testing'),
@@ -253,7 +253,7 @@ describe('ToolSearchEngine', () => {
     });
 
     it('cosine boost does not harm unrelated tools (no false positives)', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('wasm_dump', 'Dump WebAssembly module binary'),
         makeTool('page_navigate', 'Navigate to a URL'),
       ];
@@ -265,7 +265,7 @@ describe('ToolSearchEngine', () => {
 
   describe('tool affinity graph (§4.1.4)', () => {
     it('boosts prefix-group neighbors of top results', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('breakpoint', 'Set, remove, or list breakpoints'),
         makeTool('breakpoint_conditions', 'Conditional breakpoint helpers'),
         makeTool('page_navigate', 'Navigate to a URL'),
@@ -280,7 +280,7 @@ describe('ToolSearchEngine', () => {
 
     it('prefix affinity decays for larger groups', async () => {
       // Create a group of 10 tools with same prefix
-      const tools: Tool[] = Array.from({ length: 10 }, (_, i) =>
+      const tools: CoreTool[] = Array.from({ length: 10 }, (_, i) =>
         makeTool(`test_tool_${i}`, `Test tool number ${i} for general testing`),
       );
       tools.push(makeTool('other_thing', 'Something completely different'));
@@ -293,7 +293,7 @@ describe('ToolSearchEngine', () => {
 
   describe('domain hub expansion (§4.1.4)', () => {
     it('applies coherence boost when domain is concentrated in top results', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('debug_pause', 'Pause execution'),
         makeTool('debug_eval', 'Evaluate expression in paused context'),
         makeTool('debug_step', 'Step over next statement'),
@@ -317,7 +317,7 @@ describe('ToolSearchEngine', () => {
 
   describe('query category adaptive weights (§4.1.3)', () => {
     it('boosts security domain tools for security-related queries', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('sec_scan', 'Scan for security vulnerabilities'),
         makeTool('page_scan', 'Scan page for elements'),
       ];
@@ -331,7 +331,7 @@ describe('ToolSearchEngine', () => {
     });
 
     it('boosts debugger domain tools for debug-related queries', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('dbg_helper', 'Helper for debugging sessions'),
         makeTool('page_helper', 'Helper for page interaction'),
       ];
@@ -345,7 +345,7 @@ describe('ToolSearchEngine', () => {
     });
 
     it('boosts network domain tools for network-related queries', async () => {
-      const tools: Tool[] = [
+      const tools: CoreTool[] = [
         makeTool('net_inspect', 'Inspect network traffic details'),
         makeTool('code_inspect', 'Inspect source code structure'),
       ];

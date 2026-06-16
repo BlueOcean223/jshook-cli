@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { SearchQualityTracker } from '@server/search/SearchQualityTracker';
+import { SearchQualityTracker } from '@core/search/SearchQualityTracker';
 
 describe('SearchQualityTracker', () => {
   let tracker: SearchQualityTracker;

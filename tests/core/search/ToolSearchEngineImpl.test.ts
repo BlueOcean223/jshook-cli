@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import type { CoreTool } from '@core/tools/types';
 import type { SearchConfig } from '@internal-types/config';
 
 const state = vi.hoisted(() => ({
-  allTools: [] as Tool[],
+  allTools: [] as CoreTool[],
   getToolDomain: vi.fn((name: string) => {
     if (name.startsWith('page_')) return 'browser';
     if (name.startsWith('debug_')) return 'debugger';
@@ -21,7 +21,7 @@ const vectorState = vi.hoisted(() => ({
   failEmbedQuery: false,
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
   },
@@ -98,7 +98,7 @@ function vectorFor(text: string): Float32Array {
   return new Float32Array([0.5, 0.25, 0]);
 }
 
-function makeTool(name: string, description: string): Tool {
+function makeTool(name: string, description: string): CoreTool {
   return {
     name,
     description,
@@ -124,7 +124,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('uses ToolCatalog tools by default and extracts short descriptions', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
     const results = await engine.search('navigate page', 5);
@@ -135,7 +135,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('promotes explicit tool mentions when the query uses invocation verbs', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -148,7 +148,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('promotes explicit snake_case tool mentions as well', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -160,7 +160,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('returns no results when the query has no searchable tokens', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -172,7 +172,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('updates isActive from cache hits without changing scores', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -193,7 +193,7 @@ describe('search/ToolSearchEngineImpl', () => {
     constants.SEARCH_TIER_PENALTY = 0.1;
 
     try {
-      const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+      const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
       const engine = new ToolSearchEngine([
         makeTool('page_navigate', 'Shared action for rank testing'),
         makeTool('debug_pause', 'Shared action for rank testing'),
@@ -221,7 +221,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('applies domain and tool score multipliers', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine(
       [
         makeTool('workflow_helper', 'Execute flow helper'),
@@ -241,7 +241,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('returns grouped domain summaries', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page'),
@@ -263,7 +263,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('rejects partial explicit mentions and tolerates empty tool names', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('', ''),
       makeTool('page_navigate', 'Navigate a page'),
@@ -277,7 +277,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('applies intent bonuses, including unknown tools that are ignored', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine(
       [makeTool('page_navigate', 'Navigate a page'), makeTool('page_click', 'Click a page')],
       undefined,
@@ -306,7 +306,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('indexes parameter names and descriptions for scoring', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       {
         name: 'page_fetch',
@@ -322,7 +322,7 @@ describe('search/ToolSearchEngineImpl', () => {
             },
           },
         },
-      } as Tool,
+      } as CoreTool,
       makeTool('page_navigate', 'Navigate a page'),
     ]);
 
@@ -332,7 +332,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('uses vector feedback, cache invalidation, and lazy embedding reuse', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine(
       [
         makeTool('page_navigate', 'Navigate a page'),
@@ -367,7 +367,7 @@ describe('search/ToolSearchEngineImpl', () => {
   it('falls back when vector embeddings fail to load', async () => {
     vectorState.failEmbedBatch = true;
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine(
       [makeTool('page_navigate', 'Navigate a page')],
       undefined,
@@ -392,7 +392,7 @@ describe('search/ToolSearchEngineImpl', () => {
   it('falls back when query embedding fails', async () => {
     vectorState.failEmbedQuery = true;
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine(
       [makeTool('page_navigate', 'Navigate a page')],
       undefined,
@@ -415,7 +415,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('boosts affinity neighbors and domain hubs when prefix groups are active', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_alpha', 'Alpha action'),
       makeTool('page_beta', 'Beta action'),
@@ -436,7 +436,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('skips affinity boosts when the winner lacks neighbors', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_alpha', 'Alpha action'),
       makeTool('page_beta', 'Beta action'),
@@ -453,7 +453,7 @@ describe('search/ToolSearchEngineImpl', () => {
     // @ts-expect-error
     constants.SEARCH_DOMAIN_HUB_THRESHOLD = 0;
 
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -464,7 +464,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('fills the query cache enough to trigger eviction', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([makeTool('page_navigate', 'Navigate a page')]);
 
     for (let i = 0; i < 9; i++) {
@@ -474,7 +474,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('clears the internal query cache directly', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([makeTool('page_navigate', 'Navigate a page')]);
 
     await engine.search('navigate', 5);
@@ -486,7 +486,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('returns early when all intent bonuses are non-positive', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([makeTool('page_navigate', 'Navigate a page')]);
     const scores = new Float64Array([3]);
     const fakeBonuses = {
@@ -504,7 +504,7 @@ describe('search/ToolSearchEngineImpl', () => {
   });
 
   it('skips intent bonuses with non-positive values or missing tiers', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -540,7 +540,7 @@ describe('Hybrid Vector Search', () => {
   });
 
   it('gracefully falls back when vector is disabled (3-signal only)', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     // Vector is disabled via mocked constants (SEARCH_VECTOR_ENABLED=false)
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
@@ -555,7 +555,7 @@ describe('Hybrid Vector Search', () => {
   });
 
   it('recordToolCallFeedback adjusts vector weight upward for top-5 matches', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([
       makeTool('page_navigate', 'Navigate a page'),
       makeTool('page_click', 'Click a page element'),
@@ -569,7 +569,7 @@ describe('Hybrid Vector Search', () => {
   });
 
   it('recordToolCallFeedback is safe to call without prior search', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([makeTool('page_navigate', 'Navigate a page')]);
 
     // Should not throw even without a prior search
@@ -583,7 +583,7 @@ describe('Hybrid Vector Search', () => {
     constants.SEARCH_VECTOR_BM25_SKIP_THRESHOLD = 0.0001;
 
     try {
-      const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+      const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
       const engine = new ToolSearchEngine(
         [
           makeTool('page_navigate', 'Navigate a page'),
@@ -612,7 +612,7 @@ describe('Hybrid Vector Search', () => {
   });
 
   it('search returns Promise<ToolSearchResult[]>', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine([makeTool('page_navigate', 'Navigate a page')]);
 
     const result = engine.search('navigate', 5);

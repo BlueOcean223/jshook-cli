@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BM25ScorerImpl } from '@server/search/BM25Scorer';
+import { BM25ScorerImpl } from '@core/search/BM25Scorer';
 import { SEARCH_BM25_K1, SEARCH_BM25_B } from '@src/constants';
 
 describe('search/BM25Scorer', () => {

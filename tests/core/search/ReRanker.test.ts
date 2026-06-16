@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ReRanker, type ReRankInput, type ToolMetadata } from '@server/search/ReRanker';
+import { ReRanker, type ReRankInput, type ToolMetadata } from '@core/search/ReRanker';
 
 function makeInput(overrides: Partial<ReRankInput> & { toolName: string }): ReRankInput {
   return {

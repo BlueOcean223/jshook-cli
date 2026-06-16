@@ -8,7 +8,7 @@ vi.mock('@src/constants', () => ({
   SEARCH_DOMAIN_HUB_BOOST_MULTIPLIER: 1.08,
 }));
 
-import { AffinityGraphImpl } from '@server/search/AffinityGraph';
+import { AffinityGraphImpl } from '@core/search/AffinityGraph';
 
 describe('search/AffinityGraph', () => {
   beforeEach(() => {

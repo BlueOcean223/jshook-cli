@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { QueryNormalizer } from '@server/search/QueryNormalizer';
+import { QueryNormalizer } from '@core/search/QueryNormalizer';
 
 describe('search/QueryNormalizer', () => {
   it('extracts parameter name and description tokens while removing stop words', () => {

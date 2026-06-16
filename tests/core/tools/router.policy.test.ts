@@ -3,7 +3,7 @@
  * and getEffectivePrerequisites cache.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { getEffectivePrerequisites } from '@server/ToolRouter.policy';
+import { getEffectivePrerequisites } from '@core/tools/router.policy';
 
 // We need to reset the internal cache between tests
 // The module caches prerequisites lazily

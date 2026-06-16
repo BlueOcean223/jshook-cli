@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import type { CoreTool } from '@core/tools/types';
 import {
   buildSearchQualityFixture,
   resolveSearchQualityToolDomain,
 } from './fixtures/search-quality.fixture';
 
 const state = vi.hoisted(() => ({
-  allTools: [] as Tool[],
+  allTools: [] as CoreTool[],
   getToolDomain: vi.fn((name: string) => {
     return resolveSearchQualityToolDomain(name);
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
   },
@@ -70,7 +70,7 @@ describe('search/SearchProfileTier', () => {
   });
 
   it('search tier: explicit tool name escapes penalty', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
     const visibleDomains = new Set(['browser']);
     const results = await engine.search(
@@ -85,7 +85,7 @@ describe('search/SearchProfileTier', () => {
   });
 
   it('search tier: browser query ranks in-tier tools higher', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
     const visibleDomains = new Set(['browser']);
     const results = await engine.search(
@@ -101,7 +101,7 @@ describe('search/SearchProfileTier', () => {
   });
 
   it('workflow tier: in-tier network tools rank high', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
     const visibleDomains = new Set(['browser', 'network', 'debugger']);
     const results = await engine.search(
@@ -115,7 +115,7 @@ describe('search/SearchProfileTier', () => {
   });
 
   it('full tier: no penalty applied', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
     const allDomains = new Set([
       'browser',

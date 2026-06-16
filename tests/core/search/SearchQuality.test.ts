@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import type { CoreTool } from '@core/tools/types';
 import {
   buildSearchQualityFixture,
   resolveSearchQualityToolDomain,
 } from './fixtures/search-quality.fixture';
 
 const state = vi.hoisted(() => ({
-  allTools: [] as Tool[],
+  allTools: [] as CoreTool[],
   getToolDomain: vi.fn((name: string) => {
     return resolveSearchQualityToolDomain(name);
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
   },
@@ -71,7 +71,7 @@ describe('search/SearchQuality', () => {
 
   for (const testCase of fixture.cases) {
     it(testCase.title, async () => {
-      const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+      const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
       const engine = new ToolSearchEngine();
       const results = await engine.search(testCase.query, testCase.topK);
       const relevantTools = testCase.expectations.filter((e) => e.gain >= 2).map((e) => e.tool);

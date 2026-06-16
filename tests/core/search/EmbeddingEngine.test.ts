@@ -56,11 +56,11 @@ vi.mock('worker_threads', () => {
 });
 
 describe('search/EmbeddingEngine', () => {
-  let EmbeddingEngine: typeof import('@server/search/EmbeddingEngine').EmbeddingEngine;
+  let EmbeddingEngine: typeof import('@core/search/EmbeddingEngine').EmbeddingEngine;
 
   beforeEach(async () => {
     vi.resetModules();
-    const mod = await import('@server/search/EmbeddingEngine');
+    const mod = await import('@core/search/EmbeddingEngine');
     EmbeddingEngine = mod.EmbeddingEngine;
   });
 

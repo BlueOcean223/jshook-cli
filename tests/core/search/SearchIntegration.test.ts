@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import type { CoreTool } from '@core/tools/types';
 
 const state = vi.hoisted(() => ({
-  allTools: [] as Tool[],
+  allTools: [] as CoreTool[],
   getToolDomain: vi.fn((name: string) => {
     if (name.startsWith('page_')) return 'browser';
     if (name.startsWith('debug_') || name.startsWith('breakpoint_')) return 'debugger';
@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('@server/ToolCatalog', () => ({
+vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
   },
@@ -54,7 +54,7 @@ vi.mock('@src/constants', () => ({
   SEARCH_SELF_RAG_ENABLED: false,
 }));
 
-function makeTool(name: string, description: string, params?: Record<string, object>): Tool {
+function makeTool(name: string, description: string, params?: Record<string, object>): CoreTool {
   return {
     name,
     description,
@@ -72,7 +72,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('synonym expansion: "intercept API" finds network capture tools', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     state.allTools = [
       makeTool('run_extension_workflow', 'Execute an API capture workflow'),
       makeTool('network_enable', 'Enable network request monitoring'),
@@ -96,7 +96,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('trigram fuzzy: "nagivate" matches "page_navigate"', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     state.allTools = [
       makeTool('page_navigate', 'Navigate to a URL'),
       makeTool('page_click', 'Click an element'),
@@ -112,7 +112,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('parameter name search: tools with "url" parameter rank higher', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     state.allTools = [
       makeTool('page_navigate', 'Navigate to a URL', {
         url: { type: 'string', description: 'Target URL to navigate to' },
@@ -131,7 +131,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('RRF fusion rescues BM25-missed docs via other signals', async () => {
-    const { ToolSearchEngine } = await import('@server/search/ToolSearchEngineImpl');
+    const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     state.allTools = [
       // These tools' NAMES contain "breakpoint" but query says "pause"
       makeTool('breakpoint', 'Set, remove, or list breakpoints'),
@@ -149,7 +149,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('extractParamTokens handles nested schemas', async () => {
-    const { QueryNormalizer } = await import('@server/search/QueryNormalizer');
+    const { QueryNormalizer } = await import('@core/search/QueryNormalizer');
 
     const tokens = QueryNormalizer.extractParamTokens({
       type: 'object',
@@ -171,7 +171,7 @@ describe('search/SearchIntegration', () => {
   });
 
   it('extractParamTokens returns empty for invalid schemas', async () => {
-    const { QueryNormalizer } = await import('@server/search/QueryNormalizer');
+    const { QueryNormalizer } = await import('@core/search/QueryNormalizer');
 
     expect(QueryNormalizer.extractParamTokens(null)).toEqual([]);
     expect(QueryNormalizer.extractParamTokens(undefined)).toEqual([]);

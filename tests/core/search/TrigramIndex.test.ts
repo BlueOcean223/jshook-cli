@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TrigramIndex } from '@server/search/TrigramIndex';
+import { TrigramIndex } from '@core/search/TrigramIndex';
 
 describe('search/TrigramIndex', () => {
   const names = ['page_navigate', 'page_click', 'debug_pause', 'network_enable', 'breakpoint'];
