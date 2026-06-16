@@ -31,7 +31,7 @@ export class ResponseBuilder {
     return this;
   }
 
-  mcpError(): this {
+  toolError(): this {
     this.hasCoreError = true;
     return this;
   }

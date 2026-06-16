@@ -36,8 +36,8 @@ describe('ResponseBuilder', () => {
       expect((res.content[0] as { text: string }).text).toContain('"b": 2');
     });
 
-    it('should set mcpError', async () => {
-      const res = new ResponseBuilder().mcpError().json();
+    it('should mark tool errors', async () => {
+      const res = new ResponseBuilder().toolError().json();
       expect(res.isError).toBe(true);
     });
 

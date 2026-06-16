@@ -14,7 +14,7 @@ import { ensureMockttpCaCompatibilityPatched } from '@core/domains/proxy/mockttp
 
 const ResponseBuilder = {
   success: (data: Record<string, unknown>) => R.ok().merge(data).json(),
-  error: (msg: string) => R.fail(msg).mcpError().json(),
+  error: (msg: string) => R.fail(msg).toolError().json(),
 };
 
 interface CaptureEntry {
