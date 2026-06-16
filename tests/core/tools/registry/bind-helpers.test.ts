@@ -4,7 +4,7 @@ import {
   bindMethodByDepKey,
   defineMethodRegistrations,
   getDep,
-} from '@server/registry/bind-helpers';
+} from '@core/tools/bind-helpers';
 
 describe('registry/bind-helpers', () => {
   beforeEach(() => {

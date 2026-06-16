@@ -10,7 +10,7 @@ vi.mock('@src/utils/logger', () => ({
   },
 }));
 
-const { discoverDomainManifests } = await import('@server/registry/discovery');
+const { discoverDomainManifests } = await import('@core/tools/discovery');
 
 describe('discoverDomainManifests', () => {
   it('returns an array of valid domain manifests', async () => {

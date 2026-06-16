@@ -6,7 +6,7 @@ describe('registry/contracts', () => {
   });
 
   it('has no runtime exports', async () => {
-    const mod = await import('@server/registry/contracts');
+    const mod = await import('@core/tools/contracts');
     expect(Object.keys(mod)).toEqual([]);
   });
 });

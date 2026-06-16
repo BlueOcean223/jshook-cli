@@ -64,7 +64,7 @@ describe('registry/index', () => {
   });
 
   it('throws from getters before initialization', async () => {
-    const registry = await import('@server/registry/index');
+    const registry = await import('@core/tools/registry');
 
     expect(() => registry.getAllDomains()).toThrow('Not initialised');
     expect(() => registry.getAllRegistrations()).toThrow('Not initialised');
@@ -80,7 +80,7 @@ describe('registry/index', () => {
       makeManifest('beta', 'betaDep', ['workflow', 'full'], [betaTool]),
       makeManifest('gamma', 'gammaDep', ['full'], [gammaTool]),
     ]);
-    const registry = await import('@server/registry/index');
+    const registry = await import('@core/tools/registry');
 
     await Promise.all([registry.initRegistry(), registry.initRegistry()]);
 
@@ -105,7 +105,7 @@ describe('registry/index', () => {
       makeManifest('alpha', 'alphaDep', ['search', 'workflow', 'full'], [alphaTool]),
       makeManifest('beta', 'betaDep', ['workflow', 'full'], [betaTool]),
     ]);
-    const registry = await import('@server/registry/index');
+    const registry = await import('@core/tools/registry');
     await registry.initRegistry();
 
     const handlers = registry.buildHandlerMapFromRegistry({ dep: true }, new Set(['beta_tool']));
@@ -137,7 +137,7 @@ describe('registry/index', () => {
       ),
       makeManifest('full-only', 'fullDep', ['full'], [makeRegistration('full_tool', 'full-only')]),
     ]);
-    const registry = await import('@server/registry/index');
+    const registry = await import('@core/tools/registry');
     await registry.initRegistry();
 
     const profiles = registry.buildProfileDomains();

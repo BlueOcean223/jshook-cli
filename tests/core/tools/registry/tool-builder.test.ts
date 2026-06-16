@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tool, type ToolBuilder } from '@server/registry/tool-builder';
+import { tool, type ToolBuilder } from '@core/tools/tool-builder';
 
 describe('tool-builder', () => {
   it('supports callback form and auto-builds the final tool', () => {

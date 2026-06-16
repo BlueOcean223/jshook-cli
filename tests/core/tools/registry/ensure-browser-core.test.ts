@@ -49,7 +49,7 @@ describe('registry/ensure-browser-core', () => {
   });
 
   it('initializes missing browser-core dependencies once', async () => {
-    const { ensureBrowserCore } = await import('@server/registry/ensure-browser-core');
+    const { ensureBrowserCore } = await import('@core/domains/shared/ensure-browser-core');
     const ctx = {
       config: {
         puppeteer: { headless: true },
@@ -69,7 +69,7 @@ describe('registry/ensure-browser-core', () => {
   });
 
   it('does not overwrite existing browser-core dependencies', async () => {
-    const { ensureBrowserCore } = await import('@server/registry/ensure-browser-core');
+    const { ensureBrowserCore } = await import('@core/domains/shared/ensure-browser-core');
     const collector = { existing: true };
     const ctx = {
       config: {
