@@ -77,6 +77,10 @@ function readAliasedEnv(primaryKey: string, legacyKey: string, fallback: string)
   return process.env[primaryKey] ?? process.env[legacyKey] ?? fallback;
 }
 
+function readTrimmedAliasedEnv(primaryKey: string, legacyKey: string, fallback: string): string {
+  return process.env[primaryKey]?.trim() || process.env[legacyKey]?.trim() || fallback;
+}
+
 export async function runEnvironmentDoctor(options?: {
   includeBridgeHealth?: boolean;
 }): Promise<EnvironmentDoctorReport> {
@@ -97,8 +101,8 @@ export async function runEnvironmentDoctor(options?: {
         ),
         ioLimit(() =>
           checkHttpEndpoint(
-            'burp-mcp-sse',
-            process.env.BURP_MCP_SSE_URL?.trim() || 'http://127.0.0.1:9876',
+            'burp-bridge',
+            readTrimmedAliasedEnv('BURP_BRIDGE_URL', 'BURP_MCP_SSE_URL', 'http://127.0.0.1:9876'),
           ),
         ),
       ])

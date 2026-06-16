@@ -422,7 +422,25 @@ describe('runEnvironmentDoctor', () => {
     const report = await runEnvironmentDoctor({ includeBridgeHealth: true });
     expect(report.bridges.length).toBeGreaterThan(0);
     const ghidra = report.bridges.find((b) => b.name === 'ghidra-bridge');
+    const burp = report.bridges.find((b) => b.name === 'burp-bridge');
     expect(ghidra!.status).toBe('ok');
+    expect(burp!.status).toBe('ok');
+  });
+
+  it('prefers BURP_BRIDGE_URL over legacy BURP_MCP_SSE_URL', async () => {
+    const snapshot = snapshotEnv(['BURP_BRIDGE_URL', 'BURP_MCP_SSE_URL']);
+    process.env.BURP_BRIDGE_URL = 'http://127.0.0.1:19999';
+    process.env.BURP_MCP_SSE_URL = 'http://127.0.0.1:18888';
+    mockFetch.mockResolvedValue({ ok: true, status: 200 });
+
+    try {
+      await runEnvironmentDoctor({ includeBridgeHealth: true });
+      const urls = mockFetch.mock.calls.map(([url]) => url);
+      expect(urls).toContain('http://127.0.0.1:19999');
+      expect(urls).not.toContain('http://127.0.0.1:18888');
+    } finally {
+      restoreEnv(snapshot);
+    }
   });
 
   it('reports warn for bridge health failures', async () => {
