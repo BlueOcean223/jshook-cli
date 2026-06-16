@@ -16,23 +16,6 @@ const configuredMaxWorkers =
 export default defineConfig({
   resolve: {
     alias: [
-      // Explicit .ts extensions so require() can find modules without extension auto-append
-      {
-        find: '@server/domains/canvas/adapters/cocos-adapter',
-        replacement: resolve(root, 'src/server/domains/canvas/adapters/cocos-adapter.ts'),
-      },
-      {
-        find: '@server/domains/canvas/adapters/pixi-adapter',
-        replacement: resolve(root, 'src/server/domains/canvas/adapters/pixi-adapter.ts'),
-      },
-      {
-        find: '@server/domains/canvas/adapters/phaser-adapter',
-        replacement: resolve(root, 'src/server/domains/canvas/adapters/phaser-adapter.ts'),
-      },
-      {
-        find: '@server/domains/canvas/adapters',
-        replacement: resolve(root, 'src/server/domains/canvas/adapters'),
-      },
       { find: '@server', replacement: resolve(root, 'src/server') },
       { find: '@core', replacement: resolve(root, 'src/core') },
       { find: '@src', replacement: resolve(root, 'src') },
@@ -49,8 +32,7 @@ export default defineConfig({
     // Note: tsconfigPaths is intentionally omitted. The explicit resolve.alias
     // entries above handle all path aliases correctly. tsconfigPaths can mangle
     // aliases into incorrect relative paths when dynamic require() is used in
-    // tests (e.g. the canvas multi-engine adapter tests), causing ENOENT errors.
-    // Additionally, explicit .ts extensions are needed for require() resolution.
+    // tests, causing ENOENT errors.
   },
   test: {
     // ── Shared defaults (inherited by projects via extends: true) ──
