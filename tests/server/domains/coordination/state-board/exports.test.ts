@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as exports_ from '@server/domains/coordination/state-board';
-import { sharedStateBoardTools } from '@server/domains/coordination/state-board';
-import { SharedStateBoardHandlers } from '@server/domains/coordination/state-board';
+import * as exports_ from '@core/domains/coordination/state-board';
+import { sharedStateBoardTools } from '@core/domains/coordination/state-board';
+import { SharedStateBoardHandlers } from '@core/domains/coordination/state-board';
 
 describe('coordination state-board index barrel exports', () => {
   it('exports SharedStateBoardHandlers class', async () => {

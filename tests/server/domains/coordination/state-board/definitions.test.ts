@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sharedStateBoardTools } from '@server/domains/coordination/state-board/definitions';
+import { sharedStateBoardTools } from '@core/domains/coordination/state-board/definitions';
 
 describe('coordination state-board definitions', () => {
   it('exports a tools array', async () => {

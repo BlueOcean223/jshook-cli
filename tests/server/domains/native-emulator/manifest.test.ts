@@ -7,9 +7,9 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import manifest from '@server/domains/native-emulator/manifest';
-import { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers';
-import { nativeEmulatorTools } from '@server/domains/native-emulator/definitions';
+import manifest from '@core/domains/native-emulator/manifest';
+import { NativeEmulatorHandlers } from '@core/domains/native-emulator/handlers';
+import { nativeEmulatorTools } from '@core/domains/native-emulator/definitions';
 import type { MCPServerContext } from '@server/MCPServer.context';
 
 /**

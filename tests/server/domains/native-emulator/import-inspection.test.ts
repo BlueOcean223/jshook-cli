@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers.impl';
+import { NativeEmulatorHandlers } from '@core/domains/native-emulator/handlers.impl';
 
 const EM_AARCH64 = 183;
 const ET_DYN = 3;

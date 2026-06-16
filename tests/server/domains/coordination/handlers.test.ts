@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { CoordinationHandlers } from '@server/domains/coordination/index';
+import { CoordinationHandlers } from '@core/domains/coordination/index';
 import type {
   CreateTaskHandoffResponse,
   CompleteTaskHandoffResponse,

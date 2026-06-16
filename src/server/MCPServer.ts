@@ -338,7 +338,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/transform/index').TransformToolHandlers
     | undefined;
   declare coordinationHandlers:
-    | import('@server/domains/coordination/index').CoordinationHandlers
+    | import('@core/domains/coordination/index').CoordinationHandlers
     | undefined;
   declare evidenceHandlers:
     | import('@core/domains/instrumentation/evidence/handlers').EvidenceHandlers

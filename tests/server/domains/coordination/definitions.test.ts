@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coordinationTools } from '@server/domains/coordination/definitions';
+import { coordinationTools } from '@core/domains/coordination/definitions';
 
 describe('coordination domain definitions', () => {
   const getTool = (name: string) => coordinationTools.find((tool) => tool.name === name);

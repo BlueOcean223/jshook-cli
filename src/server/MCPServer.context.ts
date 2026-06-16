@@ -19,7 +19,7 @@ import type { CrossDomainHandlers } from '@core/domains/cross-domain/handlers';
 import type { DartInspectorHandlers } from '@core/domains/dart-inspector/handlers';
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
 import type { MojoIPCHandlers } from '@core/domains/mojo-ipc/handlers';
-import type { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers';
+import type { NativeEmulatorHandlers } from '@core/domains/native-emulator/handlers';
 import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
 import type { SkiaCaptureHandlers } from '@core/domains/canvas/skia';
 import type { SyscallHookHandlers } from '@core/domains/syscall-hook/handlers';
@@ -170,14 +170,14 @@ export interface DomainInstances {
   platformHandlers?: import('@server/domains/platform/index').PlatformToolHandlers;
   sourcemapHandlers?: import('@core/domains/sourcemap/index').SourcemapToolHandlers;
   transformHandlers?: import('@core/domains/transform/index').TransformToolHandlers;
-  coordinationHandlers?: import('@server/domains/coordination/index').CoordinationHandlers;
+  coordinationHandlers?: import('@core/domains/coordination/index').CoordinationHandlers;
   traceRecorder?: import('@modules/trace/TraceRecorder').TraceRecorder;
   traceHandlers?: import('@core/domains/trace/index').TraceToolHandlers;
   evidenceHandlers?: import('@core/domains/instrumentation/evidence/handlers').EvidenceHandlers;
   instrumentationHandlers?:
     | import('@core/domains/instrumentation/index').InstrumentationHandlers
     | undefined;
-  sharedStateBoardHandlers?: import('@server/domains/coordination/state-board').SharedStateBoardHandlers;
+  sharedStateBoardHandlers?: import('@core/domains/coordination/state-board').SharedStateBoardHandlers;
   proxyHandlers?: import('@core/domains/proxy/index').ProxyHandlers;
 }
 

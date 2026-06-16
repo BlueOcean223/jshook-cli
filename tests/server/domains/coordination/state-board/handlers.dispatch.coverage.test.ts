@@ -8,7 +8,7 @@
  * of handleWatchDispatch.
  */
 import { describe, expect, it, beforeEach } from 'vitest';
-import { SharedStateBoardHandlers } from '@server/domains/coordination/state-board';
+import { SharedStateBoardHandlers } from '@core/domains/coordination/state-board';
 
 describe('SharedStateBoardHandlers — handleDispatch switch coverage', () => {
   let handler: SharedStateBoardHandlers;
