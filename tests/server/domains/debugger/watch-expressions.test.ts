@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DebuggerManager } from '@server/domains/shared/modules';
-import { WatchExpressionsHandlers } from '@server/domains/debugger/handlers/watch-expressions';
+import { WatchExpressionsHandlers } from '@core/domains/debugger/handlers/watch-expressions';
 
 describe('WatchExpressionsHandlers', () => {
   type WatchManager = ReturnType<DebuggerManager['getWatchManager']>;

@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DebuggerManager } from '@server/domains/shared/modules';
-import { EventBreakpointHandlers } from '@server/domains/debugger/handlers/event-breakpoint';
+import { EventBreakpointHandlers } from '@core/domains/debugger/handlers/event-breakpoint';
 
 describe('EventBreakpointHandlers', () => {
   type EventManager = ReturnType<DebuggerManager['getEventManager']>;

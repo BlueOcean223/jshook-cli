@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { DEBUGGER_CORE_TOOLS } from '@server/domains/debugger/definitions.tools.core';
-import { DEBUGGER_ADVANCED_TOOLS } from '@server/domains/debugger/definitions.tools.advanced';
-import { antidebugTools } from '@server/domains/debugger/antidebug/definitions';
-import { debuggerTools } from '@server/domains/debugger/definitions.tools';
+import { DEBUGGER_CORE_TOOLS } from '@core/domains/debugger/definitions.tools.core';
+import { DEBUGGER_ADVANCED_TOOLS } from '@core/domains/debugger/definitions.tools.advanced';
+import { antidebugTools } from '@core/domains/debugger/antidebug/definitions';
+import { debuggerTools } from '@core/domains/debugger/definitions.tools';
 
 // Re-export through definitions.ts
-import { debuggerTools as definitionsReExport } from '@server/domains/debugger/definitions';
+import { debuggerTools as definitionsReExport } from '@core/domains/debugger/definitions';
 
 describe('debugger tool definitions', () => {
   // ── Core tools structure ───────────────────────────────────

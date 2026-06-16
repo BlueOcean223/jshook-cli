@@ -50,7 +50,7 @@ vi.mock('@server/domains/analysis/index', () => ({
   CoreAnalysisHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/debugger/antidebug/index', () => ({
+vi.mock('@core/domains/debugger/antidebug/index', () => ({
   AntiDebugToolHandlers: vi.fn(),
 }));
 
@@ -58,7 +58,7 @@ vi.mock('@server/domains/browser/index', () => ({
   BrowserToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/debugger/index', () => ({
+vi.mock('@core/domains/debugger/index', () => ({
   DebuggerToolHandlers: vi.fn(),
 }));
 

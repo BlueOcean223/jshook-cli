@@ -144,7 +144,7 @@ export interface DomainInstances {
   extensionRegistryHandlers?: ExtensionRegistryHandlers;
   crossDomainHandlers?: CrossDomainHandlers;
   dartInspectorHandlers?: DartInspectorHandlers;
-  debuggerHandlers?: import('@server/domains/debugger/index').DebuggerToolHandlers;
+  debuggerHandlers?: import('@core/domains/debugger/index').DebuggerToolHandlers;
   advancedHandlers?: import('@server/domains/network/index').AdvancedToolHandlers;
   aiHookHandlers?: import('@core/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers;
   hookPresetHandlers?: import('@core/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers;
@@ -165,7 +165,7 @@ export interface DomainInstances {
   wasmHandlers?: import('@server/domains/wasm/index').WasmToolHandlers;
   streamingHandlers?: import('@server/domains/streaming/index').StreamingToolHandlers;
   encodingHandlers?: import('@server/domains/encoding/index').EncodingToolHandlers;
-  antidebugHandlers?: import('@server/domains/debugger/antidebug/index').AntiDebugToolHandlers;
+  antidebugHandlers?: import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers;
   graphqlHandlers?: import('@server/domains/graphql/index').GraphQLToolHandlers;
   platformHandlers?: import('@server/domains/platform/index').PlatformToolHandlers;
   sourcemapHandlers?: import('@server/domains/sourcemap/index').SourcemapToolHandlers;

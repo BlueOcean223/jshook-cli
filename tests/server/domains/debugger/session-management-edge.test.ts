@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SessionManagementHandlers } from '@server/domains/debugger/handlers/session-management';
+import { SessionManagementHandlers } from '@core/domains/debugger/handlers/session-management';
 
 describe('SessionManagementHandlers – edge cases', () => {
   const debuggerManager = {

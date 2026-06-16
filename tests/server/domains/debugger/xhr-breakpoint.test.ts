@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DebuggerManager } from '@server/domains/shared/modules';
-import { XHRBreakpointHandlers } from '@server/domains/debugger/handlers/xhr-breakpoint';
+import { XHRBreakpointHandlers } from '@core/domains/debugger/handlers/xhr-breakpoint';
 
 describe('XHRBreakpointHandlers', () => {
   type XhrManager = ReturnType<DebuggerManager['getXHRManager']>;

@@ -69,7 +69,7 @@ vi.mock('@utils/logger', () => ({
 }));
 
 // Antidebug scripts
-vi.mock('@server/domains/debugger/antidebug/scripts', () => ({
+vi.mock('@core/domains/debugger/antidebug/scripts', () => ({
   ANTI_DEBUG_SCRIPTS: {
     bypassDebuggerStatement: '/* bypass debugger */',
     bypassTiming: '/* bypass timing */',
@@ -79,7 +79,7 @@ vi.mock('@server/domains/debugger/antidebug/scripts', () => ({
   },
 }));
 
-vi.mock('@server/domains/debugger/antidebug/scripts.data', () => ({
+vi.mock('@core/domains/debugger/antidebug/scripts.data', () => ({
   ANTI_DEBUG_SCRIPTS: {
     bypassDebuggerStatement: '/* bypass debugger */',
     bypassTiming: '/* bypass timing */',
@@ -104,40 +104,40 @@ const mockDebuggerSubHandler = () =>
       ),
   );
 
-vi.mock('@server/domains/debugger/handlers/debugger-control', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-control', () => ({
   DebuggerControlHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-stepping', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-stepping', () => ({
   DebuggerSteppingHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-evaluate', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-evaluate', () => ({
   DebuggerEvaluateHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-state', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-state', () => ({
   DebuggerStateHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/session-management', () => ({
+vi.mock('@core/domains/debugger/handlers/session-management', () => ({
   SessionManagementHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/breakpoint-basic', () => ({
+vi.mock('@core/domains/debugger/handlers/breakpoint-basic', () => ({
   BreakpointBasicHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/breakpoint-exception', () => ({
+vi.mock('@core/domains/debugger/handlers/breakpoint-exception', () => ({
   BreakpointExceptionHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/xhr-breakpoint', () => ({
+vi.mock('@core/domains/debugger/handlers/xhr-breakpoint', () => ({
   XHRBreakpointHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/event-breakpoint', () => ({
+vi.mock('@core/domains/debugger/handlers/event-breakpoint', () => ({
   EventBreakpointHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/watch-expressions', () => ({
+vi.mock('@core/domains/debugger/handlers/watch-expressions', () => ({
   WatchExpressionsHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/scope-inspection', () => ({
+vi.mock('@core/domains/debugger/handlers/scope-inspection', () => ({
   ScopeInspectionHandlers: mockDebuggerSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/blackbox-handlers', () => ({
+vi.mock('@core/domains/debugger/handlers/blackbox-handlers', () => ({
   BlackboxHandlers: mockDebuggerSubHandler(),
 }));
 
@@ -404,13 +404,13 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Debugger handlers.ts: class with delegation + re-exports
   describe('debugger/handlers.ts', () => {
     it('exports DebuggerToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/debugger/handlers');
+      const mod = await import('@core/domains/debugger/handlers');
       expect(mod.DebuggerToolHandlers).toBeDefined();
       expect(typeof mod.DebuggerToolHandlers).toBe('function');
     });
 
     it('re-exports all sub-handler classes', async () => {
-      const mod = asExportMap(await import('@server/domains/debugger/handlers'));
+      const mod = asExportMap(await import('@core/domains/debugger/handlers'));
       const expectedSubHandlers = [
         'DebuggerControlHandlers',
         'DebuggerSteppingHandlers',
@@ -432,7 +432,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
     });
 
     it('can be instantiated and delegates methods', async () => {
-      const mod = await import('@server/domains/debugger/handlers');
+      const mod = await import('@core/domains/debugger/handlers');
       const instance = new mod.DebuggerToolHandlers({} as never, {} as never);
       expect(instance).toBeDefined();
 
@@ -461,20 +461,20 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Antidebug handlers.ts: full class with actual logic
   describe('antidebug/handlers.ts', () => {
     it('exports AntiDebugToolHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/debugger/antidebug/handlers');
+      const mod = await import('@core/domains/debugger/antidebug/handlers');
       expect(mod.AntiDebugToolHandlers).toBeDefined();
       expect(typeof mod.AntiDebugToolHandlers).toBe('function');
     });
 
     it('can be instantiated with a collector', async () => {
-      const mod = await import('@server/domains/debugger/antidebug/handlers');
+      const mod = await import('@core/domains/debugger/antidebug/handlers');
       const mockCollector = { getActivePage: vi.fn() } as never;
       const instance = new mod.AntiDebugToolHandlers(mockCollector);
       expect(instance).toBeDefined();
     });
 
     it('has expected handler methods', async () => {
-      const mod = await import('@server/domains/debugger/antidebug/handlers');
+      const mod = await import('@core/domains/debugger/antidebug/handlers');
       const mockCollector = { getActivePage: vi.fn() } as never;
       const instance = new mod.AntiDebugToolHandlers(mockCollector);
 

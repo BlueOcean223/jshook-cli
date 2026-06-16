@@ -2,7 +2,7 @@ import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToolError } from '@errors/ToolError';
-import { DebuggerStateHandlers } from '@server/domains/debugger/handlers/debugger-state';
+import { DebuggerStateHandlers } from '@core/domains/debugger/handlers/debugger-state';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 describe('DebuggerStateHandlers', () => {

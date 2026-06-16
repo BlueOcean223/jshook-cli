@@ -289,9 +289,7 @@ export class MCPServer implements MCPServerContext {
   declare crossDomainHandlers:
     | import('@core/domains/cross-domain/handlers').CrossDomainHandlers
     | undefined;
-  declare debuggerHandlers:
-    | import('@server/domains/debugger/index').DebuggerToolHandlers
-    | undefined;
+  declare debuggerHandlers: import('@core/domains/debugger/index').DebuggerToolHandlers | undefined;
   declare advancedHandlers:
     | import('@server/domains/network/index').AdvancedToolHandlers
     | undefined;
@@ -331,7 +329,7 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/encoding/index').EncodingToolHandlers
     | undefined;
   declare antidebugHandlers:
-    | import('@server/domains/debugger/antidebug/index').AntiDebugToolHandlers
+    | import('@core/domains/debugger/antidebug/index').AntiDebugToolHandlers
     | undefined;
   declare graphqlHandlers: import('@server/domains/graphql/index').GraphQLToolHandlers | undefined;
   declare platformHandlers:

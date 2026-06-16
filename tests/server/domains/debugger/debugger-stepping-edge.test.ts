@@ -8,7 +8,7 @@ vi.mock('@utils/logger', () => ({
 }));
 
 import { logger } from '@utils/logger';
-import { DebuggerSteppingHandlers } from '@server/domains/debugger/handlers/debugger-stepping';
+import { DebuggerSteppingHandlers } from '@core/domains/debugger/handlers/debugger-stepping';
 
 describe('DebuggerSteppingHandlers – edge cases', () => {
   const debuggerManager = {

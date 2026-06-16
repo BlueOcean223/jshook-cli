@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BreakpointBasicHandlers } from '@server/domains/debugger/handlers/breakpoint-basic';
+import { BreakpointBasicHandlers } from '@core/domains/debugger/handlers/breakpoint-basic';
 
 describe('BreakpointBasicHandlers', () => {
   const debuggerManager = {

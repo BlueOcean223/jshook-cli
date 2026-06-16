@@ -13,7 +13,7 @@ describe('server/domains/debugger/antidebug exports', () => {
   it('exposes anti-debug tool definitions', async () => {
     expect.hasAssertions();
 
-    const mod = await import('@server/domains/debugger/antidebug/definitions');
+    const mod = await import('@core/domains/debugger/antidebug/definitions');
     expect(mod.antidebugTools).toBeDefined();
     expect(Array.isArray(mod.antidebugTools)).toBe(true);
     expect(mod.antidebugTools.length).toBe(2);
@@ -25,7 +25,7 @@ describe('server/domains/debugger/antidebug exports', () => {
   it('anti-debug definitions are included in the parent debugger manifest', async () => {
     expect.hasAssertions();
 
-    const { debuggerTools } = await import('@server/domains/debugger/definitions');
+    const { debuggerTools } = await import('@core/domains/debugger/definitions');
     const debuggerToolNames = debuggerTools.map((t) => t.name);
     expect(debuggerToolNames).toContain('antidebug_bypass');
     expect(debuggerToolNames).toContain('antidebug_detect_protections');

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BreakpointExceptionHandlers } from '@server/domains/debugger/handlers/breakpoint-exception';
+import { BreakpointExceptionHandlers } from '@core/domains/debugger/handlers/breakpoint-exception';
 import type { DebuggerManager } from '@server/domains/shared/modules';
 
 type ExceptionDebuggerManager = Pick<DebuggerManager, 'setPauseOnExceptions'>;

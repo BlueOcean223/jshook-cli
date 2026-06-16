@@ -17,9 +17,9 @@ describe('server/domains/debugger exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'debugger',
       definitionExportNames: ['antidebugTools', 'debuggerTools'],
-      loadDefinitions: () => import('@server/domains/debugger/definitions'),
+      loadDefinitions: () => import('@core/domains/debugger/definitions'),
       getToolArrays: (module) => [module.debuggerTools as Array<Record<string, unknown>>],
-      loadManifest: () => import('@server/domains/debugger/manifest'),
+      loadManifest: () => import('@core/domains/debugger/manifest'),
     });
   });
 });

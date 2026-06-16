@@ -53,7 +53,7 @@ vi.mock('@utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock('@server/domains/debugger/antidebug/scripts', () => ({
+vi.mock('@core/domains/debugger/antidebug/scripts', () => ({
   ANTI_DEBUG_SCRIPTS: {
     bypassDebuggerStatement: '',
     bypassTiming: '',
@@ -62,7 +62,7 @@ vi.mock('@server/domains/debugger/antidebug/scripts', () => ({
     detectProtections: '',
   },
 }));
-vi.mock('@server/domains/debugger/antidebug/scripts.data', () => ({
+vi.mock('@core/domains/debugger/antidebug/scripts.data', () => ({
   ANTI_DEBUG_SCRIPTS: {
     bypassDebuggerStatement: '',
     bypassTiming: '',
@@ -80,40 +80,40 @@ const mockSubHandler = () =>
       () => new Proxy({}, { get: () => vi.fn().mockResolvedValue({ content: [] }) }),
     );
 
-vi.mock('@server/domains/debugger/handlers/debugger-control', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-control', () => ({
   DebuggerControlHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-stepping', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-stepping', () => ({
   DebuggerSteppingHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-evaluate', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-evaluate', () => ({
   DebuggerEvaluateHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/debugger-state', () => ({
+vi.mock('@core/domains/debugger/handlers/debugger-state', () => ({
   DebuggerStateHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/session-management', () => ({
+vi.mock('@core/domains/debugger/handlers/session-management', () => ({
   SessionManagementHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/breakpoint-basic', () => ({
+vi.mock('@core/domains/debugger/handlers/breakpoint-basic', () => ({
   BreakpointBasicHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/breakpoint-exception', () => ({
+vi.mock('@core/domains/debugger/handlers/breakpoint-exception', () => ({
   BreakpointExceptionHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/xhr-breakpoint', () => ({
+vi.mock('@core/domains/debugger/handlers/xhr-breakpoint', () => ({
   XHRBreakpointHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/event-breakpoint', () => ({
+vi.mock('@core/domains/debugger/handlers/event-breakpoint', () => ({
   EventBreakpointHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/watch-expressions', () => ({
+vi.mock('@core/domains/debugger/handlers/watch-expressions', () => ({
   WatchExpressionsHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/scope-inspection', () => ({
+vi.mock('@core/domains/debugger/handlers/scope-inspection', () => ({
   ScopeInspectionHandlers: mockSubHandler(),
 }));
-vi.mock('@server/domains/debugger/handlers/blackbox-handlers', () => ({
+vi.mock('@core/domains/debugger/handlers/blackbox-handlers', () => ({
   BlackboxHandlers: mockSubHandler(),
 }));
 
@@ -287,7 +287,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('antidebug/index.ts', () => {
     it('exports antidebugTools, ANTI_DEBUG_SCRIPTS, and AntiDebugToolHandlers', async () => {
-      const mod = await import('@server/domains/debugger/antidebug/index');
+      const mod = await import('@core/domains/debugger/antidebug/index');
       expect(mod.antidebugTools).toBeDefined();
       expect(Array.isArray(mod.antidebugTools)).toBe(true);
       expect(mod.ANTI_DEBUG_SCRIPTS).toBeDefined();
@@ -308,7 +308,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('debugger/index.ts', () => {
     it('exports debuggerTools and DebuggerToolHandlers', async () => {
-      const mod = await import('@server/domains/debugger/index');
+      const mod = await import('@core/domains/debugger/index');
       expect(mod.debuggerTools).toBeDefined();
       expect(Array.isArray(mod.debuggerTools)).toBe(true);
       expect(mod.DebuggerToolHandlers).toBeDefined();

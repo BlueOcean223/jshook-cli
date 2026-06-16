@@ -6,7 +6,7 @@ import { manifestTestMocksInstalled } from '../shared/manifest-test-mocks';
 void manifestTestMocksInstalled;
 
 async function loadManifest() {
-  const mod = await import('@server/domains/debugger/manifest');
+  const mod = await import('@core/domains/debugger/manifest');
   return mod.default;
 }
 
@@ -150,7 +150,7 @@ describe('debugger manifest', () => {
   describe('registration-definition consistency', () => {
     it('registration tool names match the definitions export', async () => {
       const manifest = await loadManifest();
-      const { debuggerTools } = await import('@server/domains/debugger/definitions');
+      const { debuggerTools } = await import('@core/domains/debugger/definitions');
 
       const registrationNames = new Set(manifest.registrations.map(getToolName));
       const definitionNames = new Set(debuggerTools.map((tool) => tool.name));
@@ -159,7 +159,7 @@ describe('debugger manifest', () => {
 
     it('registration tools reference the same tool objects from definitions', async () => {
       const manifest = await loadManifest();
-      const { debuggerTools } = await import('@server/domains/debugger/definitions');
+      const { debuggerTools } = await import('@core/domains/debugger/definitions');
 
       const toolsByName = new Map(debuggerTools.map((tool) => [tool.name, tool]));
 

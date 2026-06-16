@@ -9,7 +9,7 @@ vi.mock('@utils/logger', () => ({
   logger: loggerState,
 }));
 
-import { DebuggerSteppingHandlers } from '@server/domains/debugger/handlers/debugger-stepping';
+import { DebuggerSteppingHandlers } from '@core/domains/debugger/handlers/debugger-stepping';
 
 type SteppingDebuggerManager = Pick<
   DebuggerManager,

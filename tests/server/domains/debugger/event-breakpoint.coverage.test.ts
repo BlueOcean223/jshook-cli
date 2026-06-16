@@ -1,6 +1,6 @@
 /**
  * Coverage tests for EventBreakpointHandlers — target all uncovered branches
- * in src/server/domains/debugger/handlers/event-breakpoint.ts.
+ * in src/core/domains/debugger/handlers/event-breakpoint.ts.
  *
  * Uncovered branches identified:
  *  - getErrorMessage: String(error) fallback when error.message is absent/empty/non-string
@@ -12,7 +12,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DebuggerManager } from '@server/domains/shared/modules';
-import { EventBreakpointHandlers } from '@server/domains/debugger/handlers/event-breakpoint';
+import { EventBreakpointHandlers } from '@core/domains/debugger/handlers/event-breakpoint';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 
 type EventManager = ReturnType<DebuggerManager['getEventManager']>;

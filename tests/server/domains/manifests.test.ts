@@ -78,7 +78,7 @@ vi.mock('@server/domains/analysis/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/debugger/antidebug/index', () => ({
+vi.mock('@core/domains/debugger/antidebug/index', () => ({
   AntiDebugToolHandlers: function () {
     return { _mock: 'AntiDebugToolHandlers' };
   },
@@ -90,7 +90,7 @@ vi.mock('@server/domains/browser/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/debugger/index', () => ({
+vi.mock('@core/domains/debugger/index', () => ({
   DebuggerToolHandlers: function () {
     return { _mock: 'DebuggerToolHandlers' };
   },
@@ -181,7 +181,7 @@ vi.mock('@core/domains/workflow/index', () => ({
 
 import analysisManifest from '@server/domains/analysis/manifest';
 import browserManifest from '@server/domains/browser/manifest';
-import debuggerManifest from '@server/domains/debugger/manifest';
+import debuggerManifest from '@core/domains/debugger/manifest';
 import encodingManifest from '@server/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';
 import hooksManifest from '@core/domains/instrumentation/manifest';
