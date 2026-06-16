@@ -1,10 +1,38 @@
-import type { CallToolResult, Tool } from '@modelcontextprotocol/sdk/types.js';
 import { toTextResponse, toErrorResponse } from '@extension-sdk/bridges/shared';
 import type { WorkflowContract } from './workflow.js';
 
 export type ToolProfileId = 'search' | 'workflow' | 'full';
 export type ToolArgs = Record<string, unknown>;
-export type ToolResponse = CallToolResult;
+
+export interface ToolContentAnnotations {
+  audience?: Array<'user' | 'assistant'>;
+  priority?: number;
+  lastModified?: string;
+}
+
+export interface ToolTextContent {
+  type: 'text';
+  text: string;
+  annotations?: ToolContentAnnotations;
+  _meta?: Record<string, unknown>;
+}
+
+export type ToolContentItem = ToolTextContent | ({ type: string } & Record<string, unknown>);
+
+export interface ToolResponse {
+  content: ToolContentItem[];
+  structuredContent?: Record<string, unknown>;
+  isError?: boolean;
+  [key: string]: unknown;
+}
+
+export interface ExtensionToolInputSchema {
+  $schema?: string;
+  type: 'object';
+  properties?: Record<string, object>;
+  required?: string[];
+  [key: string]: unknown;
+}
 
 export type PluginState =
   | 'loaded'
@@ -38,8 +66,6 @@ export type ExtensionToolHandler = (
   args: ToolArgs,
   ctx: PluginLifecycleContext,
 ) => Promise<ToolResponse>;
-
-export type ExtensionToolInputSchema = Tool['inputSchema'];
 
 export interface ExtensionToolDefinition {
   name: string;
