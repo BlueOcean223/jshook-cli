@@ -80,7 +80,7 @@ vi.mock('@core/domains/maintenance/index', () => ({
   ExtensionManagementHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/network/index', () => ({
+vi.mock('@core/domains/network/index', () => ({
   AdvancedToolHandlers: vi.fn(),
 }));
 

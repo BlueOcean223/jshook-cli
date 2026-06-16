@@ -290,9 +290,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/cross-domain/handlers').CrossDomainHandlers
     | undefined;
   declare debuggerHandlers: import('@core/domains/debugger/index').DebuggerToolHandlers | undefined;
-  declare advancedHandlers:
-    | import('@server/domains/network/index').AdvancedToolHandlers
-    | undefined;
+  declare advancedHandlers: import('@core/domains/network/index').AdvancedToolHandlers | undefined;
   declare aiHookHandlers:
     | import('@core/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers
     | undefined;

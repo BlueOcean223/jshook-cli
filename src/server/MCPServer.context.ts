@@ -145,7 +145,7 @@ export interface DomainInstances {
   crossDomainHandlers?: CrossDomainHandlers;
   dartInspectorHandlers?: DartInspectorHandlers;
   debuggerHandlers?: import('@core/domains/debugger/index').DebuggerToolHandlers;
-  advancedHandlers?: import('@server/domains/network/index').AdvancedToolHandlers;
+  advancedHandlers?: import('@core/domains/network/index').AdvancedToolHandlers;
   aiHookHandlers?: import('@core/domains/instrumentation/hooks/ai-handlers').AIHookToolHandlers;
   hookPresetHandlers?: import('@core/domains/instrumentation/hooks/preset-handlers').HookPresetToolHandlers;
   deobfuscator?: import('@modules/deobfuscator/Deobfuscator').Deobfuscator;

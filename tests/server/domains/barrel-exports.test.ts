@@ -249,7 +249,7 @@ vi.mock('@server/domains/encoding/handlers.impl.core.runtime', () => ({
 vi.mock('@server/domains/graphql/handlers.impl.core.runtime', () => ({
   GraphQLToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/network/handlers.impl.core.runtime', () => ({
+vi.mock('@core/domains/network/handlers.impl.core.runtime', () => ({
   AdvancedToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/process/handlers.impl.core.runtime', () => ({
@@ -364,7 +364,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('network/index.ts', () => {
     it('exports advancedTools and AdvancedToolHandlers', async () => {
-      const mod = await import('@server/domains/network/index');
+      const mod = await import('@core/domains/network/index');
       expect(mod.advancedTools).toBeDefined();
       expect(Array.isArray(mod.advancedTools)).toBe(true);
       expect(mod.AdvancedToolHandlers).toBeDefined();

@@ -143,10 +143,10 @@ vi.mock('@server/domains/encoding/handlers.impl.core.runtime', () => ({
 vi.mock('@server/domains/graphql/handlers.impl', () => ({
   GraphQLToolHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/network/handlers.impl.core.runtime.intercept', () => ({
+vi.mock('@core/domains/network/handlers.impl.core.runtime.intercept', () => ({
   AdvancedToolHandlersIntercept: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/network/handlers.impl.core.runtime.replay', () => ({
+vi.mock('@core/domains/network/handlers.impl.core.runtime.replay', () => ({
   AdvancedToolHandlersRuntime: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock('@core/domains/process/handlers.impl', () => ({
@@ -206,8 +206,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── network: handlers.ts -> handlers.impl.ts (composition facade) ──
   describe('network', () => {
     it('handlers.ts exports the same AdvancedToolHandlers as handlers.impl.ts', async () => {
-      const handlers = await import('@server/domains/network/handlers');
-      const impl = await import('@server/domains/network/handlers.impl');
+      const handlers = await import('@core/domains/network/handlers');
+      const impl = await import('@core/domains/network/handlers.impl');
       expect(handlers.AdvancedToolHandlers).toBeDefined();
       expect(handlers.AdvancedToolHandlers).toBe(impl.AdvancedToolHandlers);
     });

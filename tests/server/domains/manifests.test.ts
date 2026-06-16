@@ -129,7 +129,7 @@ vi.mock('@core/domains/maintenance/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/network/index', () => ({
+vi.mock('@core/domains/network/index', () => ({
   AdvancedToolHandlers: function () {
     return { _mock: 'AdvancedToolHandlers' };
   },
@@ -186,7 +186,7 @@ import encodingManifest from '@server/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';
 import hooksManifest from '@core/domains/instrumentation/manifest';
 import maintenanceManifest from '@core/domains/maintenance/manifest';
-import networkManifest from '@server/domains/network/manifest';
+import networkManifest from '@core/domains/network/manifest';
 import platformManifest from '@server/domains/platform/manifest';
 import processManifest from '@core/domains/process/manifest';
 import sourcemapManifest from '@server/domains/sourcemap/manifest';
