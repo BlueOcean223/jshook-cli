@@ -30,7 +30,7 @@ function createCollector(page: unknown) {
 
 async function loadModule() {
   vi.resetModules();
-  return await import('@server/domains/browser/handlers/captcha-solver');
+  return await import('@core/domains/browser/handlers/captcha-solver');
 }
 
 describe('captcha-solver runtime coverage', () => {

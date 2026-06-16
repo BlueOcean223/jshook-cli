@@ -35,7 +35,7 @@ vi.mock('camoufox-js', () => {
 
 async function loadHandlers() {
   vi.resetModules();
-  return await import('@server/domains/browser/handlers/camoufox-browser');
+  return await import('@core/domains/browser/handlers/camoufox-browser');
 }
 
 function makeDeps() {

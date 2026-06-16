@@ -2,7 +2,7 @@ import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import type { BrowserStatusResponse } from '@tests/shared/common-test-types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PageDataHandlers } from '@server/domains/browser/handlers/page-data';
+import { PageDataHandlers } from '@core/domains/browser/handlers/page-data';
 
 describe('PageDataHandlers', () => {
   let pageController: any;

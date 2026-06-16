@@ -30,7 +30,7 @@ vi.mock('@src/utils/logger', () => ({
   logger: loggerMocks,
 }));
 
-import { JSHeapSearchHandlers } from '@server/domains/browser/handlers/js-heap';
+import { JSHeapSearchHandlers } from '@core/domains/browser/handlers/js-heap';
 
 describe('JSHeapSearchHandlers', () => {
   beforeEach(() => {

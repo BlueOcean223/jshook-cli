@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleCaptchaSolverCapabilities } from '@server/domains/browser/handlers/captcha-capabilities';
+import { handleCaptchaSolverCapabilities } from '@core/domains/browser/handlers/captcha-capabilities';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 function createCollector(page: unknown = null) {

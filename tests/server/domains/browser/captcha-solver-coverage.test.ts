@@ -17,7 +17,7 @@ vi.mock('@src/utils/logger', () => ({
 import {
   handleCaptchaVisionSolve,
   handleWidgetChallengeSolve,
-} from '@server/domains/browser/handlers/captcha-solver';
+} from '@core/domains/browser/handlers/captcha-solver';
 
 function createMockPage(overrides: Record<string, any> = {}) {
   return {

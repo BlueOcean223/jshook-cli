@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browserRuntimeTools } from '@server/domains/browser/definitions.tools.runtime';
+import { browserRuntimeTools } from '@core/domains/browser/definitions.tools.runtime';
 
 type ObjectInputSchema = {
   type: 'object';

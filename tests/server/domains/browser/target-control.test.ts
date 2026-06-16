@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
-import { TargetControlHandlers } from '@server/domains/browser/handlers/target-control';
+import { TargetControlHandlers } from '@core/domains/browser/handlers/target-control';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 interface CollectorMock {

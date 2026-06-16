@@ -25,8 +25,8 @@ vi.mock('camoufox-js/ip', () => ({
   publicIP: vi.fn().mockResolvedValue('1.2.3.4'),
 }));
 
-import { StealthInjectionHandlers } from '@server/domains/browser/handlers/stealth-injection';
-import { resetFingerprintCacheForTesting } from '@server/domains/browser/handlers/stealth-injection';
+import { StealthInjectionHandlers } from '@core/domains/browser/handlers/stealth-injection';
+import { resetFingerprintCacheForTesting } from '@core/domains/browser/handlers/stealth-injection';
 
 describe('StealthInjectionHandlers — camoufox features', () => {
   const pageController = { getPage: vi.fn() } as any;

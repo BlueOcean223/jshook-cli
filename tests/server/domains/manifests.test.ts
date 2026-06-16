@@ -84,7 +84,7 @@ vi.mock('@core/domains/debugger/antidebug/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/browser/index', () => ({
+vi.mock('@core/domains/browser/index', () => ({
   BrowserToolHandlers: function () {
     return { _mock: 'BrowserToolHandlers' };
   },
@@ -180,7 +180,7 @@ vi.mock('@core/domains/workflow/index', () => ({
 // ── Manifest imports ────────────────────────────────────────────────────────
 
 import analysisManifest from '@server/domains/analysis/manifest';
-import browserManifest from '@server/domains/browser/manifest';
+import browserManifest from '@core/domains/browser/manifest';
 import debuggerManifest from '@core/domains/debugger/manifest';
 import encodingManifest from '@server/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';

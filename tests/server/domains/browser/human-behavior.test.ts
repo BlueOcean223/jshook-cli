@@ -7,7 +7,7 @@ import {
   handleHumanMouse,
   handleHumanScroll,
   handleHumanTyping,
-} from '@server/domains/browser/handlers/human-behavior';
+} from '@core/domains/browser/handlers/human-behavior';
 
 /** Minimal mock for CodeCollector */
 function createMockCollector(hasPage = true) {

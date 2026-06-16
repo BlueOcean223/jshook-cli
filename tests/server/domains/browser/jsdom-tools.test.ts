@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
-import { JsdomHandlers } from '@server/domains/browser/handlers/jsdom-tools';
+import { JsdomHandlers } from '@core/domains/browser/handlers/jsdom-tools';
 
 describe('JsdomHandlers session expiry', () => {
   let handlers: JsdomHandlers | null = null;

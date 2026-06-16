@@ -1,7 +1,7 @@
 import type { BrowserStatusResponse } from '@tests/server/domains/shared/common-test-types';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { IndexedDBDumpHandlers } from '@server/domains/browser/handlers/indexeddb-dump';
+import { IndexedDBDumpHandlers } from '@core/domains/browser/handlers/indexeddb-dump';
 
 type EvaluateFn = (pageFunction: any, ...args: any[]) => Promise<any>;
 type GetActivePageFn = () => Promise<any>;

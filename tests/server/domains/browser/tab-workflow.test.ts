@@ -2,7 +2,7 @@ import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import type { BrowserStatusResponse } from '@tests/shared/common-test-types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TabWorkflowHandlers } from '@server/domains/browser/handlers/tab-workflow';
+import { TabWorkflowHandlers } from '@core/domains/browser/handlers/tab-workflow';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 function createPage(overrides: Record<string, unknown> = {}) {

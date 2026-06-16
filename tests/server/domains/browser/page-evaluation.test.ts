@@ -15,7 +15,7 @@ vi.mock('@utils/outputPaths', () => ({
   })),
 }));
 
-import { PageEvaluationHandlers } from '@server/domains/browser/handlers/page-evaluation';
+import { PageEvaluationHandlers } from '@core/domains/browser/handlers/page-evaluation';
 
 interface PageControllerMock {
   evaluate: Mock<(code: string, frameOptions?: unknown) => Promise<any>>;

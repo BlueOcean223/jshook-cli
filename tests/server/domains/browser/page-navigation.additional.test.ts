@@ -35,7 +35,7 @@ describe('PageNavigationHandlers', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    const mod = await import('@server/domains/browser/handlers/page-navigation');
+    const mod = await import('@core/domains/browser/handlers/page-navigation');
     PageNavigationHandlers = mod.PageNavigationHandlers;
   });
 

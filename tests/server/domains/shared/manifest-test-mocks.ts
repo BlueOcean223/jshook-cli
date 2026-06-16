@@ -54,7 +54,7 @@ vi.mock('@core/domains/debugger/antidebug/index', () => ({
   AntiDebugToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/browser/index', () => ({
+vi.mock('@core/domains/browser/index', () => ({
   BrowserToolHandlers: vi.fn(),
 }));
 

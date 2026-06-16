@@ -17,12 +17,12 @@ describe('server/domains/browser exports', () => {
     await assertDomainExportContract({
       expectedDomain: 'browser',
       definitionExportNames: ['advancedBrowserToolDefinitions', 'browserTools'],
-      loadDefinitions: () => import('@server/domains/browser/definitions'),
+      loadDefinitions: () => import('@core/domains/browser/definitions'),
       getToolArrays: (module) => [
         module.browserTools as Array<Record<string, unknown>>,
         module.advancedBrowserToolDefinitions as Array<Record<string, unknown>>,
       ],
-      loadManifest: () => import('@server/domains/browser/manifest'),
+      loadManifest: () => import('@core/domains/browser/manifest'),
     });
   });
 });

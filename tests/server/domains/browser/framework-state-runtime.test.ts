@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FrameworkStateHandlers } from '@server/domains/browser/handlers/framework-state';
+import { FrameworkStateHandlers } from '@core/domains/browser/handlers/framework-state';
 
 type EvaluateFn = (pageFunction: any, ...args: any[]) => Promise<any>;
 

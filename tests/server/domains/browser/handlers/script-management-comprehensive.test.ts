@@ -6,7 +6,7 @@ vi.mock('@src/constants', () => ({
   SCRIPTS_MAX_CAP: 500,
 }));
 
-import { ScriptManagementHandlers } from '@server/domains/browser/handlers/script-management';
+import { ScriptManagementHandlers } from '@core/domains/browser/handlers/script-management';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 interface GetAllScriptsResponse {

@@ -15,7 +15,7 @@ vi.mock('@utils/logger', () => ({
   logger: loggerState,
 }));
 
-import { CaptchaHandlers } from '@server/domains/browser/handlers/captcha-handlers';
+import { CaptchaHandlers } from '@core/domains/browser/handlers/captcha-handlers';
 
 interface PageControllerMock {
   getPage: Mock<() => Promise<any>>;

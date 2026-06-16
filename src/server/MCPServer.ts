@@ -256,7 +256,7 @@ export class MCPServer implements MCPServerContext {
     | import('@modules/debugger/RuntimeInspector').RuntimeInspector
     | undefined;
   declare consoleMonitor: import('@modules/monitor/ConsoleMonitor').ConsoleMonitor | undefined;
-  declare browserHandlers: import('@server/domains/browser/index').BrowserToolHandlers | undefined;
+  declare browserHandlers: import('@core/domains/browser/index').BrowserToolHandlers | undefined;
   declare v8InspectorHandlers:
     | import('@core/domains/v8-inspector/handlers').V8InspectorHandlers
     | undefined;

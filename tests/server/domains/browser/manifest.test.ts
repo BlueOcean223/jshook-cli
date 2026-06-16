@@ -11,7 +11,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('exports a valid domain manifest as default', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     expect(manifest).toEqual(
       expect.objectContaining({
@@ -27,7 +27,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('has registrations that each reference the browser domain', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     expect(manifest.registrations.length).toBeGreaterThan(0);
 
@@ -39,7 +39,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes camoufox server tool in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -47,7 +47,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes core browser tools in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -64,7 +64,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes page interaction tools in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -79,7 +79,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes advanced browser tools in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -92,7 +92,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes human behavior simulation tools in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -104,7 +104,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('includes captcha solving tools in registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -114,7 +114,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('has no duplicate tool names across registrations', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const toolNames = manifest.registrations.map((r) => (r.tool as { name: string }).name);
 
@@ -122,7 +122,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('ensure function creates handlers when context has browser core', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const ctx = {
       collector: {},
@@ -140,7 +140,7 @@ describe('server/domains/browser/manifest', () => {
   });
 
   it('ensure function returns existing handlers on subsequent calls', async () => {
-    const { default: manifest } = await import('@server/domains/browser/manifest');
+    const { default: manifest } = await import('@core/domains/browser/manifest');
 
     const existingHandlers = { existing: true };
     const ctx = {

@@ -29,7 +29,7 @@ vi.mock('@utils/config', () => ({
   projectRoot: '/fake/project',
 }));
 
-import { BrowserControlHandlers } from '@server/domains/browser/handlers/browser-control';
+import { BrowserControlHandlers } from '@core/domains/browser/handlers/browser-control';
 
 interface CollectorMock {
   connect: Mock<(args: any) => Promise<void>>;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
-import { TargetEvaluationHandlers } from '@server/domains/browser/handlers/target-evaluation';
+import { TargetEvaluationHandlers } from '@core/domains/browser/handlers/target-evaluation';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 interface PageControllerMock {

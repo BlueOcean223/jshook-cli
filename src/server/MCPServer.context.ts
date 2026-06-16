@@ -129,7 +129,7 @@ export interface DomainInstances {
   debuggerManager?: import('@modules/debugger/DebuggerManager').DebuggerManager;
   runtimeInspector?: import('@modules/debugger/RuntimeInspector').RuntimeInspector;
   consoleMonitor?: import('@modules/monitor/ConsoleMonitor').ConsoleMonitor;
-  browserHandlers?: import('@server/domains/browser/index').BrowserToolHandlers;
+  browserHandlers?: import('@core/domains/browser/index').BrowserToolHandlers;
   v8InspectorHandlers?: V8InspectorHandlers;
   boringsslInspectorHandlers?: BoringsslInspectorHandlers;
   skiaCaptureHandlers?: SkiaCaptureHandlers;

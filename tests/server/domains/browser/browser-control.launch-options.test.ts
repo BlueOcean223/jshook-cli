@@ -11,7 +11,7 @@ vi.mock('@utils/logger', () => ({
   },
 }));
 
-import { BrowserControlHandlers } from '@server/domains/browser/handlers/browser-control';
+import { BrowserControlHandlers } from '@core/domains/browser/handlers/browser-control';
 
 interface CollectorMock {
   launch: Mock<(args: any) => Promise<any>>;

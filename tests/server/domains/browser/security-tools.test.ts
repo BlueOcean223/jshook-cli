@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browserSecurityStateTools } from '@server/domains/browser/definitions.tools.security';
+import { browserSecurityStateTools } from '@core/domains/browser/definitions.tools.security';
 
 function getTool(name: string) {
   const tool = browserSecurityStateTools.find((entry) => entry.name === name);

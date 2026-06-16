@@ -4,18 +4,18 @@ import {
   browserTools,
   advancedBrowserToolDefinitions,
   browserJsdomToolDefinitions,
-} from '@server/domains/browser/definitions.tools';
-import { browserRuntimeTools } from '@server/domains/browser/definitions.tools.runtime';
-import { browserPageCoreTools } from '@server/domains/browser/definitions.tools.page-core';
-import { browserPageSystemTools } from '@server/domains/browser/definitions.tools.page-system';
-import { browserSecurityStateTools } from '@server/domains/browser/definitions.tools.security';
-import { behaviorTools } from '@server/domains/browser/definitions.tools.behavior';
+} from '@core/domains/browser/definitions.tools';
+import { browserRuntimeTools } from '@core/domains/browser/definitions.tools.runtime';
+import { browserPageCoreTools } from '@core/domains/browser/definitions.tools.page-core';
+import { browserPageSystemTools } from '@core/domains/browser/definitions.tools.page-system';
+import { browserSecurityStateTools } from '@core/domains/browser/definitions.tools.security';
+import { behaviorTools } from '@core/domains/browser/definitions.tools.behavior';
 
 // Re-export through definitions.ts
 import {
   browserTools as definitionsReExport,
   advancedBrowserToolDefinitions as advancedReExport,
-} from '@server/domains/browser/definitions';
+} from '@core/domains/browser/definitions';
 
 type ObjectInputSchema = {
   type: 'object';

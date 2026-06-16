@@ -42,7 +42,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 
-import { FrameworkStateHandlers } from '@server/domains/browser/handlers/framework-state';
+import { FrameworkStateHandlers } from '@core/domains/browser/handlers/framework-state';
 
 type EvaluateFn = (pageFunction: unknown, ...args: unknown[]) => Promise<unknown>;
 

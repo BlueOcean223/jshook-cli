@@ -5,7 +5,7 @@ import { buildTestUrl } from '@tests/shared/test-urls';
 import {
   handleCaptchaVisionSolve,
   handleWidgetChallengeSolve,
-} from '@server/domains/browser/handlers/captcha-solver';
+} from '@core/domains/browser/handlers/captcha-solver';
 
 function createMockPage(overrides: Record<string, any> = {}) {
   return {

@@ -1,7 +1,7 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import type { BrowserStatusResponse } from '@tests/shared/common-test-types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConsoleHandlers } from '@server/domains/browser/handlers/console-handlers';
+import { ConsoleHandlers } from '@core/domains/browser/handlers/console-handlers';
 
 describe('ConsoleHandlers', () => {
   let consoleMonitor: any;

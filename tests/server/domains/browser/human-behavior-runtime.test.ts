@@ -6,7 +6,7 @@ import {
   handleHumanMouse,
   handleHumanScroll,
   handleHumanTyping,
-} from '@server/domains/browser/handlers/human-behavior';
+} from '@core/domains/browser/handlers/human-behavior';
 
 function createCollector(page: any) {
   return {

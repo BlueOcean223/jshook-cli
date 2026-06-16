@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DetailedDataHandlers } from '@server/domains/browser/handlers/detailed-data';
+import { DetailedDataHandlers } from '@core/domains/browser/handlers/detailed-data';
 import { getOffloadDir } from '@utils/sanitizeForCache';
 import { getProjectRoot } from '@utils/outputPaths';
 

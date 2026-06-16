@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { behaviorTools } from '@server/domains/browser/definitions.tools.behavior';
+import { behaviorTools } from '@core/domains/browser/definitions.tools.behavior';
 
 function getTool(name: string) {
   const tool = behaviorTools.find((entry) => entry.name === name);

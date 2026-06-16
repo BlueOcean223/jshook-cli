@@ -9,7 +9,7 @@ import type {
   PageUploadFilesResponse,
 } from '@tests/shared/common-test-types';
 
-import { PageInteractionHandlers } from '@server/domains/browser/handlers/page-interaction';
+import { PageInteractionHandlers } from '@core/domains/browser/handlers/page-interaction';
 
 vi.mock('@utils/outputPaths', () => ({
   resolveRelativeProjectPath: vi.fn(

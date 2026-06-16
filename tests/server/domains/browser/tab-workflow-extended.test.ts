@@ -2,7 +2,7 @@ import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { TabWorkflowResponse } from '@tests/shared/common-test-types';
 
-import { TabWorkflowHandlers } from '@server/domains/browser/handlers/tab-workflow';
+import { TabWorkflowHandlers } from '@core/domains/browser/handlers/tab-workflow';
 import { buildTestUrl } from '@tests/shared/test-urls';
 
 vi.mock('@utils/logger', () => ({

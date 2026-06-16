@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PageNavigationHandlers } from '@server/domains/browser/handlers/page-navigation';
+import { PageNavigationHandlers } from '@core/domains/browser/handlers/page-navigation';
 import { TabRegistry } from '@modules/browser/TabRegistry';
 import { buildTestUrl } from '@tests/shared/test-urls';
 

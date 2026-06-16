@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FrameworkStateHandlers } from '@server/domains/browser/handlers/framework-state';
+import { FrameworkStateHandlers } from '@core/domains/browser/handlers/framework-state';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 

@@ -60,73 +60,73 @@ vi.mock('@server/domains/analysis/handlers.web-tools', () => ({
 vi.mock('@modules/deobfuscator/webcrack', () => ({ runWebcrack: vi.fn() }));
 
 // Browser sub-handler mocks
-vi.mock('@server/domains/browser/handlers/browser-control', () => ({
+vi.mock('@core/domains/browser/handlers/browser-control', () => ({
   BrowserControlHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/camoufox-browser', () => ({
+vi.mock('@core/domains/browser/handlers/camoufox-browser', () => ({
   CamoufoxBrowserHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/page-navigation', () => ({
+vi.mock('@core/domains/browser/handlers/page-navigation', () => ({
   PageNavigationHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/page-interaction', () => ({
+vi.mock('@core/domains/browser/handlers/page-interaction', () => ({
   PageInteractionHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/page-evaluation', () => ({
+vi.mock('@core/domains/browser/handlers/page-evaluation', () => ({
   PageEvaluationHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/page-data', () => ({
+vi.mock('@core/domains/browser/handlers/page-data', () => ({
   PageDataHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/dom-query', () => ({
+vi.mock('@core/domains/browser/handlers/dom-query', () => ({
   DOMQueryHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/dom-style', () => ({
+vi.mock('@core/domains/browser/handlers/dom-style', () => ({
   DOMStyleHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/dom-search', () => ({
+vi.mock('@core/domains/browser/handlers/dom-search', () => ({
   DOMSearchHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/console-handlers', () => ({
+vi.mock('@core/domains/browser/handlers/console-handlers', () => ({
   ConsoleHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/script-management', () => ({
+vi.mock('@core/domains/browser/handlers/script-management', () => ({
   ScriptManagementHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/captcha-handlers', () => ({
+vi.mock('@core/domains/browser/handlers/captcha-handlers', () => ({
   CaptchaHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/stealth-injection', () => ({
+vi.mock('@core/domains/browser/handlers/stealth-injection', () => ({
   StealthInjectionHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/framework-state', () => ({
+vi.mock('@core/domains/browser/handlers/framework-state', () => ({
   FrameworkStateHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/indexeddb-dump', () => ({
+vi.mock('@core/domains/browser/handlers/indexeddb-dump', () => ({
   IndexedDBDumpHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/detailed-data', () => ({
+vi.mock('@core/domains/browser/handlers/detailed-data', () => ({
   DetailedDataHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/js-heap', () => ({
+vi.mock('@core/domains/browser/handlers/js-heap', () => ({
   JSHeapSearchHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/tab-workflow', () => ({
+vi.mock('@core/domains/browser/handlers/tab-workflow', () => ({
   TabWorkflowHandlers: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/browser/handlers/facade-initializer', () => ({
+vi.mock('@core/domains/browser/handlers/facade-initializer', () => ({
   initializeBrowserHandlerModules: vi.fn().mockReturnValue({}),
 }));
-vi.mock('@server/domains/browser/handlers/human-behavior', () => ({
+vi.mock('@core/domains/browser/handlers/human-behavior', () => ({
   handleHumanMouse: vi.fn(),
   handleHumanScroll: vi.fn(),
   handleHumanTyping: vi.fn(),
 }));
-vi.mock('@server/domains/browser/handlers/captcha-solver', () => ({
+vi.mock('@core/domains/browser/handlers/captcha-solver', () => ({
   handleCaptchaVisionSolve: vi.fn(),
   handleWidgetChallengeSolve: vi.fn(),
 }));
-vi.mock('@server/domains/browser/handlers/camoufox-flow', () => ({
+vi.mock('@core/domains/browser/handlers/camoufox-flow', () => ({
   handleCamoufoxLaunchFlow: vi.fn(),
   handleCamoufoxNavigateFlow: vi.fn(),
 }));
@@ -266,14 +266,14 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── browser: handlers.ts -> handlers.impl.ts (facade, not simple re-export) ──
   describe('browser chain', () => {
     it('handlers.ts and handlers.impl.ts export the same BrowserToolHandlers', async () => {
-      const handlers = await import('@server/domains/browser/handlers');
-      const impl = await import('@server/domains/browser/handlers.impl');
+      const handlers = await import('@core/domains/browser/handlers');
+      const impl = await import('@core/domains/browser/handlers.impl');
       expect(handlers.BrowserToolHandlers).toBe(impl.BrowserToolHandlers);
     });
 
     it('both layers export BrowserControlHandlers', async () => {
-      const handlers = await import('@server/domains/browser/handlers');
-      const impl = await import('@server/domains/browser/handlers.impl');
+      const handlers = await import('@core/domains/browser/handlers');
+      const impl = await import('@core/domains/browser/handlers.impl');
       expect(handlers.BrowserControlHandlers).toBe(impl.BrowserControlHandlers);
     });
   });
