@@ -25,6 +25,8 @@ corepack pnpm run build
 
 ```bash
 node dist/cli.mjs --version
+node dist/cli.mjs tools list --json
+node dist/cli.mjs tools search "javascript deobfuscation" --top 10 --json
 node dist/cli.mjs tools describe detect_obfuscation --json
 node dist/cli.mjs tools route "javascript deobfuscation" --json
 node dist/cli.mjs analyze README.md --json
@@ -41,8 +43,11 @@ Then install the generated tarball in a temporary directory and run:
 
 ```bash
 jshook --version
+jshook tools list --json
+jshook tools search "javascript deobfuscation" --top 10 --json
 jshook tools describe detect_obfuscation --json
 jshook tools route "javascript deobfuscation" --json
+jshook analyze README.md --json
 ```
 
 ## Optional Dependencies

@@ -148,6 +148,10 @@ async function main() {
     const readme = join(installDir, 'node_modules', 'jshook-cli', 'README.md');
 
     await run(bin, ['--version'], { cwd: installDir });
+    await runJson(bin, ['tools', 'list', '--json'], { cwd: installDir });
+    await runJson(bin, ['tools', 'search', 'javascript deobfuscation', '--top', '10', '--json'], {
+      cwd: installDir,
+    });
     await runJson(bin, ['tools', 'describe', 'detect_obfuscation', '--json'], { cwd: installDir });
     await runJson(bin, ['tools', 'route', 'javascript deobfuscation', '--json'], {
       cwd: installDir,
