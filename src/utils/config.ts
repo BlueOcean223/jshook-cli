@@ -200,17 +200,22 @@ const ConfigSchema = z.object({
   CACHE_TTL: envInt(CONFIG_DEFAULTS.cache.ttl).pipe(z.number().min(0)),
 
   // Paths
+  JSHOOK_SCREENSHOT_DIR: z.string().optional(),
   MCP_SCREENSHOT_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.screenshotDir),
   CAPTCHA_SCREENSHOT_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.captchaScreenshotDir),
+  JSHOOK_DEBUGGER_SESSIONS_DIR: z.string().optional(),
   MCP_DEBUGGER_SESSIONS_DIR: z
     .string()
     .optional()
     .default(CONFIG_DEFAULTS.paths.debuggerSessionsDir),
+  JSHOOK_EXTENSION_REGISTRY_DIR: z.string().optional(),
   MCP_EXTENSION_REGISTRY_DIR: z
     .string()
     .optional()
     .default(CONFIG_DEFAULTS.paths.extensionRegistryDir),
+  JSHOOK_TLS_KEYLOG_DIR: z.string().optional(),
   MCP_TLS_KEYLOG_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.tlsKeyLogDir),
+  JSHOOK_REGISTRY_CACHE_DIR: z.string().optional(),
   MCP_REGISTRY_CACHE_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.registryCacheDir),
 
   // Performance
@@ -792,7 +797,11 @@ export function getConfig(): Config {
   const search = buildSearchConfig();
   const paths = {
     screenshotDir: resolveConfigPath(
-      (env.MCP_SCREENSHOT_DIR as string) || CONFIG_DEFAULTS.paths.screenshotDir,
+      firstStringEnv(
+        env,
+        ['JSHOOK_SCREENSHOT_DIR', 'MCP_SCREENSHOT_DIR'],
+        CONFIG_DEFAULTS.paths.screenshotDir,
+      ),
       projectRoot,
     ),
     captchaScreenshotDir: resolveConfigPath(
@@ -800,19 +809,35 @@ export function getConfig(): Config {
       projectRoot,
     ),
     debuggerSessionsDir: resolveConfigPath(
-      (env.MCP_DEBUGGER_SESSIONS_DIR as string) || CONFIG_DEFAULTS.paths.debuggerSessionsDir,
+      firstStringEnv(
+        env,
+        ['JSHOOK_DEBUGGER_SESSIONS_DIR', 'MCP_DEBUGGER_SESSIONS_DIR'],
+        CONFIG_DEFAULTS.paths.debuggerSessionsDir,
+      ),
       process.cwd(),
     ),
     extensionRegistryDir: resolveConfigPath(
-      (env.MCP_EXTENSION_REGISTRY_DIR as string) || CONFIG_DEFAULTS.paths.extensionRegistryDir,
+      firstStringEnv(
+        env,
+        ['JSHOOK_EXTENSION_REGISTRY_DIR', 'MCP_EXTENSION_REGISTRY_DIR'],
+        CONFIG_DEFAULTS.paths.extensionRegistryDir,
+      ),
       projectRoot,
     ),
     tlsKeyLogDir: resolveConfigPath(
-      (env.MCP_TLS_KEYLOG_DIR as string) || CONFIG_DEFAULTS.paths.tlsKeyLogDir,
+      firstStringEnv(
+        env,
+        ['JSHOOK_TLS_KEYLOG_DIR', 'MCP_TLS_KEYLOG_DIR'],
+        CONFIG_DEFAULTS.paths.tlsKeyLogDir,
+      ),
       projectRoot,
     ),
     registryCacheDir: resolveConfigPath(
-      (env.MCP_REGISTRY_CACHE_DIR as string) || CONFIG_DEFAULTS.paths.registryCacheDir,
+      firstStringEnv(
+        env,
+        ['JSHOOK_REGISTRY_CACHE_DIR', 'MCP_REGISTRY_CACHE_DIR'],
+        CONFIG_DEFAULTS.paths.registryCacheDir,
+      ),
       homedir(),
     ),
   };
