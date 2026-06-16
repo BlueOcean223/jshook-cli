@@ -13,7 +13,7 @@ import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
 import { normalizeToolName } from '@server/MCPServer.search.validation';
 import { getSearchEngine } from '@server/MCPServer.search.helpers';
-import { getToolInputSchema } from '@server/ToolRouter.probe';
+import { getToolInputSchema } from '@core/tools/router.probe';
 import { validateToolArgsAgainstSchema } from '@server/MCPServer.search.validation.runtime';
 
 interface CallToolMetadata {

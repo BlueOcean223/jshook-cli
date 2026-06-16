@@ -50,7 +50,7 @@ vi.mock('@server/MCPServer.search.handlers.activate', () => ({
   activateToolNames: state.activateToolNames,
 }));
 
-vi.mock('@server/ToolRouter.probe', () => ({
+vi.mock('@core/tools/router.probe', () => ({
   getToolInputSchema: state.getToolInputSchema,
 }));
 

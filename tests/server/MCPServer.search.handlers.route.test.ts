@@ -18,7 +18,7 @@ vi.mock('@server/domains/shared/response', () => ({
   }),
 }));
 
-vi.mock('@server/ToolRouter', () => ({
+vi.mock('@core/tools/router', () => ({
   routeToolRequest: state.routeToolRequest,
   describeTool: state.describeTool,
   buildCallToolCommand: state.buildCallToolCommand,

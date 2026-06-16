@@ -4,8 +4,8 @@
 import { asTextResponse } from '@server/domains/shared/response';
 import type { MCPServerContext } from '@server/MCPServer.context';
 import type { ToolResponse } from '@server/types';
-import { routeToolRequest, describeTool, generateExampleArgs } from '@server/ToolRouter';
-import type { RouterResponse } from '@server/ToolRouter';
+import { routeToolRequest, describeTool, generateExampleArgs } from '@core/tools/router';
+import type { RouterResponse } from '@core/tools/router';
 import { activateToolNames } from '@server/MCPServer.search.handlers.activate';
 import { handleActivateDomain } from '@server/MCPServer.search.handlers.domain';
 import { getSearchEngine } from '@server/MCPServer.search.helpers';

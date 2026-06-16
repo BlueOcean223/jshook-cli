@@ -45,7 +45,7 @@ vi.mock('@server/MCPServer.search.handlers.activate', () => ({
   notifyToolListChanged: state.notifyToolListChanged,
 }));
 
-vi.mock('@server/ToolRouter', () => ({
+vi.mock('@core/tools/router', () => ({
   describeTool: state.describeTool,
   generateExampleArgs: state.generateExampleArgs,
 }));

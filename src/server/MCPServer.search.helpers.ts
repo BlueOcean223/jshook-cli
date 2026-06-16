@@ -119,7 +119,8 @@ export async function getSearchEngine(ctx: MCPServerContext): Promise<ToolSearch
     const cached = fallbackSearchEngineCache.get(ctx);
     if (cached?.signature === signature) return cached.engine;
 
-    const { ToolSearchEngine: ServerToolSearchEngine } = await import('@server/ToolSearch');
+    const { ToolSearchEngine: CoreToolSearchEngine } =
+      await import('@core/search/ToolSearchEngineImpl');
     const extensionDomains = getExtensionDomainMap(ctx);
     const domainScoreMultipliers = new Map<string, number>();
     const toolScoreMultipliers = new Map<string, number>();
@@ -132,7 +133,7 @@ export async function getSearchEngine(ctx: MCPServerContext): Promise<ToolSearch
       toolScoreMultipliers.set('list_extension_workflows', 1.25);
     }
 
-    const engine = new ServerToolSearchEngine(
+    const engine = new CoreToolSearchEngine(
       await getCombinedTools(ctx),
       extensionDomains,
       domainScoreMultipliers,

@@ -143,7 +143,7 @@ vi.mock('@core/tools/registry', () => ({
   }),
 }));
 
-vi.mock('@server/ToolSearch', () => ({
+vi.mock('@core/search/ToolSearchEngineImpl', () => ({
   ToolSearchEngine: class MockToolSearchEngine {
     constructor(...args: any[]) {
       state.constructors.push({ args });

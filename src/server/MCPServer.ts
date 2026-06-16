@@ -29,7 +29,7 @@ import { McpLogTransport } from '@server/transport/McpLogTransport';
 import type { McpLogLevel } from '@server/transport/McpLogTransport';
 import { MCP_LOG_ENABLED, MCP_LOG_FILE_DIR, MCP_LOG_LEVEL } from '@src/constants';
 import { ActivationController } from '@server/activation/ActivationController';
-import { SearchQualityTracker } from '@server/search/SearchQualityTracker';
+import { SearchQualityTracker } from '@core/search/SearchQualityTracker';
 import { registerSingleTool as registerSingleToolImpl } from '@server/MCPServer.tools';
 import { registerSearchMetaTools } from '@server/MCPServer.search';
 import { registerServerResources } from '@server/MCPServer.resources';
