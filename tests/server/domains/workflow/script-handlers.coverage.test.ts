@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ScriptHandlers } from '@server/domains/workflow/handlers/script-handlers';
-import type { WorkflowSharedState } from '@server/domains/workflow/handlers/shared';
+import { ScriptHandlers } from '@core/domains/workflow/handlers/script-handlers';
+import type { WorkflowSharedState } from '@core/domains/workflow/handlers/shared';
 
 vi.mock('@utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

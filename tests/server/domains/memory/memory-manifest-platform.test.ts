@@ -69,7 +69,7 @@ async function loadManifestWithPlatform(platform?: 'win32' | 'linux' | 'darwin')
     delete process.env.JSHOOK_REGISTRY_PLATFORM;
   }
 
-  const mod = await import('@server/domains/memory/manifest');
+  const mod = await import('@core/domains/memory/manifest');
   return mod.default;
 }
 

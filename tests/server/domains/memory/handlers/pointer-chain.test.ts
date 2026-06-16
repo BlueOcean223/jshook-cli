@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { PointerChainHandlers } from '../../../../../src/server/domains/memory/handlers/pointer-chain';
+import { PointerChainHandlers } from '@core/domains/memory/handlers/pointer-chain';
 
 describe('PointerChainHandlers', () => {
   let handlers: PointerChainHandlers;

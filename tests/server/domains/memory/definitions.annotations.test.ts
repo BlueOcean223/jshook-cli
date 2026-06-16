@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { memoryScanToolDefinitions } from '@server/domains/memory/definitions';
+import { memoryScanToolDefinitions } from '@core/domains/memory/definitions';
 
 const REQUIRED_ANNOTATION_KEYS = [
   'readOnlyHint',

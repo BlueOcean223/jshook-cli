@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SessionHandlers } from '../../../../../src/server/domains/memory/handlers/session';
+import { SessionHandlers } from '@core/domains/memory/handlers/session';
 
 describe('SessionHandlers', () => {
   let handlers: SessionHandlers;

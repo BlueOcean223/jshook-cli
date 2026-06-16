@@ -1,10 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import manifest from '@server/domains/workflow/manifest';
-import { workflowToolDefinitions } from '@server/domains/workflow/definitions';
-import { macroTools } from '@server/domains/workflow/macro/definitions';
+import manifest from '@core/domains/workflow/manifest';
+import { workflowToolDefinitions } from '@core/domains/workflow/definitions';
+import { macroTools } from '@core/domains/workflow/macro/definitions';
 import type { CoreDomainContext } from '@core/domains/shared/registry';
-import { WorkflowHandlers } from '@server/domains/workflow/index';
-import { MacroToolHandlers } from '@server/domains/workflow/macro';
+import { WorkflowHandlers } from '@core/domains/workflow/index';
+import { MacroToolHandlers } from '@core/domains/workflow/macro';
 
 // Mock dependencies
 vi.mock('@core/domains/shared/registry', async (importOriginal) => {

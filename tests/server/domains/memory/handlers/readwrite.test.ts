@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ReadWriteHandlers } from '../../../../../src/server/domains/memory/handlers/readwrite';
+import { ReadWriteHandlers } from '@core/domains/memory/handlers/readwrite';
 
 describe('ReadWriteHandlers', () => {
   let handlers: ReadWriteHandlers;

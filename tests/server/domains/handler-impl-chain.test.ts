@@ -161,7 +161,7 @@ vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
 vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/workflow/handlers.impl.workflow-batch', () => ({
+vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
   WorkflowHandlersBatch: vi.fn().mockImplementation(() => ({})),
 }));
 
@@ -256,8 +256,8 @@ describe('Handler delegation (handlers.ts -> implementation)', () => {
   // ── workflow: handlers.ts -> handlers.impl.core.ts ──
   describe('workflow', () => {
     it('handlers.ts exports the same WorkflowHandlers as handlers.impl.core.ts', async () => {
-      const handlers = await import('@server/domains/workflow/handlers');
-      const core = await import('@server/domains/workflow/handlers.impl.core');
+      const handlers = await import('@core/domains/workflow/handlers');
+      const core = await import('@core/domains/workflow/handlers.impl.core');
       expect(handlers.WorkflowHandlers).toBeDefined();
       expect(handlers.WorkflowHandlers).toBe(core.WorkflowHandlers);
     });

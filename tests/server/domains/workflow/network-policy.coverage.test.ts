@@ -3,8 +3,8 @@ import {
   parseWorkflowStringArray,
   parseWorkflowNetworkPolicy,
   authorizeWorkflowUrl,
-} from '@server/domains/workflow/handlers/network-policy';
-import type { WorkflowNetworkPolicy } from '@server/domains/workflow/handlers/network-policy';
+} from '@core/domains/workflow/handlers/network-policy';
+import type { WorkflowNetworkPolicy } from '@core/domains/workflow/handlers/network-policy';
 import {
   TEST_FTP_URLS,
   TEST_HOSTS,

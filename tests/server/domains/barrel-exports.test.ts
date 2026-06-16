@@ -264,7 +264,7 @@ vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
 vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/workflow/handlers.impl.workflow-batch', () => ({
+vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
   WorkflowHandlersBatch: vi.fn().mockImplementation(() => ({})),
 }));
 
@@ -434,7 +434,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('workflow/index.ts', () => {
     it('exports workflowToolDefinitions and WorkflowHandlers', async () => {
-      const mod = await import('@server/domains/workflow/index');
+      const mod = await import('@core/domains/workflow/index');
       expect(mod.workflowToolDefinitions).toBeDefined();
       expect(Array.isArray(mod.workflowToolDefinitions)).toBe(true);
       expect(mod.WorkflowHandlers).toBeDefined();

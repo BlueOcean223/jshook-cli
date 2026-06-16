@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { memoryScanToolDefinitions } from '@server/domains/memory/definitions';
+import { memoryScanToolDefinitions } from '@core/domains/memory/definitions';
 
 function toolByName(name: string) {
   const tool = memoryScanToolDefinitions.find((candidate) => candidate.name === name);

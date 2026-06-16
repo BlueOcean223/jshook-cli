@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ScanHandlers } from '../../../../../src/server/domains/memory/handlers/scan';
+import { ScanHandlers } from '@core/domains/memory/handlers/scan';
 
 describe('ScanHandlers', () => {
   let handlers: ScanHandlers;

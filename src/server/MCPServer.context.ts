@@ -23,7 +23,7 @@ import type { NativeEmulatorHandlers } from '@server/domains/native-emulator/han
 import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
 import type { SkiaCaptureHandlers } from '@server/domains/canvas/skia';
 import type { SyscallHookHandlers } from '@server/domains/syscall-hook/handlers';
-import type { V8InspectorHandlers } from '@server/domains/v8-inspector/handlers';
+import type { V8InspectorHandlers } from '@core/domains/v8-inspector/handlers';
 import type {
   ExtensionListResult,
   ExtensionPluginRecord,
@@ -160,8 +160,8 @@ export interface DomainInstances {
   extensionManagementHandlers?: import('@core/domains/maintenance/index').ExtensionManagementHandlers;
   sandboxHandlers?: import('@core/domains/maintenance/handlers.sandbox').SandboxToolHandlers;
   processHandlers?: import('@server/domains/process/index').ProcessToolHandlers;
-  workflowHandlers?: import('@server/domains/workflow/index').WorkflowHandlers;
-  macroHandlers?: import('@server/domains/workflow/macro').MacroToolHandlers;
+  workflowHandlers?: import('@core/domains/workflow/index').WorkflowHandlers;
+  macroHandlers?: import('@core/domains/workflow/macro').MacroToolHandlers;
   wasmHandlers?: import('@server/domains/wasm/index').WasmToolHandlers;
   streamingHandlers?: import('@server/domains/streaming/index').StreamingToolHandlers;
   encodingHandlers?: import('@server/domains/encoding/index').EncodingToolHandlers;

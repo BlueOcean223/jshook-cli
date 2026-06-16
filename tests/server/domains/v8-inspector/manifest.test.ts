@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import manifest from '../../../../src/server/domains/v8-inspector/manifest';
+import manifest from '@core/domains/v8-inspector/manifest';
 import {
   getSnapshotCache,
   clearSnapshotCache,
-} from '../../../../src/server/domains/v8-inspector/handlers/heap-snapshot';
+} from '@core/domains/v8-inspector/handlers/heap-snapshot';
 
 describe('v8-inspector manifest', () => {
   it('should have correct domain configuration', async () => {

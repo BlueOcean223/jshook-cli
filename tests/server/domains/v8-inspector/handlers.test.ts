@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   V8InspectorHandlers,
   type V8InspectorDomainDependencies,
-} from '../../../../src/server/domains/v8-inspector/handlers/impl';
-import { clearSnapshotCache } from '../../../../src/server/domains/v8-inspector/handlers/heap-snapshot';
+} from '@core/domains/v8-inspector/handlers/impl';
+import { clearSnapshotCache } from '@core/domains/v8-inspector/handlers/heap-snapshot';
 
 function createMockDeps(
   overrides?: Partial<V8InspectorDomainDependencies>,

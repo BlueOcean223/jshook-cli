@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { IntegrityHandlers } from '../../../../../src/server/domains/memory/handlers/integrity';
+import { IntegrityHandlers } from '@core/domains/memory/handlers/integrity';
 
 describe('IntegrityHandlers', () => {
   let handlers: IntegrityHandlers;

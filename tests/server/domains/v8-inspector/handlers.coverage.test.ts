@@ -59,8 +59,8 @@ vi.mock('@modules/v8-inspector/VersionDetector', () => {
 // Imports — handler functions under test
 // ---------------------------------------------------------------------------
 
-import { handleBytecodeExtract } from '../../../../src/server/domains/v8-inspector/handlers/bytecode-extract';
-import { handleJitInspect } from '../../../../src/server/domains/v8-inspector/handlers/jit-inspect';
+import { handleBytecodeExtract } from '@core/domains/v8-inspector/handlers/bytecode-extract';
+import { handleJitInspect } from '@core/domains/v8-inspector/handlers/jit-inspect';
 import {
   handleHeapSnapshotCapture,
   handleHeapSearch,
@@ -68,11 +68,11 @@ import {
   getSnapshotCache,
   storeSnapshot,
   getSnapshot,
-} from '../../../../src/server/domains/v8-inspector/handlers/heap-snapshot';
+} from '@core/domains/v8-inspector/handlers/heap-snapshot';
 import {
   V8InspectorHandlers,
   type V8InspectorDomainDependencies,
-} from '../../../../src/server/domains/v8-inspector/handlers/impl';
+} from '@core/domains/v8-inspector/handlers/impl';
 
 // ---------------------------------------------------------------------------
 // Helpers

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { macroTools } from '@server/domains/workflow/macro/definitions';
+import { macroTools } from '@core/domains/workflow/macro/definitions';
 
 describe('macroTools', () => {
   it('should define run_macro tool', async () => {

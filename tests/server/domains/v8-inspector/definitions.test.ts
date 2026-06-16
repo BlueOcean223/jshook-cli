@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { v8InspectorTools } from '../../../../src/server/domains/v8-inspector/definitions';
+import { v8InspectorTools } from '@core/domains/v8-inspector/definitions';
 
 describe('v8-inspector definitions', () => {
   it('uses scriptId schema for bytecode extraction and JIT inspection', () => {

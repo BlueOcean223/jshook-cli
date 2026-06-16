@@ -34,7 +34,7 @@ vi.mock('@src/server/extensions/ExtensionManager', () => ({
   ensureWorkflowsLoaded: vi.fn(async () => {}),
 }));
 
-import { WorkflowHandlers } from '@server/domains/workflow/handlers';
+import { WorkflowHandlers } from '@core/domains/workflow/handlers';
 import { defineWorkflow, toolStep, type WorkflowContract } from '@core/workflows/WorkflowContract';
 
 interface PageScriptResponse {

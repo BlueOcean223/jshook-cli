@@ -314,7 +314,7 @@ vi.mock('@server/domains/streaming/handlers.impl.streaming-sse', () => ({
 vi.mock('@server/domains/transform/handlers.impl.transform-crypto', () => ({
   TransformToolHandlersCrypto: vi.fn().mockImplementation(() => ({})),
 }));
-vi.mock('@server/domains/workflow/handlers.impl.workflow-batch', () => ({
+vi.mock('@core/domains/workflow/handlers.impl.workflow-batch', () => ({
   WorkflowHandlersBatch: vi.fn().mockImplementation(() => ({})),
 }));
 
@@ -350,7 +350,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
     sourcemap: () => import('@server/domains/sourcemap/handlers'),
     streaming: () => import('@server/domains/streaming/handlers'),
     transform: () => import('@server/domains/transform/handlers'),
-    workflow: () => import('@server/domains/workflow/handlers'),
+    workflow: () => import('@core/domains/workflow/handlers'),
   } satisfies Record<PureDomain, () => Promise<Record<string, unknown>>>;
 
   async function loadHandlerModule(domain: PureDomain) {

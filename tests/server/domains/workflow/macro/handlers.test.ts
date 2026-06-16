@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { MacroToolHandlers } from '@server/domains/workflow/macro/handlers';
+import { MacroToolHandlers } from '@core/domains/workflow/macro/handlers';
 
 vi.mock('@core/macros/MacroRunner', () => {
   return {

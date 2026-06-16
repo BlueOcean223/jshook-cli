@@ -258,7 +258,7 @@ export class MCPServer implements MCPServerContext {
   declare consoleMonitor: import('@modules/monitor/ConsoleMonitor').ConsoleMonitor | undefined;
   declare browserHandlers: import('@server/domains/browser/index').BrowserToolHandlers | undefined;
   declare v8InspectorHandlers:
-    | import('@server/domains/v8-inspector/handlers').V8InspectorHandlers
+    | import('@core/domains/v8-inspector/handlers').V8InspectorHandlers
     | undefined;
   declare boringsslInspectorHandlers:
     | import('@server/domains/boringssl-inspector/handlers').BoringsslInspectorHandlers
@@ -324,7 +324,7 @@ export class MCPServer implements MCPServerContext {
     | import('@core/domains/maintenance/index').ExtensionManagementHandlers
     | undefined;
   declare processHandlers: import('@server/domains/process/index').ProcessToolHandlers | undefined;
-  declare workflowHandlers: import('@server/domains/workflow/index').WorkflowHandlers | undefined;
+  declare workflowHandlers: import('@core/domains/workflow/index').WorkflowHandlers | undefined;
   declare wasmHandlers: import('@server/domains/wasm/index').WasmToolHandlers | undefined;
   declare streamingHandlers:
     | import('@server/domains/streaming/index').StreamingToolHandlers

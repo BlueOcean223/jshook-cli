@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as exports from '@server/domains/workflow/macro';
-import { macroTools } from '@server/domains/workflow/macro/definitions';
-import { MacroToolHandlers } from '@server/domains/workflow/macro/handlers';
+import * as exports from '@core/domains/workflow/macro';
+import { macroTools } from '@core/domains/workflow/macro/definitions';
+import { MacroToolHandlers } from '@core/domains/workflow/macro/handlers';
 
 describe('macro domain exports', () => {
   it('should export macroTools', async () => {

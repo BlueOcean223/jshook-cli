@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { StructureHandlers } from '../../../../../src/server/domains/memory/handlers/structure';
+import { StructureHandlers } from '@core/domains/memory/handlers/structure';
 
 describe('StructureHandlers', () => {
   let handlers: StructureHandlers;

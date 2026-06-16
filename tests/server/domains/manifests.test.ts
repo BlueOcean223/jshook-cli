@@ -171,7 +171,7 @@ vi.mock('@server/domains/wasm/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/workflow/index', () => ({
+vi.mock('@core/domains/workflow/index', () => ({
   WorkflowHandlers: function () {
     return { _mock: 'WorkflowHandlers' };
   },
@@ -193,7 +193,7 @@ import sourcemapManifest from '@server/domains/sourcemap/manifest';
 import streamingManifest from '@server/domains/streaming/manifest';
 import transformManifest from '@server/domains/transform/manifest';
 import wasmManifest from '@server/domains/wasm/manifest';
-import workflowManifest from '@server/domains/workflow/manifest';
+import workflowManifest from '@core/domains/workflow/manifest';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 

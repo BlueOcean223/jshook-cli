@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HookHandlers } from '../../../../../src/server/domains/memory/handlers/hooks';
+import { HookHandlers } from '@core/domains/memory/handlers/hooks';
 
 describe('HookHandlers', () => {
   let handlers: HookHandlers;

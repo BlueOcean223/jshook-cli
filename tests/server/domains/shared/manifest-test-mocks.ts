@@ -108,7 +108,7 @@ vi.mock('@server/domains/wasm/index', () => ({
   WasmToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/workflow/index', () => ({
+vi.mock('@core/domains/workflow/index', () => ({
   WorkflowHandlers: vi.fn(),
 }));
 
