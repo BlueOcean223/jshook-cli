@@ -52,7 +52,6 @@ export interface CoreRouterContext {
   activatedToolNames: Set<string>;
   enabledDomains: Set<string>;
   baseTier: 'search' | 'workflow' | 'full';
-  config: Record<string, unknown>;
   extensionToolsByName: Map<string, CoreExtensionToolRecord>;
   metaToolsByName: Map<string, CoreMetaToolRecord>;
   extensionWorkflowsById: Map<string, CoreWorkflowDescriptor>;

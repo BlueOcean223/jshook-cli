@@ -44,11 +44,19 @@ export function writeNdjsonEvent(value: unknown): void {
 }
 
 export function writeEnvelope<T>(envelope: Envelope<T>, options: OutputOptions = {}): void {
+  if (options.json || options.format === 'json') {
+    writeCompactJson(envelope);
+    return;
+  }
   if (options.format === 'ndjson') {
     writeNdjsonEvent(envelope);
     return;
   }
-  if (options.json || options.format === 'json' || !process.stdout.isTTY) {
+  if (options.format === 'pretty') {
+    writePrettyJson(envelope);
+    return;
+  }
+  if (!process.stdout.isTTY) {
     writeCompactJson(envelope);
     return;
   }

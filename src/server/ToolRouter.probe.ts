@@ -28,7 +28,6 @@ function asCoreRouterContext(ctx: MCPServerContext): CoreRouterContext {
     activatedToolNames: ctx.activatedToolNames ?? new Set<string>(),
     enabledDomains: ctx.enabledDomains ?? new Set<string>(),
     baseTier: ctx.baseTier ?? 'workflow',
-    config: (ctx.config ?? {}) as unknown as Record<string, unknown>,
     extensionToolsByName: ctx.extensionToolsByName ?? new Map(),
     metaToolsByName: ctx.metaToolsByName ?? new Map(),
     extensionWorkflowsById: ctx.extensionWorkflowsById ?? new Map(),

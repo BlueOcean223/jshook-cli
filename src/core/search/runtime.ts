@@ -10,6 +10,7 @@ import {
   getToolDomain,
   getToolsForProfile,
 } from '@core/tools/catalog';
+import type { CoreWorkflowRuntimeRecord } from '@core/tools/router.types';
 import type { CoreTool, ToolProfileId } from '@core/tools/types';
 import { ensureAllDomainsLoaded, getAllManifests, getAllRegistrations } from '@core/tools/registry';
 import { SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER } from '@src/constants';
@@ -26,11 +27,11 @@ export interface CoreSearchRuntimeContext {
   activatedToolNames: Set<string>;
   enabledDomains: Set<string>;
   baseTier: ToolProfileId;
-  config: {
+  config?: {
     search?: ConstructorParameters<typeof ToolSearchEngine>[4];
   };
   extensionToolsByName: Map<string, CoreExtensionToolRecord>;
-  extensionWorkflowRuntimeById: Map<string, unknown>;
+  extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;
 }
 
 // ── active-tool helpers ──
@@ -159,7 +160,7 @@ export async function getSearchEngine(ctx: CoreSearchRuntimeContext): Promise<To
     extensionDomains,
     domainScoreMultipliers,
     toolScoreMultipliers,
-    ctx.config.search,
+    ctx.config?.search,
     buildSceneKeywordsFromManifests(),
   );
   engine.extensionEtag = signature;

@@ -1,9 +1,10 @@
 import { createCoreEventBus } from '@core/events/event-bus';
 import { createDomainProxy, resolveEnabledDomains } from '@core/runtime/domain';
 import { validateToolArgsAgainstSchema } from '@core/tools/validation';
-import { getSearchEngine } from '@core/search/runtime';
+import { getSearchEngine, type CoreSearchRuntimeContext } from '@core/search/runtime';
 import { ToolExecutionRouter } from '@core/tools/execution-router';
 import { routeToolRequest } from '@core/tools/router';
+import type { CoreRouterContext } from '@core/tools/router.types';
 import { createToolHandlerMap } from '@core/tools/handler-map';
 import {
   getProfileDomains,
@@ -13,6 +14,8 @@ import {
 } from '@core/tools/catalog';
 import { normalizeToolName } from '@core/tools/names';
 import { getLoaderMetadata } from '@core/tools/discovery';
+import type { CoreDomainContext } from '@core/domains/shared/context';
+import type { ToolHandlerDeps } from '@core/tools/contracts';
 import {
   ensureAllDomainsLoaded,
   ensureDomainLoaded,
@@ -103,6 +106,46 @@ const DOMAIN_INSTANCE_KEYS = [
   'snapshotStateDir',
   'activeToolArgs',
 ] as const;
+
+const DOMAIN_INSTANCE_KEY_SET: ReadonlySet<string> = new Set(DOMAIN_INSTANCE_KEYS);
+
+interface LocalRuntimeContext
+  extends CoreDomainContext, CoreSearchRuntimeContext, CoreRouterContext {
+  config: ReturnType<typeof getConfig>;
+  selectedTools: Tool[];
+  enabledDomains: Set<string>;
+  handlerDeps: ToolHandlerDeps;
+  router: ToolExecutionRouter;
+  tokenBudget: TokenBudgetManager;
+  unifiedCache: UnifiedCacheManager;
+  detailedData: DetailedDataManager;
+  toolAutocompleteHandlers: Map<
+    string,
+    Record<string, (value: string) => string[] | Promise<string[]>>
+  >;
+  baseTier: ToolProfile;
+  activatedToolNames: Set<string>;
+  activatedRegisteredTools: Map<string, { remove: () => void }>;
+  domainTtlEntries: Map<string, unknown>;
+  domainInstanceMap: Map<string, unknown>;
+  registerSingleTool(toolDef: Tool): { remove: () => void };
+  reloadExtensions(): Promise<{
+    success: boolean;
+    addedTools: number;
+    removedTools: number;
+    warnings: string[];
+    errors: string[];
+  }>;
+  listExtensions(): {
+    pluginCount: number;
+    workflowCount: number;
+    toolCount: number;
+    plugins: unknown[];
+    workflows: unknown[];
+    tools: unknown[];
+  };
+  executeToolWithTracking(toolName: string, toolArgs: ToolArgs): Promise<ToolResponse>;
+}
 
 function createMcpLogShim(runtimeLogger: CoreLogger) {
   return {
@@ -206,14 +249,14 @@ interface SearchResultLike {
   isActive: boolean;
 }
 
-function getActiveToolNamesForRuntime(ctx: Record<string, any>): Set<string> {
-  const names = new Set<string>((ctx.selectedTools as Tool[]).map((tool) => tool.name));
-  for (const name of ctx.activatedToolNames as Set<string>) names.add(name);
+function getActiveToolNamesForRuntime(ctx: LocalRuntimeContext): Set<string> {
+  const names = new Set<string>(ctx.selectedTools.map((tool) => tool.name));
+  for (const name of ctx.activatedToolNames) names.add(name);
   return names;
 }
 
 function getVisibleDomainsForRuntime(
-  ctx: Record<string, any>,
+  ctx: LocalRuntimeContext,
   profile: ToolProfile,
 ): ReadonlySet<string> {
   const visible = new Set<string>(getProfileDomains(profile));
@@ -240,7 +283,7 @@ export class LocalCoreRuntime implements CoreContext {
   public readonly config: ReturnType<typeof getConfig>;
   public readonly profile: ToolProfile;
   public readonly logger: CoreLogger;
-  private readonly ctx: Record<string, any>;
+  private readonly ctx: LocalRuntimeContext;
 
   private constructor(options: Required<CreateCoreRuntimeOptions>) {
     this.config = options.config;
@@ -283,7 +326,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async searchTools(query: string, options: { top?: number } = {}): Promise<unknown[]> {
-    const engine = await getSearchEngine(this.ctx as never);
+    const engine = await getSearchEngine(this.ctx);
     const results = await engine.search(
       query,
       Math.max(1, options.top ?? 10),
@@ -298,7 +341,7 @@ export class LocalCoreRuntime implements CoreContext {
     task: string,
     options: { maxRecommendations?: number; preferredDomain?: string } = {},
   ): Promise<unknown> {
-    const engine = await getSearchEngine(this.ctx as never);
+    const engine = await getSearchEngine(this.ctx);
     const response = await routeToolRequest(
       {
         task,
@@ -308,7 +351,7 @@ export class LocalCoreRuntime implements CoreContext {
           preferredDomain: options.preferredDomain,
         },
       },
-      this.ctx as never,
+      this.ctx,
       engine,
     );
     return response;
@@ -350,9 +393,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async close(): Promise<void> {
-    const scheduler = this.ctx.getDomainInstance?.('snapshotScheduler') as
-      | { dispose?: () => void }
-      | undefined;
+    const scheduler = this.ctx.getDomainInstance<{ dispose?: () => void }>('snapshotScheduler');
     scheduler?.dispose?.();
   }
 
@@ -371,12 +412,12 @@ export class LocalCoreRuntime implements CoreContext {
     return getRegistrationByName(canonicalName);
   }
 
-  private createContext(): Record<string, any> {
+  private createContext(): LocalRuntimeContext {
     const selectedTools = getToolsForProfile(this.profile);
     const domainInstanceMap = new Map<string, unknown>();
     const eventBus = createCoreEventBus();
 
-    const base: Record<string, any> = {
+    const base: LocalRuntimeContext = {
       config: this.config,
       server: createServerShim(),
       tokenBudget: new TokenBudgetManager(),
@@ -389,6 +430,7 @@ export class LocalCoreRuntime implements CoreContext {
       selectedTools,
       enabledDomains: resolveEnabledDomains(selectedTools),
       handlerDeps: {},
+      router: new ToolExecutionRouter({}),
       toolAutocompleteHandlers: new Map(),
       baseTier: this.profile,
       activatedToolNames: new Set<string>(),
@@ -418,7 +460,7 @@ export class LocalCoreRuntime implements CoreContext {
         if (builtTool.autocompleteHandlers) {
           base.toolAutocompleteHandlers.set(toolDef.name, builtTool.autocompleteHandlers);
         }
-        return { remove: () => base.router?.removeHandler(toolDef.name) };
+        return { remove: () => base.router.removeHandler(toolDef.name) };
       },
       reloadExtensions: async () => ({
         success: true,
@@ -440,15 +482,15 @@ export class LocalCoreRuntime implements CoreContext {
         this.executeToolWithTracking(toolName, toolArgs),
     };
 
-    const ctx = new Proxy(base, {
+    const ctx = new Proxy<LocalRuntimeContext>(base, {
       get(target, prop, receiver) {
-        if (typeof prop === 'string' && DOMAIN_INSTANCE_KEYS.includes(prop as never)) {
+        if (typeof prop === 'string' && DOMAIN_INSTANCE_KEY_SET.has(prop)) {
           return domainInstanceMap.get(prop);
         }
         return Reflect.get(target, prop, receiver);
       },
       set(target, prop, value, receiver) {
-        if (typeof prop === 'string' && DOMAIN_INSTANCE_KEYS.includes(prop as never)) {
+        if (typeof prop === 'string' && DOMAIN_INSTANCE_KEY_SET.has(prop)) {
           if (value === undefined) domainInstanceMap.delete(prop);
           else domainInstanceMap.set(prop, value);
           return true;
@@ -464,13 +506,13 @@ export class LocalCoreRuntime implements CoreContext {
     for (const meta of allMeta) {
       const loaded = loadedByDomain.get(meta.domain);
       const createProxy = (key: string) =>
-        createDomainProxy(ctx as never, meta.domain, `${meta.domain}:${key}`, async () => {
+        createDomainProxy(ctx, meta.domain, `${meta.domain}:${key}`, async () => {
           const manifest = loaded ?? (await ensureDomainLoaded(meta.domain));
           if (!manifest) throw new Error(`Failed to load domain ${meta.domain}`);
-          const ensured = await manifest.ensure(ctx as never);
+          const ensured = await manifest.ensure(ctx);
           return key === manifest.depKey
             ? (ensured as object)
-            : ((ctx as Record<string, unknown>)[key] as object);
+            : ((ctx as { [runtimeKey: string]: unknown })[key] as object);
         });
 
       depsEntries.push([meta.depKey, createProxy(meta.depKey)]);
