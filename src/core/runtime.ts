@@ -147,18 +147,6 @@ interface LocalRuntimeContext
   executeToolWithTracking(toolName: string, toolArgs: ToolArgs): Promise<ToolResponse>;
 }
 
-function createMcpLogShim(runtimeLogger: CoreLogger) {
-  return {
-    attach: () => undefined,
-    setLevel: () => undefined,
-    enableFileLogging: () => undefined,
-    debug: (message: string, data?: unknown) => runtimeLogger.debug(message, data),
-    info: (message: string, data?: unknown) => runtimeLogger.info(message, data),
-    warn: (message: string, data?: unknown) => runtimeLogger.warn(message, data),
-    error: (message: string, data?: unknown) => runtimeLogger.error(message, data),
-  };
-}
-
 function createServerShim() {
   return {
     registerTool: () => ({ remove: () => undefined }),
@@ -426,7 +414,6 @@ export class LocalCoreRuntime implements CoreContext {
       eventBus,
       samplingBridge: createSamplingBridgeShim(),
       elicitationBridge: createElicitationBridgeShim(),
-      mcpLog: createMcpLogShim(this.logger),
       selectedTools,
       enabledDomains: resolveEnabledDomains(selectedTools),
       handlerDeps: {},
