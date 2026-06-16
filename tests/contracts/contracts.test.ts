@@ -14,7 +14,7 @@ import {
   NoopInstrumentation,
   SpanNames,
   MetricNames,
-} from '@server/observability/InstrumentationContract';
+} from '@core/instrumentation/InstrumentationContract';
 
 const alwaysTruePredicate = () => true;
 

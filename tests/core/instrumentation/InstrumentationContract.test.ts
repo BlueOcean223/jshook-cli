@@ -3,9 +3,9 @@ import {
   MetricNames,
   NoopInstrumentation,
   SpanNames,
-} from '@server/observability/InstrumentationContract';
+} from '@core/instrumentation/InstrumentationContract';
 
-describe('observability/InstrumentationContract', () => {
+describe('instrumentation/InstrumentationContract', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });

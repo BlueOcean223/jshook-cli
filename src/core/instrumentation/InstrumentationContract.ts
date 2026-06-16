@@ -6,8 +6,6 @@
  * default until a real exporter is configured.
  */
 
-// ── Types ──
-
 export type MetricType = 'counter' | 'gauge' | 'histogram';
 
 export interface SpanLike {
@@ -17,15 +15,11 @@ export interface SpanLike {
   addEvent(name: string, attrs?: Record<string, unknown>): void;
 }
 
-// ── Contract ──
-
 export interface InstrumentationContract {
   startSpan(name: string, attrs?: Record<string, unknown>): SpanLike;
   emitMetric(name: string, value: number, type: MetricType, attrs?: Record<string, unknown>): void;
   flush?(): Promise<void>;
 }
-
-// ── Well-known names ──
 
 export const SpanNames = {
   toolExecute: 'tool.execute',
@@ -49,8 +43,6 @@ export const MetricNames = {
   bridgeDurationMs: 'bridge_duration_ms',
   pluginActiveTotal: 'plugin_active_total',
 } as const;
-
-// ── No-op implementation ──
 
 export class NoopInstrumentation implements InstrumentationContract {
   startSpan(name: string, _attrs?: Record<string, unknown>): SpanLike {
