@@ -1,6 +1,6 @@
 /**
  * jadx_search_code — merged from the former standalone jadx-search domain into
- * binary-instrument. Validates the MCP envelope and argument-handling edges via
+ * binary-instrument. Validates the tool response envelope and argument-handling edges via
  * the BinaryInstrumentHandlers facade. The engine selection (ripgrep vs Node
  * fallback) is exercised in module-level tests; here we accept either.
  *

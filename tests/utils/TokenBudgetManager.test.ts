@@ -103,7 +103,7 @@ describe('TokenBudgetManager', () => {
     expect(() => manager.recordToolCall('test', toxic, null)).not.toThrow();
   });
 
-  it('triggers mcp envelope fallback branches', () => {
+  it('triggers tool response envelope fallback branches', () => {
     const manager = TokenBudgetManager.getInstance();
     manager.recordToolCall('test', null, null);
     manager.recordToolCall('test', { content: null }, null);

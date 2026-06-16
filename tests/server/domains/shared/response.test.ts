@@ -9,7 +9,7 @@ import {
 } from '@core/domains/shared/response';
 
 describe('shared response helpers', () => {
-  it('asTextResponse returns MCP text payload', async () => {
+  it('asTextResponse returns tool text payload', async () => {
     const res = asTextResponse('ok');
     expect(res).toEqual({
       content: [{ type: 'text', text: 'ok' }],
@@ -27,12 +27,12 @@ describe('shared response helpers', () => {
     expect((res.content[0] as any)?.text).toBe('{\n  "a": 1,\n  "b": "x"\n}');
   });
 
-  it('isToolResponse detects MCP envelopes', async () => {
+  it('isToolResponse detects tool response envelopes', async () => {
     expect(isToolResponse({ content: [{ type: 'text', text: 'ok' }] })).toBe(true);
     expect(isToolResponse({ text: 'nope' })).toBe(false);
   });
 
-  it('asToolResponse preserves existing MCP envelopes', async () => {
+  it('asToolResponse preserves existing tool response envelopes', async () => {
     const existing = { content: [{ type: 'text' as const, text: 'ok' }] };
     expect(asToolResponse(existing)).toBe(existing);
   });
