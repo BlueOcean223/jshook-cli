@@ -1,4 +1,5 @@
 import type { ToolContentItem, ToolResponse, ToolTextContent } from '@core/tools/types';
+import { optionalDependencyFailurePayload } from '@core/optional-dependencies';
 
 export type { ToolResponse };
 
@@ -14,6 +15,12 @@ export class ResponseBuilder {
   }
 
   fail(error: unknown): this {
+    const optionalDependencyFailure = optionalDependencyFailurePayload(error);
+    if (optionalDependencyFailure) {
+      this.payload = optionalDependencyFailure;
+      return this;
+    }
+
     this.payload.success = false;
     const message = error instanceof Error ? error.message : String(error);
     this.payload.error = message;

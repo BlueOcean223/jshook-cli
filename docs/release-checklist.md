@@ -54,7 +54,9 @@ jshook analyze README.md --json
 
 - Basic install must support `jshook --version`, `tools list/search/route/describe --json`, and static `analyze`.
 - Browser, native, ADB, proxy, vector search, and binary deobfuscation dependencies must remain lazy-loaded.
-- Missing optional dependencies must produce structured errors with install hints.
+- Missing optional dependencies must produce structured errors with install hints. The automated pack
+  smoke checks `browser_jsdom_parse` after `npm install --omit=optional` and expects
+  `data.result.code=MISSING_OPTIONAL_DEPENDENCY`.
 - `install:full` remains the local setup command for complete browser/native capability preparation.
 
 ## Platform Smoke

@@ -1,4 +1,5 @@
 import type { ToolResponse } from '@core/tools/types';
+import { optionalDependencyFailurePayload } from '@core/optional-dependencies';
 
 function toErrorMessage(error: unknown): string {
   if (error instanceof Error) {
@@ -35,9 +36,15 @@ export function asErrorResponse(error: unknown): ToolResponse {
   return asTextResponse(`Error: ${toErrorMessage(error)}`, true);
 }
 
-export function serializeError(error: unknown): { success: false; error: string } {
-  return {
-    success: false,
-    error: toErrorMessage(error),
-  };
+export function serializeError(error: unknown): {
+  success: false;
+  error: string;
+  [key: string]: unknown;
+} {
+  return (
+    optionalDependencyFailurePayload(error) ?? {
+      success: false,
+      error: toErrorMessage(error),
+    }
+  );
 }

@@ -1,6 +1,9 @@
+import { classifyOptionalDependencyError } from '@core/optional-dependencies';
+
 export type CliErrorCode =
   | 'VALIDATION'
   | 'NOT_FOUND'
+  | 'MISSING_OPTIONAL_DEPENDENCY'
   | 'ACTIVATION_FAILED'
   | 'INVOKE_FAILED'
   | 'INTERNAL';
@@ -27,6 +30,7 @@ function isCliErrorCode(value: unknown): value is CliErrorCode {
   return (
     value === 'VALIDATION' ||
     value === 'NOT_FOUND' ||
+    value === 'MISSING_OPTIONAL_DEPENDENCY' ||
     value === 'ACTIVATION_FAILED' ||
     value === 'INVOKE_FAILED' ||
     value === 'INTERNAL'
@@ -48,6 +52,13 @@ export function toCliError(error: unknown, fallbackCode: CliErrorCode = 'INTERNA
         hint: typeof record.hint === 'string' ? record.hint : undefined,
       });
     }
+  }
+  const missingOptionalDependency = classifyOptionalDependencyError(error);
+  if (missingOptionalDependency) {
+    return new CliError('MISSING_OPTIONAL_DEPENDENCY', missingOptionalDependency.message, {
+      details: missingOptionalDependency.details,
+      hint: missingOptionalDependency.hint,
+    });
   }
   if (error instanceof Error) {
     const message = error.message || 'Unexpected error';

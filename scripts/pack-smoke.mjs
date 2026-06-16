@@ -96,6 +96,25 @@ async function runJson(command, args, options = {}) {
   return parsed;
 }
 
+function assertMissingOptionalDependency(envelope, dependency) {
+  const result = envelope?.data?.result;
+  if (
+    result?.success !== false ||
+    result?.code !== 'MISSING_OPTIONAL_DEPENDENCY' ||
+    result?.dependency !== dependency ||
+    typeof result?.hint !== 'string' ||
+    !result.hint.includes(`npm install ${dependency}`)
+  ) {
+    throw new Error(
+      `Expected structured missing optional dependency for ${dependency}:\n${JSON.stringify(
+        envelope,
+        null,
+        2,
+      )}`,
+    );
+  }
+}
+
 async function main() {
   const distCli = resolve(root, 'dist', 'cli.mjs');
   if (!existsSync(distCli)) {
@@ -146,6 +165,8 @@ async function main() {
       process.platform === 'win32' ? 'jshook.cmd' : 'jshook',
     );
     const readme = join(installDir, 'node_modules', 'jshook-cli', 'README.md');
+    const jsdomArgsFile = join(installDir, 'jsdom-args.json');
+    await writeFile(jsdomArgsFile, JSON.stringify({ html: '<p>ok</p>' }));
 
     await run(bin, ['--version'], { cwd: installDir });
     await runJson(bin, ['tools', 'list', '--json'], { cwd: installDir });
@@ -157,6 +178,14 @@ async function main() {
       cwd: installDir,
     });
     await runJson(bin, ['analyze', readme, '--json'], { cwd: installDir });
+    assertMissingOptionalDependency(
+      await runJson(
+        bin,
+        ['tools', 'call', 'browser_jsdom_parse', '--args-file', jsdomArgsFile, '--json'],
+        { cwd: installDir },
+      ),
+      'jsdom',
+    );
 
     console.log(
       `Pack smoke passed: ${basename(tarballPath)} installed with optional dependencies omitted.`,
