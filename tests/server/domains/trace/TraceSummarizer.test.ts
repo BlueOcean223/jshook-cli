@@ -5,7 +5,7 @@ import {
   extractKeyMoments,
   type TraceEvent,
   type MemoryDelta,
-} from '@server/domains/trace/TraceSummarizer';
+} from '@core/domains/trace/TraceSummarizer';
 
 describe('TraceSummarizer', () => {
   // ── summarizeEvents ──

@@ -75,7 +75,7 @@ vi.mock('@server/domains/instrumentation/hooks/index', () => ({
   HookPresetToolHandlers: vi.fn(),
 }));
 
-vi.mock('@server/domains/maintenance/index', () => ({
+vi.mock('@core/domains/maintenance/index', () => ({
   CoreMaintenanceHandlers: vi.fn(),
   ExtensionManagementHandlers: vi.fn(),
 }));

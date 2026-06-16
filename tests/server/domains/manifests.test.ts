@@ -117,7 +117,7 @@ vi.mock('@server/domains/instrumentation/hooks/index', () => ({
   },
 }));
 
-vi.mock('@server/domains/maintenance/index', () => ({
+vi.mock('@core/domains/maintenance/index', () => ({
   CoreMaintenanceHandlers: function () {
     return { _mock: 'CoreMaintenanceHandlers' };
   },
@@ -185,7 +185,7 @@ import debuggerManifest from '@server/domains/debugger/manifest';
 import encodingManifest from '@server/domains/encoding/manifest';
 import graphqlManifest from '@server/domains/graphql/manifest';
 import hooksManifest from '@server/domains/instrumentation/manifest';
-import maintenanceManifest from '@server/domains/maintenance/manifest';
+import maintenanceManifest from '@core/domains/maintenance/manifest';
 import networkManifest from '@server/domains/network/manifest';
 import platformManifest from '@server/domains/platform/manifest';
 import processManifest from '@server/domains/process/manifest';

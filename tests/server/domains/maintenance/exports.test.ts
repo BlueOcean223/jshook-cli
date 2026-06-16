@@ -23,7 +23,7 @@ describe('server/domains/maintenance exports', () => {
         'sandboxTools',
         'tokenBudgetTools',
       ],
-      loadDefinitions: () => import('@server/domains/maintenance/definitions'),
+      loadDefinitions: () => import('@core/domains/maintenance/definitions'),
       getToolArrays: (module) => [
         module.tokenBudgetTools as Array<Record<string, unknown>>,
         module.cacheTools as Array<Record<string, unknown>>,
@@ -31,7 +31,7 @@ describe('server/domains/maintenance exports', () => {
         module.extensionTools as Array<Record<string, unknown>>,
         module.sandboxTools as Array<Record<string, unknown>>,
       ],
-      loadManifest: () => import('@server/domains/maintenance/manifest'),
+      loadManifest: () => import('@core/domains/maintenance/manifest'),
     });
   });
 });

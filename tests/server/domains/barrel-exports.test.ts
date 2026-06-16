@@ -350,7 +350,7 @@ describe('Domain barrel file exports (index.ts)', () => {
 
   describe('maintenance/index.ts', () => {
     it('exports tool definitions and both handler classes', async () => {
-      const mod = await import('@server/domains/maintenance/index');
+      const mod = await import('@core/domains/maintenance/index');
       expect(mod.tokenBudgetTools).toBeDefined();
       expect(mod.cacheTools).toBeDefined();
       expect(mod.extensionTools).toBeDefined();

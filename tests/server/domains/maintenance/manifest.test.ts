@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '@server/domains/maintenance/manifest';
-import { CoreMaintenanceHandlers, SandboxToolHandlers } from '@server/domains/maintenance/index';
+import manifest from '@core/domains/maintenance/manifest';
+import { CoreMaintenanceHandlers, SandboxToolHandlers } from '@core/domains/maintenance/index';
 
 describe('maintenance manifest', () => {
   it('should have valid domain manifest structure', async () => {

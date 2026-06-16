@@ -553,7 +553,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Maintenance handlers.ts: actual class
   describe('maintenance/handlers.ts', () => {
     it('exports CoreMaintenanceHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/maintenance/handlers');
+      const mod = await import('@core/domains/maintenance/handlers');
       expect(mod.CoreMaintenanceHandlers).toBeDefined();
       expect(typeof mod.CoreMaintenanceHandlers).toBe('function');
     });
@@ -562,7 +562,7 @@ describe('Domain handler delegation (handlers.ts)', () => {
   // Maintenance extension handlers
   describe('maintenance/handlers.extensions.ts', () => {
     it('exports ExtensionManagementHandlers as a constructor', async () => {
-      const mod = await import('@server/domains/maintenance/handlers.extensions');
+      const mod = await import('@core/domains/maintenance/handlers.extensions');
       expect(mod.ExtensionManagementHandlers).toBeDefined();
       expect(typeof mod.ExtensionManagementHandlers).toBe('function');
     });

@@ -17,7 +17,7 @@ import type { BinarySecretsHandlers } from '@server/domains/binary-instrument/se
 import type { BoringsslInspectorHandlers } from '@server/domains/boringssl-inspector/handlers';
 import type { CrossDomainHandlers } from '@server/domains/cross-domain/handlers';
 import type { DartInspectorHandlers } from '@server/domains/dart-inspector/handlers';
-import type { ExtensionRegistryHandlers } from '@server/domains/extension-registry/handlers';
+import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers';
 import type { MojoIPCHandlers } from '@server/domains/mojo-ipc/handlers';
 import type { NativeEmulatorHandlers } from '@server/domains/native-emulator/handlers';
 import type { ProtocolAnalysisHandlers } from '@server/domains/protocol-analysis/handlers';
@@ -156,9 +156,9 @@ export interface DomainInstances {
   cryptoDetector?: import('@modules/crypto/CryptoDetector').CryptoDetector;
   hookManager?: import('@modules/hook/HookManager').HookManager;
   coreAnalysisHandlers?: import('@server/domains/analysis/index').CoreAnalysisHandlers;
-  coreMaintenanceHandlers?: import('@server/domains/maintenance/index').CoreMaintenanceHandlers;
-  extensionManagementHandlers?: import('@server/domains/maintenance/index').ExtensionManagementHandlers;
-  sandboxHandlers?: import('@server/domains/maintenance/handlers.sandbox').SandboxToolHandlers;
+  coreMaintenanceHandlers?: import('@core/domains/maintenance/index').CoreMaintenanceHandlers;
+  extensionManagementHandlers?: import('@core/domains/maintenance/index').ExtensionManagementHandlers;
+  sandboxHandlers?: import('@core/domains/maintenance/handlers.sandbox').SandboxToolHandlers;
   processHandlers?: import('@server/domains/process/index').ProcessToolHandlers;
   workflowHandlers?: import('@server/domains/workflow/index').WorkflowHandlers;
   macroHandlers?: import('@server/domains/workflow/macro').MacroToolHandlers;
@@ -172,7 +172,7 @@ export interface DomainInstances {
   transformHandlers?: import('@server/domains/transform/index').TransformToolHandlers;
   coordinationHandlers?: import('@server/domains/coordination/index').CoordinationHandlers;
   traceRecorder?: import('@modules/trace/TraceRecorder').TraceRecorder;
-  traceHandlers?: import('@server/domains/trace/index').TraceToolHandlers;
+  traceHandlers?: import('@core/domains/trace/index').TraceToolHandlers;
   evidenceHandlers?: import('@server/domains/instrumentation/evidence/handlers').EvidenceHandlers;
   instrumentationHandlers?:
     | import('@server/domains/instrumentation/index').InstrumentationHandlers

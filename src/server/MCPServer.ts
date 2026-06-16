@@ -286,7 +286,7 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/protocol-analysis/handlers').ProtocolAnalysisHandlers
     | undefined;
   declare extensionRegistryHandlers:
-    | import('@server/domains/extension-registry/handlers').ExtensionRegistryHandlers
+    | import('@core/domains/extension-registry/handlers').ExtensionRegistryHandlers
     | undefined;
   declare crossDomainHandlers:
     | import('@server/domains/cross-domain/handlers').CrossDomainHandlers
@@ -318,10 +318,10 @@ export class MCPServer implements MCPServerContext {
     | import('@server/domains/analysis/index').CoreAnalysisHandlers
     | undefined;
   declare coreMaintenanceHandlers:
-    | import('@server/domains/maintenance/index').CoreMaintenanceHandlers
+    | import('@core/domains/maintenance/index').CoreMaintenanceHandlers
     | undefined;
   declare extensionManagementHandlers:
-    | import('@server/domains/maintenance/index').ExtensionManagementHandlers
+    | import('@core/domains/maintenance/index').ExtensionManagementHandlers
     | undefined;
   declare processHandlers: import('@server/domains/process/index').ProcessToolHandlers | undefined;
   declare workflowHandlers: import('@server/domains/workflow/index').WorkflowHandlers | undefined;

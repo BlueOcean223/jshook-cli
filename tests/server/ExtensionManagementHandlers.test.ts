@@ -44,7 +44,7 @@ vi.mock('@src/utils/logger', () => ({
   },
 }));
 
-import { ExtensionManagementHandlers } from '@server/domains/maintenance/handlers.extensions';
+import { ExtensionManagementHandlers } from '@core/domains/maintenance/handlers.extensions';
 
 describe('ExtensionManagementHandlers', () => {
   const originalEnv = { ...process.env };

@@ -5,7 +5,7 @@ import {
   extensionTools,
   artifactTools,
   sandboxTools,
-} from '@server/domains/maintenance/definitions';
+} from '@core/domains/maintenance/definitions';
 
 describe('maintenance domain definitions', () => {
   it('should define tools arrays', async () => {

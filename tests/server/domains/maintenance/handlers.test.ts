@@ -1,6 +1,6 @@
 import { parseJson } from '@tests/server/domains/shared/mock-factories';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { CoreMaintenanceHandlers } from '@server/domains/maintenance/handlers';
+import { CoreMaintenanceHandlers } from '@core/domains/maintenance/handlers';
 
 describe('CoreMaintenanceHandlers', () => {
   const tokenBudget = {

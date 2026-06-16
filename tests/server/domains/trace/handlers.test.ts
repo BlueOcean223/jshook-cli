@@ -2,7 +2,7 @@ import { existsSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { TraceToolHandlers } from '@server/domains/trace/handlers';
+import { TraceToolHandlers } from '@core/domains/trace/handlers';
 import { TraceRecorder } from '@modules/trace/TraceRecorder';
 import { TraceDB } from '@modules/trace/TraceDB';
 import type { MCPServerContext } from '@server/MCPServer.context';

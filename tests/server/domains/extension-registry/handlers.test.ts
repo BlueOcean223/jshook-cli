@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ExtensionRegistryHandlers } from '@server/domains/extension-registry/handlers.impl';
+import { ExtensionRegistryHandlers } from '@core/domains/extension-registry/handlers.impl';
 
 describe('ExtensionRegistryHandlers', () => {
   let registry: {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ExtensionManagementHandlers } from '@server/domains/maintenance/handlers.extensions';
+import { ExtensionManagementHandlers } from '@core/domains/maintenance/handlers.extensions';
 import * as child_process from 'node:child_process';
 import * as fs from 'node:fs';
 import * as fsPromises from 'node:fs/promises';

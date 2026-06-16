@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '@server/domains/trace/manifest';
-import { TraceToolHandlers } from '@server/domains/trace/handlers';
+import manifest from '@core/domains/trace/manifest';
+import { TraceToolHandlers } from '@core/domains/trace/handlers';
 
 describe('trace manifest', () => {
   it('should have valid domain manifest structure', async () => {

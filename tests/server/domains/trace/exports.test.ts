@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import * as exports from '@server/domains/trace/index';
-import { TRACE_TOOLS } from '@server/domains/trace/definitions.tools';
-import { TraceToolHandlers } from '@server/domains/trace/handlers';
+import * as exports from '@core/domains/trace/index';
+import { TRACE_TOOLS } from '@core/domains/trace/definitions.tools';
+import { TraceToolHandlers } from '@core/domains/trace/handlers';
 
 describe('trace domain exports', () => {
   it('should export TRACE_TOOLS', async () => {

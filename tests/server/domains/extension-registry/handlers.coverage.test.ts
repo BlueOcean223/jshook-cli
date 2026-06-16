@@ -56,13 +56,13 @@ function parseBody(result: any) {
 }
 
 describe('ExtensionRegistryHandlers', () => {
-  let mod: typeof import('@server/domains/extension-registry/handlers.impl');
+  let mod: typeof import('@core/domains/extension-registry/handlers.impl');
   let handlers: InstanceType<typeof mod.ExtensionRegistryHandlers>;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     mockSendEvent.mockReturnValue(Promise.resolve(undefined));
-    mod = await import('@server/domains/extension-registry/handlers.impl');
+    mod = await import('@core/domains/extension-registry/handlers.impl');
     handlers = new mod.ExtensionRegistryHandlers();
   });
 

@@ -1,7 +1,7 @@
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
 
-import { TRACE_TOOLS } from '@server/domains/trace/definitions.tools';
+import { TRACE_TOOLS } from '@core/domains/trace/definitions.tools';
 
 function findTool(name: string): Tool {
   const tool = TRACE_TOOLS.find((candidate) => candidate.name === name);
