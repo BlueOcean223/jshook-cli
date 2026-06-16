@@ -5,8 +5,8 @@ import { errorEnvelope, successEnvelope, writeEnvelope, type OutputOptions } fro
 import { createCoreRuntime } from '@core/runtime';
 import {
   DaemonSessionRuntime,
+  getDaemonStatus,
   isDaemonSessionRuntime,
-  pingDaemon,
   stopDaemon,
   type CliRuntime,
 } from '@core/daemon/client';
@@ -513,16 +513,9 @@ function registerDaemonCommands(program: Command): void {
       .description('Show local daemon status')
       .option('--state-dir <path>', 'daemon state directory'),
   ).action(async (options: DaemonCommandOptions, command: Command) => {
-    await runCliCommand('daemon status', command, options, async () => {
-      const status = await pingDaemon(options.stateDir);
-      return (
-        status ?? {
-          running: false,
-          stateDir: options.stateDir,
-          hint: 'Run: jshook daemon start --json',
-        }
-      );
-    });
+    await runCliCommand('daemon status', command, options, async () =>
+      getDaemonStatus(options.stateDir),
+    );
   });
 
   addCommonOptions(

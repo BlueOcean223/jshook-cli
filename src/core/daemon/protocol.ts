@@ -85,6 +85,22 @@ export interface DaemonStatus {
   sessions: DaemonSessionSummary[];
 }
 
+export interface DaemonStoppedStatus {
+  running: false;
+  stateDir: string;
+  stateFile: string;
+  logFile: string;
+  stale?: boolean;
+  pid?: number;
+  port?: number;
+  host?: '127.0.0.1';
+  startedAt?: string;
+  hint: string;
+  details?: unknown;
+}
+
+export type DaemonStatusResult = DaemonStatus | DaemonStoppedStatus;
+
 export interface DaemonStartResult {
   running: boolean;
   alreadyRunning: boolean;
@@ -116,4 +132,8 @@ export function getDaemonStateFile(stateDir: string): string {
 
 export function getDaemonLogFile(stateDir: string): string {
   return join(stateDir, 'daemon.log');
+}
+
+export function getDaemonLockFile(stateDir: string): string {
+  return join(stateDir, 'daemon.lock');
 }

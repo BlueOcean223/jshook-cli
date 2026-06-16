@@ -1,0 +1,59 @@
+# Daemon sessions
+
+`jshook daemon` provides local, daemon-backed sessions for tools that need state across CLI
+commands. It is not an MCP server and does not expose MCP transport; the CLI talks to a local
+HTTP RPC endpoint on `127.0.0.1` using a per-process bearer token stored in the daemon state file.
+
+## Commands
+
+```bash
+node dist/cli.mjs daemon start --json
+node dist/cli.mjs daemon status --json
+node dist/cli.mjs daemon stop --json
+```
+
+Use `--session <name>` on tool commands to route them through the daemon:
+
+```bash
+node dist/cli.mjs tools call browser_launch --session work --args '{"headless":true}' --json
+node dist/cli.mjs tools call page_navigate --session work --args '{"url":"https://example.com"}' --json
+```
+
+## State
+
+By default the daemon stores state under `~/.jshook-cli/daemon`.
+
+- `daemon.json` records pid, host, port, token, log path, and start time.
+- `daemon.log` receives daemon stdout/stderr.
+- `daemon.lock` serializes concurrent `daemon start` calls.
+
+Override the directory with `JSHOOK_DAEMON_STATE_DIR` or `--state-dir`.
+
+State writes are atomic: the daemon writes a temporary file and renames it into place. `daemon start`
+also uses a lock file and removes stale state when the recorded process is unreachable.
+
+## Sessions
+
+Each named session owns a `LocalCoreRuntime` instance. Reusing the same `--session` name preserves
+runtime state such as launched browsers, selected pages, activated tools, and enabled domains.
+
+Session cleanup is controlled by:
+
+- `JSHOOK_DAEMON_SESSION_TTL_MS`, default `1800000`.
+- `JSHOOK_DAEMON_MAX_SESSIONS`, default `32`.
+
+Expired sessions are closed during status/RPC handling and by a periodic sweep.
+
+## Browser Smoke
+
+The default test suite avoids launching a real browser. To run the opt-in cross-command browser
+smoke locally:
+
+```powershell
+$env:JSHOOK_DAEMON_BROWSER_SMOKE = '1'
+corepack pnpm exec vitest run --project pure tests/cli/daemon-session.test.ts
+```
+
+The smoke starts the daemon, calls `browser_launch` in a named session, then calls `page_navigate`
+in the same session. The navigation only succeeds when the browser runtime survives across CLI
+commands.

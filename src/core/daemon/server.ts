@@ -1,4 +1,4 @@
-import { chmod, mkdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createCoreRuntime, type LocalCoreRuntime } from '@core/runtime';
 import type { ToolProfile } from '@core/context';
@@ -290,7 +290,12 @@ export async function serveDaemon(options: ServeDaemonOptions): Promise<void> {
     logFile,
     startedAt,
   };
-  await writeFile(stateFile, JSON.stringify(state, null, 2), { encoding: 'utf8', mode: 0o600 });
+  const tempStateFile = `${stateFile}.${process.pid}.tmp`;
+  await writeFile(tempStateFile, JSON.stringify(state, null, 2), {
+    encoding: 'utf8',
+    mode: 0o600,
+  });
+  await rename(tempStateFile, stateFile);
   await chmod(stateFile, 0o600).catch(() => undefined);
 
   const sweep = setInterval(

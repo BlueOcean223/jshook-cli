@@ -10,9 +10,10 @@ import type {
   DaemonStartResult,
   DaemonState,
   DaemonStatus,
+  DaemonStatusResult,
   DaemonStopResult,
 } from './protocol';
-import { getDaemonStateFile, resolveDaemonStateDir } from './protocol';
+import { getDaemonLogFile, getDaemonStateFile, resolveDaemonStateDir } from './protocol';
 
 export class DaemonClientError extends Error {
   readonly code: string;
@@ -103,6 +104,44 @@ export async function pingDaemon(stateDir?: string): Promise<DaemonStatus | null
     return await requestDaemon<DaemonStatus>(state, '/status');
   } catch {
     return null;
+  }
+}
+
+export async function getDaemonStatus(stateDir?: string): Promise<DaemonStatusResult> {
+  const resolvedStateDir = resolveDaemonStateDir(stateDir);
+  const stateFile = getDaemonStateFile(resolvedStateDir);
+  const logFile = getDaemonLogFile(resolvedStateDir);
+  let state: DaemonState | null = null;
+
+  try {
+    state = JSON.parse(await readFile(stateFile, 'utf8')) as DaemonState;
+  } catch (error) {
+    return {
+      running: false,
+      stateDir: resolvedStateDir,
+      stateFile,
+      logFile,
+      hint: 'Run: jshook daemon start --json',
+      details: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  try {
+    return await requestDaemon<DaemonStatus>(state, '/status');
+  } catch (error) {
+    return {
+      running: false,
+      stateDir: resolvedStateDir,
+      stateFile,
+      logFile: state.logFile || logFile,
+      stale: true,
+      pid: state.pid,
+      port: state.port,
+      host: state.host,
+      startedAt: state.startedAt,
+      hint: 'Run: jshook daemon start --json',
+      details: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
@@ -229,4 +268,4 @@ export function isDaemonSessionRuntime(runtime: CliRuntime): runtime is DaemonSe
   return runtime instanceof DaemonSessionRuntime;
 }
 
-export type { DaemonStartResult, DaemonStatus, DaemonStopResult };
+export type { DaemonStartResult, DaemonStatus, DaemonStatusResult, DaemonStopResult };

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -11,6 +11,10 @@ interface CliResult {
 }
 
 const daemonStateDirs = new Set<string>();
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function runCli(args: string[], env: NodeJS.ProcessEnv = {}): Promise<CliResult> {
   return new Promise((resolve, reject) => {
@@ -101,4 +105,219 @@ describe('jshook daemon session CLI', () => {
     expect((envelope.error as { code?: string }).code).toBe('INTERNAL');
     expect(envelope.hint).toBe('Run: jshook daemon start --json');
   }, 60_000);
+
+  it('reports stale state and cleans it on the next start', async () => {
+    const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-stale-'));
+    daemonStateDirs.add(stateDir);
+    const stateFile = join(stateDir, 'daemon.json');
+    const logFile = join(stateDir, 'daemon.log');
+    const env = { JSHOOK_DAEMON_STATE_DIR: stateDir };
+    const staleState = {
+      pid: 999999,
+      port: 9,
+      host: '127.0.0.1',
+      token: 'stale-token',
+      stateDir,
+      stateFile,
+      logFile,
+      startedAt: new Date(0).toISOString(),
+    };
+    await writeFile(stateFile, JSON.stringify(staleState), 'utf8');
+
+    const status = await runCli(['daemon', 'status', '--json'], env);
+    expect(status.code).toBe(0);
+    const statusEnvelope = parseStdout(status);
+    expect(statusEnvelope.success).toBe(true);
+    expect(statusEnvelope.data).toEqual(
+      expect.objectContaining({
+        running: false,
+        stale: true,
+        stateFile,
+        hint: 'Run: jshook daemon start --json',
+      }),
+    );
+
+    const start = await runCli(['daemon', 'start', '--json'], env);
+    expect(start.code).toBe(0);
+    const startEnvelope = parseStdout(start);
+    expect(startEnvelope.data).toEqual(
+      expect.objectContaining({
+        running: true,
+        alreadyRunning: false,
+        stateFile,
+      }),
+    );
+  }, 120_000);
+
+  it('serializes concurrent daemon starts for one state directory', async () => {
+    const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-race-'));
+    daemonStateDirs.add(stateDir);
+    const env = { JSHOOK_DAEMON_STATE_DIR: stateDir };
+
+    const [first, second] = await Promise.all([
+      runCli(['daemon', 'start', '--json'], env),
+      runCli(['daemon', 'start', '--json'], env),
+    ]);
+
+    expect(first.code).toBe(0);
+    expect(second.code).toBe(0);
+    const envelopes = [parseStdout(first), parseStdout(second)];
+    const results = envelopes.map((envelope) => envelope.data as Record<string, unknown>);
+    expect(results).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ running: true, alreadyRunning: false }),
+        expect.objectContaining({ running: true, alreadyRunning: true }),
+      ]),
+    );
+    expect(new Set(results.map((result) => result.pid)).size).toBe(1);
+  }, 120_000);
+
+  it('rejects reusing a session name with a different profile', async () => {
+    const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-profile-'));
+    daemonStateDirs.add(stateDir);
+    const env = { JSHOOK_DAEMON_STATE_DIR: stateDir };
+
+    const start = await runCli(['daemon', 'start', '--json'], env);
+    expect(start.code).toBe(0);
+
+    const first = await runCli(
+      [
+        'tools',
+        'describe',
+        'detect_obfuscation',
+        '--session',
+        'profile-mismatch',
+        '--profile',
+        'search',
+        '--json',
+      ],
+      env,
+    );
+    expect(first.code).toBe(0);
+
+    const second = await runCli(
+      [
+        'tools',
+        'describe',
+        'detect_obfuscation',
+        '--session',
+        'profile-mismatch',
+        '--profile',
+        'full',
+        '--json',
+      ],
+      env,
+    );
+    expect(second.code).toBe(1);
+    const envelope = parseStdout(second);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'already uses profile "search"',
+    );
+  }, 120_000);
+
+  it('removes expired sessions during status cleanup', async () => {
+    const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-ttl-'));
+    daemonStateDirs.add(stateDir);
+    const env = {
+      JSHOOK_DAEMON_STATE_DIR: stateDir,
+      JSHOOK_DAEMON_SESSION_TTL_MS: '50',
+    };
+
+    const start = await runCli(['daemon', 'start', '--json'], env);
+    expect(start.code).toBe(0);
+
+    const describeResult = await runCli(
+      ['tools', 'describe', 'detect_obfuscation', '--session', 'ttl-expire', '--json'],
+      env,
+    );
+    expect(describeResult.code).toBe(0);
+
+    await sleep(150);
+
+    const status = await runCli(['daemon', 'status', '--json'], env);
+    expect(status.code).toBe(0);
+    const statusEnvelope = parseStdout(status);
+    expect((statusEnvelope.data as { sessions?: Array<{ name: string }> }).sessions).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'ttl-expire' })]),
+    );
+  }, 120_000);
+
+  const browserSmoke = process.env.JSHOOK_DAEMON_BROWSER_SMOKE === '1' ? it : it.skip;
+
+  browserSmoke(
+    'reuses a real browser session across launch and navigation commands',
+    async () => {
+      const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-browser-'));
+      daemonStateDirs.add(stateDir);
+      const env = {
+        JSHOOK_DAEMON_STATE_DIR: stateDir,
+        JSHOOK_DAEMON_SESSION_TTL_MS: '60000',
+      };
+
+      const start = await runCli(['daemon', 'start', '--json'], env);
+      expect(start.code).toBe(0);
+
+      const launch = await runCli(
+        [
+          'tools',
+          'call',
+          'browser_launch',
+          '--session',
+          'browser-smoke',
+          '--json',
+          '--args',
+          JSON.stringify({
+            headless: true,
+            args: ['--no-sandbox', '--disable-setuid-sandbox'],
+          }),
+        ],
+        env,
+      );
+      expect(launch.code).toBe(0);
+      expect(parseStdout(launch).success).toBe(true);
+
+      const html = '<!doctype html><title>daemon browser smoke</title><h1>ok</h1>';
+      const navigate = await runCli(
+        [
+          'tools',
+          'call',
+          'page_navigate',
+          '--session',
+          'browser-smoke',
+          '--json',
+          '--args',
+          JSON.stringify({
+            url: `data:text/html,${encodeURIComponent(html)}`,
+            waitUntil: 'load',
+            timeout: 15000,
+          }),
+        ],
+        env,
+      );
+      expect(navigate.code).toBe(0);
+      const navigateEnvelope = parseStdout(navigate);
+      expect(navigateEnvelope.success).toBe(true);
+      expect(navigateEnvelope.data).toEqual(
+        expect.objectContaining({
+          title: 'daemon browser smoke',
+        }),
+      );
+
+      const status = await runCli(['daemon', 'status', '--json'], env);
+      const statusEnvelope = parseStdout(status);
+      expect(statusEnvelope.data).toEqual(
+        expect.objectContaining({
+          sessions: expect.arrayContaining([
+            expect.objectContaining({
+              name: 'browser-smoke',
+              activeTools: expect.any(Number),
+              enabledDomains: expect.any(Number),
+            }),
+          ]),
+        }),
+      );
+    },
+    180_000,
+  );
 });
