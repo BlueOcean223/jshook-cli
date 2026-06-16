@@ -4,7 +4,7 @@
 
 它面向两类使用者：
 
-- 能执行 shell 命令但不支持 MCP 的 AI Agent；
+- 能执行 shell 命令的 AI Agent；
 - 希望直接用命令行完成分析/反混淆任务的人类用户。
 
 ## 当前状态
@@ -15,7 +15,7 @@
 - Phase 2 无状态 workflow 已可用；
 - 基础 daemon/session 模式已可用于命名 `--session` 工具调用；
 - `route` 输出已是 CLI-native：先 `describe`，再 `call`，不需要单独 activation 命令；
-- `src/core` / `src/cli` 不再导入 `src/server` 或 MCP SDK 模块。
+- `src/core` / `src/cli` 不再导入 `src/server` 或 server protocol SDK 模块。
 
 ## 使用方式
 

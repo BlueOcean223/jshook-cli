@@ -24,7 +24,7 @@ Always prefer JSON output: add `--json` to every command.
 
 If you do not know the exact command or tool:
 
-1. Route the task. The route result contains CLI commands for `describe` and `call`; do not use MCP-style activation commands.
+1. Route the task. The route result contains CLI commands for `describe` and `call`; do not use legacy activation commands.
 
    ```bash
    jshook tools route "<task>" --json

@@ -2,7 +2,7 @@
 
 `jshook-cli` exposes jshook's JavaScript analysis and security tooling through a normal CLI.
 
-The goal is to support AI agents and humans that can run shell commands but do not support MCP.
+The goal is to support AI agents and humans through ordinary shell commands.
 
 ## Current status
 
@@ -12,7 +12,7 @@ Current status:
 - Phase 2 stateless workflows are available.
 - Baseline daemon/session mode is available for named `--session` tool calls.
 - CLI route output is CLI-native: use `describe`, then `call`; no separate activation command is needed.
-- Core/CLI code no longer imports `src/server` or MCP SDK modules.
+- Core/CLI code no longer imports `src/server` or server protocol SDK modules.
 
 ## Usage
 
