@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { executeWithRetry } from '@server/sandbox/AutoCorrectionLoop';
-import type { QuickJSSandbox } from '@server/sandbox/QuickJSSandbox';
-import type { SandboxResult } from '@server/sandbox/types';
+import { executeWithRetry } from '@core/sandbox/AutoCorrectionLoop';
+import type { QuickJSSandbox } from '@core/sandbox/QuickJSSandbox';
+import type { SandboxResult } from '@core/sandbox/types';
 
 function createMockSandbox(results: SandboxResult[]): QuickJSSandbox {
   let callIndex = 0;

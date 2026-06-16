@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { QuickJSSandbox } from '@server/sandbox/QuickJSSandbox';
+import { QuickJSSandbox } from '@core/sandbox/QuickJSSandbox';
 
 describe('QuickJSSandbox', () => {
   const sandbox = new QuickJSSandbox();

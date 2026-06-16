@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SessionScratchpad } from '@server/sandbox/SessionScratchpad';
+import { SessionScratchpad } from '@core/sandbox/SessionScratchpad';
 
 describe('SessionScratchpad', () => {
   it('persists values across get/set calls', () => {

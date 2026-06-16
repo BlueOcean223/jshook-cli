@@ -4,7 +4,7 @@ import { buildTestUrl } from '@tests/shared/test-urls';
 import {
   resolveAttachedRendererPid,
   resolvePidOrAttachedRenderer,
-} from '@server/runtime/renderer-pid';
+} from '@core/runtime/renderer-pid';
 import { ServerRuntimeState } from '@server/runtime/ServerRuntimeState';
 
 function createCtx(runtimeState?: ServerRuntimeState | null) {

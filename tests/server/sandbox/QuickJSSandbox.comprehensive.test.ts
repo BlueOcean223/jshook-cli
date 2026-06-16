@@ -9,7 +9,7 @@
  * - injectHelpers error path
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { QuickJSSandbox } from '@server/sandbox/QuickJSSandbox';
+import { QuickJSSandbox } from '@core/sandbox/QuickJSSandbox';
 import { MCPBridge } from '@server/sandbox/MCPBridge';
 import type { MCPServerContext } from '@server/MCPServer.context';
 
