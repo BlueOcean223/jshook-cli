@@ -59,7 +59,7 @@ export interface CategoryRule {
   };
 }
 
-/** Serializable rule form accepted via MCP tool input. */
+/** Serializable rule form accepted via tool input. */
 export interface CategoryRuleInput {
   category: CategoryKey;
   pattern: string;

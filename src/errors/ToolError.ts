@@ -1,10 +1,10 @@
 /**
  * Classified tool error with structured error codes.
  *
- * Replaces raw `throw new Error(...)` with categorized errors that the
- * MCP server layer can convert into structured responses.
+ * Replaces raw `throw new Error(...)` with categorized errors that runtime
+ * layers can convert into structured responses.
  *
- * The classification allows the server to:
+ * The classification allows callers to:
  *  - Return non-`isError` responses for user-correctable issues (PREREQUISITE, VALIDATION)
  *  - Return `isError: true` for internal failures (RUNTIME, CONNECTION, TIMEOUT)
  *  - Include machine-readable error codes in responses

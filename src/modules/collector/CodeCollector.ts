@@ -123,7 +123,7 @@ export class CodeCollector {
         `${(this.MAX_RESPONSE_SIZE / 1024).toFixed(0)}KB, maxSingle=${(this.MAX_SINGLE_FILE_SIZE / 1024).toFixed(0)}KB`,
     );
     logger.info(
-      ` Strategy: Collect ALL files -> Cache -> Return summary/partial data to fit MCP limits`,
+      ` Strategy: Collect ALL files -> Cache -> Return summary/partial data to fit tool response limits`,
     );
   }
   setCacheEnabled(enabled: boolean): void {

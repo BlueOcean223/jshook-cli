@@ -32,7 +32,7 @@ export const JADX_SEARCH_MAX_RESULTS = int('JADX_SEARCH_MAX_RESULTS', 500);
 export const JADX_SEARCH_DEFAULT_CONTEXT_LINES = int('JADX_SEARCH_DEFAULT_CONTEXT_LINES', 2);
 
 /**
- * Hard ceiling on `contextLines`. The MCP inputSchema also enforces this
+ * Hard ceiling on `contextLines`. The tool input schema also enforces this
  * cap; keep them in sync if changing. Default: 20.
  */
 export const JADX_SEARCH_MAX_CONTEXT_LINES = int('JADX_SEARCH_MAX_CONTEXT_LINES', 20);
@@ -46,7 +46,7 @@ export const JADX_SEARCH_MAX_MATCHES_PER_FILE = int('JADX_SEARCH_MAX_MATCHES_PER
 
 /**
  * Total wall-clock budget for a single jadx_search_code call (engine-side,
- * excludes MCP transport overhead). Default: 60 s.
+ * excludes response transport overhead). Default: 60 s.
  */
 export const JADX_SEARCH_TIMEOUT_MS = int('JADX_SEARCH_TIMEOUT_MS', 60_000);
 

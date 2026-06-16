@@ -1,7 +1,7 @@
 /**
  * SessionManager — concurrency-safe lifecycle for native-emulator sessions.
  *
- * Each MCP tool call that needs emulator state gets its own NativeEmulator,
+ * Each tool call that needs emulator state gets its own NativeEmulator,
  * keyed by a session id. Because a NativeEmulator owns mutable CPU registers,
  * a guest stack, and a JNI object table, sharing one instance across concurrent
  * AI tool calls would let them overwrite each other's state — the production bug

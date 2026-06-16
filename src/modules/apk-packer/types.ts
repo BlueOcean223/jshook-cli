@@ -37,7 +37,7 @@ export interface PackerSignature {
 }
 
 /**
- * Serializable input form accepted via MCP tool customSignatures field.
+ * Serializable input form accepted via the tool customSignatures field.
  *
  * libPatterns are strings here; the loader compiles to RegExp when the
  * source looks like a regex (anchors, quantifiers, character classes,

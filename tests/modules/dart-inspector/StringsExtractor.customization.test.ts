@@ -11,7 +11,7 @@
  *
  * Each option is exercised both via the compiled `CategoryRule` shape (used
  * internally by tests) AND via the serialisable `CategoryRuleInput` form
- * (used through MCP), so the input → compile → match pipeline is pinned end
+ * (used through tool input), so the input → compile → match pipeline is pinned end
  * to end.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

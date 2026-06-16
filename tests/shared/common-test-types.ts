@@ -1,5 +1,5 @@
 /**
- * Common type definitions for MCP Tool test responses to eliminate 'any' usage.
+ * Common type definitions for tool test responses to eliminate 'any' usage.
  */
 
 export interface CommonSuccessResponse {

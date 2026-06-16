@@ -281,7 +281,7 @@ describe('ExtensionBuilder', () => {
   });
 
   describe('response helpers', () => {
-    it('jsonResponse creates correct MCP format', () => {
+    it('jsonResponse creates correct tool response format', () => {
       const res = jsonResponse({ success: true, data: 42 });
       expect(res.content).toHaveLength(1);
       expect(res.content[0]!.type).toBe('text');

@@ -2,7 +2,7 @@
  * Thrown when a tool's prerequisite is not met (e.g. debugger not enabled,
  * browser not connected, profiling not started).
  *
- * The MCP server catches this and returns a graceful
+ * Tool execution layers catch this and return a graceful
  * `{ success: false, message }` response instead of `isError: true`.
  *
  * Extends ToolError with code 'PREREQUISITE' for unified error classification.

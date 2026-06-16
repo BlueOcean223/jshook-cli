@@ -4,7 +4,7 @@
  * Uses fingerprint-generator and fingerprint-injector packages (optional dependencies).
  * Falls back gracefully when packages are not installed.
  *
- * Singleton pattern — one fingerprint profile per MCP server session.
+ * Singleton pattern — one fingerprint profile per runtime session.
  */
 
 import type { Page } from 'rebrowser-puppeteer-core';

@@ -3,7 +3,7 @@
  * bionic stubs + Android syscalls + JniEnvironment).
  *
  * Wires the layers a real Android `.so` needs into a single object so a caller
- * (or an MCP tool handler) can load a shared object, register a mock "Java
+ * (or a tool handler) can load a shared object, register a mock "Java
  * world", and invoke an exported symbol or a `Java_*` JNI entry point — without
  * hand-assembling the JNIEnv plumbing each time. It composes the existing public
  * APIs only; the CPU/JNI internals are untouched, so it adds capability without
