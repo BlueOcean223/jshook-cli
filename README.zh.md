@@ -15,7 +15,7 @@
 - Phase 2 无状态 workflow 已可用；
 - 基础 daemon/session 模式已可用于命名 `--session` 工具调用；
 - `route` 输出已是 CLI-native：先 `describe`，再 `call`，不需要单独 activation 命令；
-- `src/core` / `src/cli` 不再导入 `src/server` 或 server protocol SDK 模块。
+- legacy server protocol runtime 已删除；当前发布运行时只保留 CLI/core。
 
 ## 使用方式
 

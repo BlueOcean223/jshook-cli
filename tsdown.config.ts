@@ -16,7 +16,6 @@ export default defineConfig({
       'playwright-core',
       'webcrack',
       'rebrowser-puppeteer-core',
-      '@modelcontextprotocol/sdk',
       'jsdom',
       'mockttp',
       '@babel/generator',

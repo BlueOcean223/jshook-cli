@@ -12,7 +12,7 @@ Current status:
 - Phase 2 stateless workflows are available.
 - Baseline daemon/session mode is available for named `--session` tool calls.
 - CLI route output is CLI-native: use `describe`, then `call`; no separate activation command is needed.
-- Core/CLI code no longer imports `src/server` or server protocol SDK modules.
+- The legacy server protocol runtime has been removed; the shipped runtime is CLI/core only.
 
 ## Usage
 

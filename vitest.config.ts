@@ -16,7 +16,6 @@ const configuredMaxWorkers =
 export default defineConfig({
   resolve: {
     alias: [
-      { find: '@server', replacement: resolve(root, 'src/server') },
       { find: '@core', replacement: resolve(root, 'src/core') },
       { find: '@src', replacement: resolve(root, 'src') },
       { find: '@modules', replacement: resolve(root, 'src/modules') },
@@ -69,10 +68,9 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: 'server',
+          name: 'modules',
           pool: 'forks', // Use forks for better-sqlite3 compatibility
           include: [
-            'tests/server/**/*.test.ts',
             'tests/modules/**/*.test.ts',
             'tests/services/**/*.test.ts',
             'tests/simple-stub-test.test.ts',

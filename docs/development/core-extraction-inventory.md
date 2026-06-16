@@ -1,15 +1,15 @@
 # Core extraction inventory
 
-This is the Phase 0.1 working inventory for `jshook-cli`. It captures the current transitional code layout before extracting protocol-neutral core services.
+This was the Phase 0.1 working inventory for `jshook-cli`. It now records the completed extraction from the legacy server protocol runtime into protocol-neutral core services.
 
 ## Current baseline
 
 - Source baseline: copied into repo root as the initial transitional implementation.
-- Registry style: core tool registry lives under `src/core/tools/*`; `src/server/registry/*` is now a compatibility adapter/re-export layer.
+- Registry style: core tool registry lives under `src/core/tools/*`; legacy server registry adapters have been removed.
 - Known domains: 31 generated domain manifests.
-- Core-migrated domains: all 31 generated domain manifests now load from `src/core/domains/*`; matching `src/server/domains/*` paths keep compatibility shims for legacy imports and tests.
+- Core-migrated domains: all 31 generated domain manifests now load from `src/core/domains/*`; legacy server domain shims have been removed.
 - Tool registrations: 459 tools. The generated domain index also emits a build-time tool-to-domain map so full-tier tools can be described or called on demand without loading every domain first.
-- MCP coupling hotspot: `MCPServerContext` remains part of `src/server/**` protocol compatibility and server-facing tests; it must not leak back into `src/core/**` or `src/cli/**`.
+- Protocol coupling status: the legacy server protocol runtime and server-facing tests have been removed; protocol SDK types must not leak back into `src/core/**` or `src/cli/**`.
 
 ## Risk buckets
 
@@ -54,15 +54,13 @@ This is the Phase 0.1 working inventory for `jshook-cli`. It captures the curren
 | wasm | `wasm` | full | `wasmHandlers` | - | 12 | D |
 | workflow | `workflow` | workflow, full | `workflowHandlers` | `macroHandlers` | 9 | B |
 
-## MCP-only / protocol coupling hotspots
+## Removed protocol coupling hotspots
 
-These must not leak into final `src/core/**`:
+These were isolated to the removed legacy runtime and must not return to `src/core/**`:
 
 - `@modelcontextprotocol/sdk/server/mcp.js`
 - `McpServer`, `RegisteredTool`, `McpError`, JSON-RPC transport types
-- `src/server/MCPServer.transport.ts`
-- `src/server/http/*`
-- `src/server/transport/*`
+- legacy server transport/http modules
 - MCP resources/prompts registration
 - `LLMSamplingBridge` and `ElicitationBridge` as MCP-specific implementations
 
@@ -78,20 +76,17 @@ rg "server/" src/core src/cli
 # no results
 ```
 
-Remaining protocol coupling is isolated to `src/server/**`. The generated domain index now loads domain manifests from `src/core/domains/<domain>/manifest.ts`; `src/server/domains/*` files are compatibility shims.
+The generated domain index now loads domain manifests from `src/core/domains/<domain>/manifest.ts`; legacy `src/server/**` compatibility code has been removed.
 
 Expected final direction:
 
 ```text
-src/server -> src/core  # allowed
-src/core   -> src/server # not allowed after Phase 0 completion
 src/cli    -> src/core   # allowed
-src/cli    -> src/server # not allowed after Phase 0 completion
+src/core   -> src/server # forbidden; no src/server runtime remains
+src/cli    -> src/server # forbidden; no src/server runtime remains
 ```
 
 ## Follow-up cleanup
 
-1. Collapse any remaining duplicate server-side search/router modules into adapters/re-exports once MCP-specific tests are ready to move to core import paths.
-2. Keep `src/server` focused on protocol entry, transport, MCP registration/resources/prompts, and compatibility shims.
-3. Continue replacing broad `LocalCoreRuntime` context shims with typed runtime dependencies.
-4. Continue hardening stateful daemon/session boundaries for browser, debugger, network, and reverse-engineering workflows.
+1. Continue replacing broad `LocalCoreRuntime` context shims with typed runtime dependencies.
+2. Continue hardening stateful daemon/session boundaries for browser, debugger, network, and reverse-engineering workflows.
