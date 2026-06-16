@@ -5,7 +5,7 @@ import {
   fallbackStep,
   sequenceStep,
   toolStep,
-} from '@server/workflows/WorkflowContract';
+} from '@core/workflows/WorkflowContract';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
 const alwaysTruePredicate = () => true;

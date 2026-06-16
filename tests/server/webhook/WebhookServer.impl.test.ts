@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WebhookServerImpl } from '@server/webhook/WebhookServer.impl';
+import { WebhookServerImpl } from '@core/webhook/WebhookServer.impl';
 
 describe('WebhookServerImpl coverage', () => {
   it('covers basic getters and registration', () => {

@@ -4,7 +4,7 @@ import {
   defineWorkflow,
   sequenceStep,
   toolStep,
-} from '@server/workflows/WorkflowContract';
+} from '@core/workflows/WorkflowContract';
 
 const state = vi.hoisted(() => ({
   randomUUID: vi.fn(() => 'run-additional'),
@@ -50,7 +50,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('getConfig returns fallback for non-object config', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     let configResult: any;
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph((ctx) => {
@@ -64,7 +64,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('getConfig returns fallback for missing nested segment', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     let configResult: any;
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph((ctx) => {
@@ -78,7 +78,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('getConfig traverses primitive intermediate segment', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     let configResult: any;
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph((ctx) => {
@@ -95,7 +95,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('detects MCP isError response and throws during tool execution', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => mcpErrorResponse('tool crashed')),
     });
@@ -109,7 +109,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('detects success=false without error string and throws generic message', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => ({
         content: [{ type: 'text', text: JSON.stringify({ success: false }) }],
@@ -125,7 +125,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('handles non-object response gracefully (no crash)', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => 'just a string'),
     });
@@ -138,7 +138,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('handles response with no text content', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => ({
         content: [{ type: 'image', data: 'binary' }],
@@ -153,7 +153,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('handles response with non-JSON text', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => ({
         content: [{ type: 'text', text: 'not-json' }],
@@ -168,7 +168,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('handles response with JSON primitive (not object)', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => ({
         content: [{ type: 'text', text: '"just a string"' }],
@@ -183,7 +183,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('always_true predicate routes to whenTrue', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph(() =>
@@ -204,7 +204,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('any_step_failed predicate detects failure in prior steps', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     let callCount = 0;
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => {
@@ -235,7 +235,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('success_rate_gte_N predicate evaluates correctly', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     let callCount = 0;
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => {
@@ -269,7 +269,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('success_rate_gte predicate returns false when no steps exist', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph(() =>
@@ -289,7 +289,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('unknown predicate throws error', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph(() =>
@@ -309,7 +309,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('branch with false predicate and no whenFalse returns undefined', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph(() =>
@@ -328,7 +328,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('parallel failFast stops on first error', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async (name: string) => {
         if (name === 'slow_fail') {
@@ -357,7 +357,7 @@ describe('WorkflowEngine additional coverage', () => {
   it('exhausted retries throw the last error', async () => {
     vi.useFakeTimers();
     try {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const ctx = mockCtx({
         executeToolWithTracking: vi.fn(async () => failureResponse('always fails')),
       });
@@ -385,7 +385,7 @@ describe('WorkflowEngine additional coverage', () => {
   it('tool node timeout triggers error', async () => {
     vi.useFakeTimers();
     try {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const ctx = mockCtx({
         executeToolWithTracking: vi.fn(() => new Promise(() => undefined)),
       });
@@ -409,7 +409,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('onStart and onFinish are called in order', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const calls: string[] = [];
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
@@ -428,7 +428,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('onError called when workflow throws, and error is re-thrown', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const onError = vi.fn();
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => {
@@ -447,7 +447,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('wraps non-Error throws into Error', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => {
         throw 'string error';
@@ -461,7 +461,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('executionContext.invokeTool delegates to ctx.executeToolWithTracking', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeFn = vi.fn(async () => successResponse());
     const ctx = mockCtx({ executeToolWithTracking: executeFn });
     const workflow = defineWorkflow('wf', 'Test', (w) =>
@@ -476,7 +476,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('emitMetric records metrics during execution', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.buildGraph((execCtx) => {
@@ -492,7 +492,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('defaults profile to baseTier when not specified', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({ baseTier: 'full' });
     const workflow = defineWorkflow('wf', 'Test', (w) => w.buildGraph(() => sequenceStep('root')));
 
@@ -501,7 +501,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('uses explicit profile over baseTier', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({ baseTier: 'full' });
     const workflow = defineWorkflow('wf', 'Test', (w) => w.buildGraph(() => sequenceStep('root')));
 
@@ -510,7 +510,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('non-finite timeout passes promise through without wrapping', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx();
     const workflow = defineWorkflow('wf', 'Test', (w) =>
       w.timeoutMs(0).buildGraph(() => sequenceStep('root', (s) => s.tool('t', 'tool'))),
@@ -521,7 +521,7 @@ describe('WorkflowEngine additional coverage', () => {
   });
 
   it('error key in response triggers failure count in any_step_failed', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = mockCtx({
       executeToolWithTracking: vi.fn(async () => ({ error: 'something went wrong' })),
     });

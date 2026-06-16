@@ -3,12 +3,12 @@
  * and the linkRequestToInitiator public API.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { EvidenceGraphBridge } from '@server/instrumentation/EvidenceGraphBridge';
-import { ReverseEvidenceGraph } from '@server/evidence/ReverseEvidenceGraph';
+import { EvidenceGraphBridge } from '@core/instrumentation/EvidenceGraphBridge';
+import { ReverseEvidenceGraph } from '@core/evidence/ReverseEvidenceGraph';
 import type {
   InstrumentationOperation,
   InstrumentationArtifact,
-} from '@server/instrumentation/types';
+} from '@core/instrumentation/types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('EvidenceGraphBridge', () => {

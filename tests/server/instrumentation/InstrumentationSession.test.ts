@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { InstrumentationSessionManager } from '@server/instrumentation/InstrumentationSession';
-import { InstrumentationType } from '@server/instrumentation/types';
+import { InstrumentationSessionManager } from '@core/instrumentation/InstrumentationSession';
+import { InstrumentationType } from '@core/instrumentation/types';
 import type { ToolResponse } from '@server/types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 

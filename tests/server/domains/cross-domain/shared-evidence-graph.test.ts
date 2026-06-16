@@ -6,7 +6,7 @@ import {
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,
-} from '@server/evidence/ReverseEvidenceGraph';
+} from '@core/evidence/ReverseEvidenceGraph';
 import { createServerEventBus } from '@server/EventBus';
 import { TEST_URLS } from '@tests/shared/test-urls';
 

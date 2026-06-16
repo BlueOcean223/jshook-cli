@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineWorkflow, parallelStep, toolStep } from '@server/workflows/WorkflowContract';
+import { defineWorkflow, parallelStep, toolStep } from '@core/workflows/WorkflowContract';
 
 const state = vi.hoisted(() => ({
   randomUUID: vi.fn(() => 'run-pr3-001'),
@@ -24,7 +24,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
 
   describe('ParallelResult keyed by step ID', () => {
     it('returns step-ID-keyed object with __order array', async () => {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const ctx = {
         baseTier: 'workflow',
         config: {},
@@ -51,7 +51,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
     });
 
     it('keys failure entries by step ID instead of array index', async () => {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const ctx = {
         baseTier: 'workflow',
         config: {},
@@ -83,7 +83,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
     });
 
     it('stores individual step results in stepResults map', async () => {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const ctx = {
         baseTier: 'workflow',
         config: {},
@@ -108,7 +108,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
   describe('WorkflowRunStore persistence', () => {
     it('records successful runs and retrieves them', async () => {
       const { executeExtensionWorkflow, getWorkflowRunStore } =
-        await import('@server/workflows/WorkflowEngine');
+        await import('@core/workflows/WorkflowEngine');
       const store = getWorkflowRunStore();
       store.clear();
 
@@ -134,7 +134,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
       state.randomUUID.mockReturnValueOnce('run-a');
       state.randomUUID.mockReturnValueOnce('run-b');
       const { executeExtensionWorkflow, getWorkflowRunStore } =
-        await import('@server/workflows/WorkflowEngine');
+        await import('@core/workflows/WorkflowEngine');
       const store = getWorkflowRunStore();
       store.clear();
 
@@ -157,7 +157,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
 
     it('records error runs', async () => {
       const { executeExtensionWorkflow, getWorkflowRunStore } =
-        await import('@server/workflows/WorkflowEngine');
+        await import('@core/workflows/WorkflowEngine');
       const store = getWorkflowRunStore();
       store.clear();
 
@@ -181,7 +181,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
       state.randomUUID.mockReturnValueOnce('r1');
       state.randomUUID.mockReturnValueOnce('r2');
       const { executeExtensionWorkflow, getWorkflowRunStore } =
-        await import('@server/workflows/WorkflowEngine');
+        await import('@core/workflows/WorkflowEngine');
       const store = getWorkflowRunStore();
       store.clear();
 
@@ -204,7 +204,7 @@ describe('WorkflowEngine PR3: parallel keyed results + run persistence', () => {
 
     it('clear removes all recorded runs', async () => {
       const { executeExtensionWorkflow, getWorkflowRunStore } =
-        await import('@server/workflows/WorkflowEngine');
+        await import('@core/workflows/WorkflowEngine');
       const store = getWorkflowRunStore();
       store.clear();
 

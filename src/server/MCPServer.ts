@@ -798,7 +798,7 @@ export class MCPServer implements MCPServerContext {
         success: toolResultSuccess,
       });
       // Commit pending resource updates to prevent stream flooding
-      this.getDomainInstance<import('@server/evidence/ReverseEvidenceGraph').ReverseEvidenceGraph>(
+      this.getDomainInstance<import('@core/evidence/ReverseEvidenceGraph').ReverseEvidenceGraph>(
         'evidenceGraph',
       )?.commit();
       return enriched;
@@ -810,7 +810,7 @@ export class MCPServer implements MCPServerContext {
       } catch (trackingError) {
         logger.warn('Token tracking failed on error path:', trackingError);
       }
-      this.getDomainInstance<import('@server/evidence/ReverseEvidenceGraph').ReverseEvidenceGraph>(
+      this.getDomainInstance<import('@core/evidence/ReverseEvidenceGraph').ReverseEvidenceGraph>(
         'evidenceGraph',
       )?.commit();
       throw error;

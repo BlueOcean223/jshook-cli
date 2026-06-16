@@ -9,7 +9,7 @@ import {
   type SequenceNode,
   type ParallelNode,
   type BranchNode,
-} from '@server/workflows/WorkflowContract';
+} from '@core/workflows/WorkflowContract';
 import {
   NoopInstrumentation,
   SpanNames,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ReverseEvidenceGraph, resetIdCounter } from '@server/evidence/ReverseEvidenceGraph';
-import type { EvidenceNodeType } from '@server/evidence/types';
+import { ReverseEvidenceGraph, resetIdCounter } from '@core/evidence/ReverseEvidenceGraph';
+import type { EvidenceNodeType } from '@core/evidence/types';
 import * as testUrls from '@tests/shared/test-urls';
 
 describe('ReverseEvidenceGraph (EVID-01~03, EVID-05)', () => {

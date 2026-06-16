@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { R } from '@server/domains/shared/ResponseBuilder';
-import { ReverseSessionHandlers } from '@server/reverse-session/ReverseSessionHandlers';
+import { ReverseSessionHandlers } from '@core/reverse-session/ReverseSessionHandlers';
 
 function parse<T>(response: unknown): T {
   return R.parse(response as Parameters<typeof R.parse>[0]);

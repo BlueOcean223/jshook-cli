@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { InstrumentationSessionManager } from '@server/instrumentation/InstrumentationSession';
-import { InstrumentationType } from '@server/instrumentation/types';
+import { InstrumentationSessionManager } from '@core/instrumentation/InstrumentationSession';
+import { InstrumentationType } from '@core/instrumentation/types';
 import { InstrumentationHandlers } from '@server/domains/instrumentation/handlers';
 
 function parseResponse(result: { content: Array<{ type?: string; text?: string }> }) {

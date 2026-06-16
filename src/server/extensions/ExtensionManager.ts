@@ -20,7 +20,7 @@ import type {
   PluginState,
   ToolResponse,
 } from '@server/plugins/PluginContract';
-import type { WorkflowContract } from '@server/workflows/WorkflowContract';
+import type { WorkflowContract } from '@core/workflows/WorkflowContract';
 import { allTools } from '@core/tools/catalog';
 import { logger } from '@utils/logger';
 import { INSTALLED_EXTENSION_METADATA_FILENAME } from '@server/extensions/types';

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ReverseEvidenceGraph, resetIdCounter } from '@server/evidence/ReverseEvidenceGraph';
-import { InstrumentationSessionManager } from '@server/instrumentation/InstrumentationSession';
-import { EvidenceGraphBridge } from '@server/instrumentation/EvidenceGraphBridge';
-import { InstrumentationType } from '@server/instrumentation/types';
+import { ReverseEvidenceGraph, resetIdCounter } from '@core/evidence/ReverseEvidenceGraph';
+import { InstrumentationSessionManager } from '@core/instrumentation/InstrumentationSession';
+import { EvidenceGraphBridge } from '@core/instrumentation/EvidenceGraphBridge';
+import { InstrumentationType } from '@core/instrumentation/types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('EVID-04: InstrumentationSession → Evidence Graph Integration', () => {

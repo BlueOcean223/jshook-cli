@@ -5,7 +5,7 @@ import {
   parallelStep,
   sequenceStep,
   toolStep,
-} from '@server/workflows/WorkflowContract';
+} from '@core/workflows/WorkflowContract';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
 const state = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('executes a sequence workflow, merges config, and returns step results', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = {
       baseTier: 'workflow',
       config: { feature: { enabled: true }, nested: { value: 1 } },
@@ -71,7 +71,7 @@ describe('workflows/WorkflowEngine', () => {
 
   it('retries failed tool nodes until they succeed', async () => {
     vi.useFakeTimers();
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce({
@@ -102,7 +102,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('captures parallel step failures when failFast is disabled', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = {
       baseTier: 'workflow',
       config: {},
@@ -135,7 +135,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('uses predicate functions and built-in predicates for branch routing', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = {
       baseTier: 'workflow',
       config: {},
@@ -175,7 +175,7 @@ describe('workflows/WorkflowEngine', () => {
   it('calls onError when the workflow exceeds its timeout', async () => {
     vi.useFakeTimers();
     try {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const onError = vi.fn();
       const ctx = {
         baseTier: 'workflow',
@@ -210,7 +210,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('resolves tool inputFrom references from previous step outputs', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(successResponse({ result_field: 'hello' }))
@@ -241,7 +241,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('collectSuccessStats handles various response formats for predicates', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(successResponse({ ok: true }))
@@ -284,7 +284,7 @@ describe('workflows/WorkflowEngine', () => {
   it('exhausts tool node retries and fails the workflow with tool error', async () => {
     vi.useFakeTimers();
     try {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const executeToolWithTracking = vi.fn().mockRejectedValue(new Error('retry error'));
       const ctx = { baseTier: 'workflow', config: {}, executeToolWithTracking };
       const workflow = defineWorkflow('w', 'w', (w) =>
@@ -305,7 +305,7 @@ describe('workflows/WorkflowEngine', () => {
   it('fails immediately when maxAttempts is 0', async () => {
     vi.useFakeTimers();
     try {
-      const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+      const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
       const executeToolWithTracking = vi.fn().mockRejectedValue(new Error('retry error'));
       const ctx = { baseTier: 'workflow', config: {}, executeToolWithTracking };
       const workflow = defineWorkflow('w', 'w', (w) =>
@@ -324,7 +324,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('parallel node failFast aborts remaining steps', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi.fn(async (name) => {
       if (name === 't1') throw new Error('boom');
       if (name === 't3') throw 'string error';
@@ -357,7 +357,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('throws on unsupported node kind', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const ctx = { baseTier: 'workflow', config: {}, executeToolWithTracking: vi.fn() };
     const workflow = defineWorkflow('w', 'w', (w) =>
       w.buildGraph(() => ({ kind: 'unknown', id: 'u' }) as any),
@@ -368,7 +368,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('workflow finishes successfully before timeout', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi.fn().mockResolvedValueOnce(successResponse({}));
     const ctx = { baseTier: 'workflow', config: {}, executeToolWithTracking };
     const w = defineWorkflow('w', 'w', (wf) =>
@@ -380,7 +380,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('workflow natively rejects before timeout', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi.fn().mockRejectedValueOnce(new Error('native error'));
     const ctx = { baseTier: 'workflow', config: {}, executeToolWithTracking };
     const w = defineWorkflow('w', 'w', (wf) =>
@@ -390,7 +390,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('supports variable_equals predicate for branch routing', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(successResponse({ status: 'authenticated' }))
@@ -420,7 +420,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('supports variable_contains predicate for branch routing', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(successResponse({ endpoints: ['/api/users', '/api/data'] }))
@@ -448,7 +448,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('supports variable_matches predicate for regex pattern matching', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(
@@ -482,7 +482,7 @@ describe('workflows/WorkflowEngine', () => {
   });
 
   it('variable_equals uses deep equality for object comparison', async () => {
-    const { executeExtensionWorkflow } = await import('@server/workflows/WorkflowEngine');
+    const { executeExtensionWorkflow } = await import('@core/workflows/WorkflowEngine');
     const executeToolWithTracking = vi
       .fn()
       .mockResolvedValueOnce(successResponse({ user: { id: 1, name: 'test' } }))

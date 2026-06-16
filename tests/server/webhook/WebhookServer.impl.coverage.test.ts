@@ -1,7 +1,7 @@
 import { EventEmitter, once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it, vi } from 'vitest';
-import { WebhookServerImpl } from '@server/webhook/WebhookServer.impl';
+import { WebhookServerImpl } from '@core/webhook/WebhookServer.impl';
 
 async function startServer(server: WebhookServerImpl): Promise<number> {
   for (let attempt = 0; attempt < 10; attempt++) {

@@ -8,7 +8,7 @@ import {
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,
-} from '@server/evidence/ReverseEvidenceGraph';
+} from '@core/evidence/ReverseEvidenceGraph';
 
 describe('MOJO-03: Mojo-to-CDP Correlator', () => {
   let bridge: CrossDomainEvidenceBridge;

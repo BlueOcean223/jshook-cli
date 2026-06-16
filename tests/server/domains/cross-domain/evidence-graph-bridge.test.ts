@@ -6,7 +6,7 @@ import {
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,
-} from '@server/evidence/ReverseEvidenceGraph';
+} from '@core/evidence/ReverseEvidenceGraph';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
 
 describe('CrossDomainEvidenceBridge', () => {

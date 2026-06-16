@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { MacroConfigLoader } from '@server/macros/MacroConfigLoader';
+import { MacroConfigLoader } from '@core/macros/MacroConfigLoader';
 
 describe('MacroConfigLoader', () => {
   let tempDir: string;

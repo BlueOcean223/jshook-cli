@@ -35,11 +35,7 @@ vi.mock('@src/server/extensions/ExtensionManager', () => ({
 }));
 
 import { WorkflowHandlers } from '@server/domains/workflow/handlers';
-import {
-  defineWorkflow,
-  toolStep,
-  type WorkflowContract,
-} from '@server/workflows/WorkflowContract';
+import { defineWorkflow, toolStep, type WorkflowContract } from '@core/workflows/WorkflowContract';
 
 interface PageScriptResponse {
   success: boolean;

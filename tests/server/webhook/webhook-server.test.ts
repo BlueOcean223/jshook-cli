@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { WebhookServer } from '@src/server/webhook/WebhookServer';
-import { CommandQueue } from '@src/server/webhook/CommandQueue';
+import { WebhookServer } from '@core/webhook/WebhookServer';
+import { CommandQueue } from '@core/webhook/CommandQueue';
 
 describe('WebhookServer', () => {
   let server: WebhookServer;

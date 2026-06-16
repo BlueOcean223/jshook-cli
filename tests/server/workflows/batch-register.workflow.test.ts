@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { defineWorkflow, sequenceStep, toolStep } from '@server/workflows/WorkflowContract';
+import { defineWorkflow, sequenceStep, toolStep } from '@core/workflows/WorkflowContract';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
 const batchRegisterWorkflow = defineWorkflow(

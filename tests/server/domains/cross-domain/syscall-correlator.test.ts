@@ -7,7 +7,7 @@ import {
 import {
   ReverseEvidenceGraph,
   resetIdCounter as _resetGraphIdCounter,
-} from '@server/evidence/ReverseEvidenceGraph';
+} from '@core/evidence/ReverseEvidenceGraph';
 
 describe('SYSCALL-02: Syscall-to-JS Correlator', () => {
   let bridge: CrossDomainEvidenceBridge;

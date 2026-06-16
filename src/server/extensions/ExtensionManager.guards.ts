@@ -2,7 +2,7 @@
  * Runtime type guards for extension module exports.
  */
 import type { ExtensionBuilder } from '@server/plugins/PluginContract';
-import type { WorkflowContract } from '@server/workflows/WorkflowContract';
+import type { WorkflowContract } from '@core/workflows/WorkflowContract';
 
 export function isExtensionBuilder(value: unknown): value is ExtensionBuilder {
   if (!value || typeof value !== 'object') return false;

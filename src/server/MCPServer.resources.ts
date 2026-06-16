@@ -1,7 +1,7 @@
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { MCPServerContext } from '@server/MCPServer.context';
-import type { ReverseEvidenceGraph } from '@server/evidence/ReverseEvidenceGraph';
-import type { InstrumentationSessionManager } from '@server/instrumentation/InstrumentationSession';
+import type { ReverseEvidenceGraph } from '@core/evidence/ReverseEvidenceGraph';
+import type { InstrumentationSessionManager } from '@core/instrumentation/InstrumentationSession';
 import type { TabRegistry } from '@modules/browser/TabRegistry';
 import { getAllRegistrations, getAllKnownDomains } from '@core/tools/registry';
 import { getSearchEngine } from '@server/MCPServer.search.helpers';

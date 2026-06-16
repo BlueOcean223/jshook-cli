@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MacroRunner } from '@server/macros/MacroRunner';
-import type { MacroDefinition, MacroResult } from '@server/macros/types';
+import { MacroRunner } from '@core/macros/MacroRunner';
+import type { MacroDefinition, MacroResult } from '@core/macros/types';
 
 // Mock WorkflowEngine
 vi.mock('@core/workflows/WorkflowEngine', () => ({

@@ -6,7 +6,7 @@ import type {
   PluginState,
 } from '@server/plugins/PluginContract';
 import type { ToolProfileId } from '@core/tools/contracts';
-import type { WorkflowContract } from '@server/workflows/WorkflowContract';
+import type { WorkflowContract } from '@core/workflows/WorkflowContract';
 
 export const INSTALLED_EXTENSION_METADATA_FILENAME = '.jshook-install.json';
 

@@ -6,12 +6,12 @@ import {
   resolveInputFrom,
   resolveInputValues,
   responseIndicatesFailure,
-} from '@server/workflows/WorkflowDataBus';
-import { evaluatePredicate } from '@server/workflows/WorkflowPredicates';
+} from '@core/workflows/WorkflowDataBus';
+import { evaluatePredicate } from '@core/workflows/WorkflowPredicates';
 import {
   collectUnsatisfiedPrerequisites,
   getEvidenceState,
-} from '@server/workflows/WorkflowPreflight';
+} from '@core/workflows/WorkflowPreflight';
 import {
   branchStep,
   fallbackStep,
@@ -21,8 +21,8 @@ import {
   type BranchNode,
   type WorkflowExecutionContext,
   type WorkflowNode,
-} from '@server/workflows/WorkflowContract';
-import type { InternalExecutionContext } from '@server/workflows/WorkflowEngine.types';
+} from '@core/workflows/WorkflowContract';
+import type { InternalExecutionContext } from '@core/workflows/WorkflowEngine.types';
 
 const preflightMocks = vi.hoisted(() => ({
   getEffectivePrerequisites: vi.fn(),

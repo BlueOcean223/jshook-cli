@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BUILTIN_MACROS, deobfuscateAstFlow, unpackerFlow } from '@server/macros/builtins';
+import { BUILTIN_MACROS, deobfuscateAstFlow, unpackerFlow } from '@core/macros/builtins';
 
 describe('Built-in macros', () => {
   it('BUILTIN_MACROS has exactly 2 entries', () => {
