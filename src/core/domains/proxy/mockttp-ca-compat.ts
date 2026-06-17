@@ -58,10 +58,62 @@ type MockttpCertificatesModule = {
   [PATCH_MARKER]?: boolean;
 };
 
+type PeculiarCertificate = {
+  subject: string;
+  toString(format: 'pem'): string;
+};
+
+type PeculiarCertificateGeneratorOptions = {
+  serialNumber: string;
+  subject: string;
+  issuer: string;
+  notBefore: Date;
+  notAfter: Date;
+  signingAlgorithm: {
+    name: typeof RSA_SIGNING_ALGORITHM.name;
+    hash: typeof RSA_SIGNING_ALGORITHM.hash;
+  };
+  publicKey: NodeCryptoKey;
+  signingKey: NodeCryptoKey;
+  extensions: unknown[];
+};
+
+type PeculiarX509Module = {
+  Name: new (parts: Array<Record<string, string[]>>) => { toString(): string };
+  X509Certificate: new (pem: string) => PeculiarCertificate;
+  BasicConstraintsExtension: new (
+    ca: boolean,
+    pathLenConstraint: number | undefined,
+    critical: boolean,
+  ) => unknown;
+  KeyUsagesExtension: new (flags: number, critical: boolean) => unknown;
+  KeyUsageFlags: {
+    digitalSignature: number;
+    keyEncipherment: number;
+  };
+  ExtendedKeyUsageExtension: new (keyPurposes: string[], critical: boolean) => unknown;
+  SubjectAlternativeNameExtension: new (
+    names: Array<{ type: 'dns'; value: string }>,
+    critical: boolean,
+  ) => unknown;
+  AuthorityKeyIdentifierExtension: {
+    create(certificate: PeculiarCertificate, critical: boolean): Promise<unknown>;
+  };
+  X509CertificateGenerator: {
+    create(
+      options: PeculiarCertificateGeneratorOptions,
+    ): Promise<{ toString(format: 'pem'): string }>;
+  };
+};
+
+type PeculiarAsn1X509Module = {
+  id_kp_serverAuth: string;
+  id_kp_clientAuth: string;
+};
+
 type PeculiarBundle = {
-  x509: Record<string, any>;
-  asn1X509: Record<string, any>;
-  asn1Schema: Record<string, any>;
+  x509: PeculiarX509Module;
+  asn1X509: PeculiarAsn1X509Module;
 };
 
 let patchPromise: Promise<void> | null = null;
@@ -257,9 +309,8 @@ export async function ensureMockttpCaCompatibilityPatched(): Promise<void> {
 
     const originalGetCA = certificates.getCA.bind(certificates);
     const peculiar: PeculiarBundle = {
-      x509: mockttpRequire('@peculiar/x509') as Record<string, any>,
-      asn1X509: mockttpRequire('@peculiar/asn1-x509') as Record<string, any>,
-      asn1Schema: mockttpRequire('@peculiar/asn1-schema') as Record<string, any>,
+      x509: mockttpRequire('@peculiar/x509') as PeculiarX509Module,
+      asn1X509: mockttpRequire('@peculiar/asn1-x509') as PeculiarAsn1X509Module,
     };
 
     certificates.getCA = async (options: MockttpCaOptions) => {
