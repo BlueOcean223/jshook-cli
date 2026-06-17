@@ -21,6 +21,32 @@ const vectorState = vi.hoisted(() => ({
   failEmbedQuery: false,
 }));
 
+type QueryCacheForTest = {
+  get(key: string): unknown;
+  clear(): void;
+};
+
+type IntentBonusIterableForTest = {
+  readonly size: number;
+  values(): IterableIterator<number>;
+  [Symbol.iterator](): IterableIterator<[string, number]>;
+};
+
+type FeedbackTrackerForTest = {
+  lastVectorRanking: Map<string, number> | null;
+  recordVectorRanking(ranking: Map<string, number>): void;
+};
+
+type ToolSearchEnginePrivateForTest = {
+  queryCache: QueryCacheForTest;
+  applyIntentBonusBand(scores: Float64Array, bonuses: IntentBonusIterableForTest): void;
+  feedbackTracker: FeedbackTrackerForTest;
+};
+
+function privateProbe(engine: unknown): ToolSearchEnginePrivateForTest {
+  return engine as ToolSearchEnginePrivateForTest;
+}
+
 vi.mock('@core/tools/catalog', () => ({
   get allTools() {
     return state.allTools;
@@ -479,10 +505,11 @@ describe('search/ToolSearchEngineImpl', () => {
 
     await engine.search('navigate', 5);
     const cacheKey = `navigate\0${5}`;
+    const probe = privateProbe(engine);
 
-    expect((engine as any).queryCache.get(cacheKey)).toBeDefined();
-    (engine as any).queryCache.clear();
-    expect((engine as any).queryCache.get(cacheKey)).toBeUndefined();
+    expect(probe.queryCache.get(cacheKey)).toBeDefined();
+    probe.queryCache.clear();
+    expect(probe.queryCache.get(cacheKey)).toBeUndefined();
   });
 
   it('returns early when all intent bonuses are non-positive', async () => {
@@ -499,7 +526,7 @@ describe('search/ToolSearchEngineImpl', () => {
       },
     };
 
-    (engine as any).applyIntentBonusBand(scores, fakeBonuses);
+    privateProbe(engine).applyIntentBonusBand(scores, fakeBonuses);
     expect(Array.from(scores)).toEqual([3]);
   });
 
@@ -523,7 +550,7 @@ describe('search/ToolSearchEngineImpl', () => {
       },
     };
 
-    (engine as any).applyIntentBonusBand(scores, fakeBonuses);
+    privateProbe(engine).applyIntentBonusBand(scores, fakeBonuses);
     expect(Array.from(scores)).toEqual([1, 2]);
   });
 });
@@ -601,10 +628,11 @@ describe('Hybrid Vector Search', () => {
         } satisfies SearchConfig,
       );
 
-      (engine as any).feedbackTracker.recordVectorRanking(new Map([['stale_tool', 0]]));
+      const probe = privateProbe(engine);
+      probe.feedbackTracker.recordVectorRanking(new Map([['stale_tool', 0]]));
       await engine.search('navigate', 5);
 
-      expect((engine as any).feedbackTracker.lastVectorRanking).toEqual(new Map());
+      expect(probe.feedbackTracker.lastVectorRanking).toEqual(new Map());
     } finally {
       // @ts-expect-error test mutates mocked constant
       constants.SEARCH_VECTOR_BM25_SKIP_THRESHOLD = previousThreshold;
