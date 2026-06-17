@@ -1,23 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+type MockBrowserCoreInstance = {
+  kind?: string;
+  config?: unknown;
+  collector?: unknown;
+};
+
 const state = vi.hoisted(() => ({
-  CodeCollector: vi.fn(function (this: any, config: any) {
+  CodeCollector: vi.fn(function (this: MockBrowserCoreInstance, config: unknown) {
     this.kind = 'collector';
     this.config = config;
   }),
-  PageController: vi.fn(function (this: any, collector: any) {
+  PageController: vi.fn(function (this: MockBrowserCoreInstance, collector: unknown) {
     this.kind = 'pageController';
     this.collector = collector;
   }),
-  DOMInspector: vi.fn(function (this: any, collector: any) {
+  DOMInspector: vi.fn(function (this: MockBrowserCoreInstance, collector: unknown) {
     this.kind = 'domInspector';
     this.collector = collector;
   }),
-  ScriptManager: vi.fn(function (this: any, collector: any) {
+  ScriptManager: vi.fn(function (this: MockBrowserCoreInstance, collector: unknown) {
     this.kind = 'scriptManager';
     this.collector = collector;
   }),
-  ConsoleMonitor: vi.fn(function (this: any, collector: any) {
+  ConsoleMonitor: vi.fn(function (this: MockBrowserCoreInstance, collector: unknown) {
     this.kind = 'consoleMonitor';
     this.collector = collector;
   }),
