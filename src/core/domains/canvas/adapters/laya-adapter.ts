@@ -505,8 +505,7 @@ export class LayaCanvasAdapter implements CanvasEngineAdapter {
     // Attempt to start trace recording (requires EventBus which may not be wired up)
     let traceId = 'no-recording';
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const rec = await traceRecorder.start(null as any, null, {
+      const rec = await traceRecorder.start(null, null, {
         recordMemoryDeltas: false,
       });
       traceId = rec.sessionId;

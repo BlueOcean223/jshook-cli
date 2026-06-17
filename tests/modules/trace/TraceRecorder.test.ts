@@ -82,6 +82,15 @@ describe('TraceRecorder', () => {
     expect(session.startedAt).toBeGreaterThan(0);
   });
 
+  it('rejects startup without EventBus', async () => {
+    await expect(recorder.start(null, null)).rejects.toThrow(
+      /EventBus not available for trace recording/,
+    );
+
+    expect(recorder.getState()).toBe('idle');
+    expect(recorder.getDB()).toBeNull();
+  });
+
   it('rejects double start', async () => {
     await recorder.start(eventBus, null);
 

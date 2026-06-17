@@ -51,18 +51,21 @@ export class TraceRecorder {
   /**
    * Start recording events into a new trace database.
    *
-   * @param eventBus The server EventBus to subscribe to
+   * @param eventBus The runtime EventBus to subscribe to; null is rejected when unavailable
    * @param cdpSession Optional CDP session for browser event recording
    * @param options Recording configuration
    * @returns The recording session details
    */
   async start(
-    eventBus: EventBus<CoreEventMap>,
+    eventBus: EventBus<CoreEventMap> | null,
     cdpSession: CDPSessionLike | null,
     options?: TraceRecorderOptions,
   ): Promise<RecordingSession> {
     if (this.state === 'recording') {
       throw new Error('Recording already in progress');
+    }
+    if (!eventBus) {
+      throw new Error('EventBus not available for trace recording');
     }
 
     const sessionId = randomUUID();
