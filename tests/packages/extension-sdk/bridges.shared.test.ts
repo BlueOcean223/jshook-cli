@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
+import type { EventEmitter as EventEmitterInstance } from 'node:events';
 import {
   toTextResponse,
   toErrorResponse,
@@ -13,6 +14,12 @@ import {
   buildUrl,
   requestJson,
 } from '../../../packages/extension-sdk/src/bridges/shared';
+
+type MockChildProcess = EventEmitterInstance & {
+  stdout: EventEmitterInstance;
+  stderr: EventEmitterInstance;
+  kill(signal?: NodeJS.Signals | number | string): void;
+};
 
 // Mock child_process and fetch
 vi.mock('node:child_process', () => ({
@@ -32,8 +39,8 @@ vi.mock('node:child_process', () => ({
     }
   }),
   spawn: vi.fn((cmd, _args, _opts) => {
-    const EventEmitter = require('node:events');
-    const child: any = new EventEmitter();
+    const { EventEmitter } = require('node:events') as typeof import('node:events');
+    const child = new EventEmitter() as MockChildProcess;
     child.stdout = new EventEmitter();
     child.stderr = new EventEmitter();
     child.kill = vi.fn((signal) => {

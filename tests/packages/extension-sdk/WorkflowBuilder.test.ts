@@ -8,6 +8,7 @@ import {
   fallbackStep,
   type WorkflowExecutionContext,
   type ToolNodeOptions,
+  type WorkflowNode,
 } from '@extension-sdk/workflow';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
@@ -15,6 +16,12 @@ const alwaysTruePredicate = () => true;
 const onStartHandler = () => {};
 const onFinishHandler = () => {};
 const onErrorHandler = () => {};
+
+function expectToolNode(
+  node: WorkflowNode | undefined,
+): asserts node is Extract<WorkflowNode, { kind: 'tool' }> {
+  expect(node?.kind).toBe('tool');
+}
 
 describe('extension-sdk workflow steps', () => {
   describe('toolStep', () => {
@@ -80,8 +87,10 @@ describe('extension-sdk workflow steps', () => {
       expect(node.kind).toBe('sequence');
       expect(node.id).toBe('seq1');
       expect(node.steps).toHaveLength(10);
-      expect((node.steps[1] as any).timeoutMs).toBe(1000);
-      expect((node.steps[3] as any).timeoutMs).toBe(2000);
+      expectToolNode(node.steps[1]);
+      expectToolNode(node.steps[3]);
+      expect(node.steps[1].timeoutMs).toBe(1000);
+      expect(node.steps[3].timeoutMs).toBe(2000);
     });
   });
 

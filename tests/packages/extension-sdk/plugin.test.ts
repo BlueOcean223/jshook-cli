@@ -4,8 +4,24 @@ import {
   ExtensionBuilder,
   jsonResponse,
   errorResponse,
+  type ToolTextContent,
 } from '../../../packages/extension-sdk/src/plugin';
+import type { WorkflowContract } from '../../../packages/extension-sdk/src/workflow';
 import { TEST_HOSTS } from '@tests/shared/test-urls';
+
+function expectTextContent(content: unknown): asserts content is ToolTextContent {
+  expect(content).toMatchObject({ type: 'text' });
+}
+
+function makeWorkflow(id: string): WorkflowContract {
+  return {
+    kind: 'workflow-contract',
+    version: 1,
+    id,
+    displayName: id,
+    build: () => ({ kind: 'tool', id: `${id}:step`, toolName: 'test_tool' }),
+  };
+}
 
 describe('plugin', () => {
   describe('Response helpers', () => {
@@ -20,9 +36,8 @@ describe('plugin', () => {
       const err = new Error('Test error');
       const res = errorResponse('test-tool', err, { extraField: 123 });
       expect(res.isError).toBeUndefined(); // It doesn't set isError
-      // @ts-expect-error
-      expect(res.content[0].type).toBe('text');
-      const payload = JSON.parse((res.content[0] as any).text);
+      expectTextContent(res.content[0]);
+      const payload = JSON.parse(res.content[0].text) as Record<string, unknown>;
       expect(payload.success).toBe(false);
       expect(payload.tool).toBe('test-tool');
       expect(payload.error).toBe('Test error');
@@ -69,22 +84,19 @@ describe('plugin', () => {
 
       expect(ext.tools).toHaveLength(1);
       const tool = ext.tools[0];
-      // @ts-expect-error
+      expect(tool).toBeDefined();
+      if (!tool) throw new Error('Expected tool definition');
       expect(tool.name).toBe('toolName');
-      // @ts-expect-error
       expect(tool.description).toBe('toolDesc');
-      // @ts-expect-error
       expect(tool.schema).toEqual({ type: 'object', properties: { prop: { type: 'string' } } });
-      // @ts-expect-error
       expect(tool.handler).toBe(handler);
-      // @ts-expect-error
       expect(tool.profiles).toEqual(['search']);
     });
 
     it('should add workflows', () => {
       const ext = createExtension('id', 'ver');
-      const wf1: any = { id: 'wf1' };
-      const wf2: any = { id: 'wf2' };
+      const wf1 = makeWorkflow('wf1');
+      const wf2 = makeWorkflow('wf2');
       ext.workflow(wf1);
       ext.workflow([wf2]);
 
