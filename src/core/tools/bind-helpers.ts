@@ -8,7 +8,7 @@ import type { CoreTool, ToolArgs } from './types';
 import type { ToolHandlerDeps, ToolProfileId, ToolRegistration } from './contracts';
 
 type HandlerFunctionName<THandler> = {
-  [K in keyof THandler]-?: THandler[K] extends (...args: any[]) => unknown ? K : never;
+  [K in keyof THandler]-?: THandler[K] extends (...args: never[]) => unknown ? K : never;
 }[keyof THandler] &
   string;
 

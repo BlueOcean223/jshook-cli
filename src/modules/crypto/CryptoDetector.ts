@@ -32,7 +32,7 @@ export interface CryptoStrength {
 export class CryptoDetector {
   private rulesManager: CryptoRulesManager;
 
-  constructor(_llm?: any, customRules?: CryptoRulesManager) {
+  constructor(_llm?: unknown, customRules?: CryptoRulesManager) {
     this.rulesManager = customRules || new CryptoRulesManager();
   }
 

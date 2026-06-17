@@ -10,7 +10,7 @@ type RestoreResult = {
 };
 
 type RestoreContext = {
-  llm?: any;
+  llm?: unknown;
   sandbox: ExecutionSandbox;
 };
 
