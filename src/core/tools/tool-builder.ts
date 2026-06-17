@@ -6,11 +6,11 @@
  * instance fields in place.
  */
 
-import type { CoreTool } from './types';
+import type { CoreTool, ToolOutputSchema } from './types';
 
 export type BuiltTool = CoreTool & {
   autocompleteHandlers?: Record<string, (value: string) => string[] | Promise<string[]>>;
-  outputSchema?: Record<string, unknown>;
+  outputSchema?: ToolOutputSchema;
 };
 
 type JsonSchemaType = 'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array';
@@ -54,7 +54,7 @@ type BuilderState = Readonly<{
   annotations: AnnotationState;
   asyncTask: boolean;
   autocompleteHandlers: Readonly<Record<string, (value: string) => string[] | Promise<string[]>>>;
-  outputSchema?: Record<string, unknown>;
+  outputSchema?: ToolOutputSchema;
 }>;
 
 export interface ToolBuilder {
@@ -82,7 +82,7 @@ export interface ToolBuilder {
   resettable(): this;
   asyncTask(): this;
   autocomplete(argName: string, handler: (value: string) => string[] | Promise<string[]>): this;
-  outputSchema(schema: Record<string, unknown>): this;
+  outputSchema(schema: ToolOutputSchema): this;
 }
 
 type InternalToolBuilder = ToolBuilder & {
@@ -163,7 +163,7 @@ function buildTool(state: BuilderState): BuiltTool {
     ...(Object.keys(state.autocompleteHandlers).length > 0
       ? { autocompleteHandlers: state.autocompleteHandlers }
       : {}),
-    ...(state.outputSchema ? { outputSchema: state.outputSchema as any } : {}),
+    ...(state.outputSchema ? { outputSchema: state.outputSchema } : {}),
   };
 }
 
@@ -300,7 +300,7 @@ function createBuilder(state: BuilderState, tracker?: BuilderTracker): InternalT
         }),
       ) as InternalToolBuilder;
     },
-    outputSchema(schema: Record<string, unknown>) {
+    outputSchema(schema: ToolOutputSchema) {
       return next(withState(state, { outputSchema: schema })) as InternalToolBuilder;
     },
     build() {
