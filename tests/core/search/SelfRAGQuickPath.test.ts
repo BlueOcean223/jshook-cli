@@ -73,6 +73,10 @@ function makeTool(name: string, description: string): CoreTool {
   };
 }
 
+type QuickPathSearchForTest = {
+  quickPathSearch: (...args: unknown[]) => unknown;
+};
+
 describe('search/SelfRAGQuickPath', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -122,8 +126,7 @@ describe('search/SelfRAGQuickPath', () => {
     const { ToolSearchEngine } = await import('@core/search/ToolSearchEngineImpl');
     const engine = new ToolSearchEngine();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const quickPathSpy = vi.spyOn(engine as any, 'quickPathSearch');
+    const quickPathSpy = vi.spyOn(engine as unknown as QuickPathSearchForTest, 'quickPathSearch');
 
     const results = await engine.search('intercept network requests', 5);
 
