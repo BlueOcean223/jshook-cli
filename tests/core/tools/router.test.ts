@@ -7,6 +7,8 @@ import type {
   CoreMetaToolRecord,
   CoreRouterContext,
 } from '@core/tools/router.types';
+import type { RoutingState } from '@core/tools/router.probe';
+import type { RoutedWorkflowMatch, WorkflowRule } from '@core/tools/router.intent';
 import {
   RERANK_BROWSER_LAUNCH_BOOST,
   RERANK_BROWSER_ATTACH_BOOST,
@@ -33,6 +35,58 @@ function createSearchEngine(results: ToolSearchResult[]): ToolSearchEngine {
 
 function malformedInputSchema(value: unknown): CoreTool['inputSchema'] {
   return value as CoreTool['inputSchema'];
+}
+
+function routingState(overrides: Partial<RoutingState> = {}): RoutingState {
+  return {
+    hasActivePage: false,
+    networkEnabled: false,
+    capturedRequestCount: 0,
+    ...overrides,
+  };
+}
+
+function workflowRule(overrides: Partial<WorkflowRule> = {}): WorkflowRule {
+  return {
+    patterns: [],
+    domain: 'browser',
+    priority: 0,
+    tools: [],
+    hint: '',
+    ...overrides,
+  };
+}
+
+function presetRouteMatch(
+  requiredDomains: string[],
+  steps: RoutedWorkflowMatch['workflow']['route']['steps'] = [],
+): RoutedWorkflowMatch {
+  return {
+    workflow: {
+      id: 'test',
+      name: 'Test',
+      description: 'Test workflow',
+      route: {
+        kind: 'preset',
+        triggerPatterns: [],
+        requiredDomains,
+        priority: 0,
+        steps,
+      },
+    },
+    confidence: 1,
+    matchedPattern: 'test',
+  };
+}
+
+function searchResult(name: string, domain: string | null, score = 1): ToolSearchResult {
+  return {
+    name,
+    domain,
+    shortDescription: name,
+    score,
+    isActive: false,
+  };
 }
 
 const mocks = vi.hoisted(() => {
@@ -138,7 +192,6 @@ import {
   isToolActive,
   getAvailableToolNames,
   probeCapturedRequests,
-  type RoutingState,
 } from '@core/tools/router.probe';
 import {
   buildWorkflowToolSequence,
@@ -152,7 +205,6 @@ import {
   isBrowserOrNetworkTask,
   isMaintenanceTask,
   isStatelessComputeTask,
-  type WorkflowRule,
 } from '@core/tools/router.intent';
 // Import renderer functions directly to avoid circular dependency chain:
 // ToolRouter.ts → ToolRouter.renderer.ts → ToolRouter.probe.ts
@@ -1419,22 +1471,26 @@ describe('ToolRouter', () => {
 
   describe('ToolRouter.policy — buildWorkflowToolSequence edge cases', () => {
     it('pushes network_monitor when page exists but network is disabled', () => {
-      const state = { hasActivePage: true, networkEnabled: false, capturedRequestCount: 0 };
+      const state = routingState({ hasActivePage: true });
       const available = new Set([
         'browser_launch',
         'browser_attach',
         'network_monitor',
         'network_get_requests',
       ]);
-      const wf = { domain: 'network', tools: [] } as any;
+      const wf = workflowRule({ domain: 'network' });
       const seq = buildWorkflowToolSequence(wf, state, available);
       expect(seq).toContain('network_monitor');
     });
 
     it('pushes network_get_requests once when page+network+captures (duplicate at end is no-op)', () => {
-      const state = { hasActivePage: true, networkEnabled: true, capturedRequestCount: 5 };
+      const state = routingState({
+        hasActivePage: true,
+        networkEnabled: true,
+        capturedRequestCount: 5,
+      });
       const available = new Set(['browser_launch', 'network_get_requests']);
-      const wf = { domain: 'network', tools: [] } as any;
+      const wf = workflowRule({ domain: 'network' });
       const seq = buildWorkflowToolSequence(wf, state, available);
       // First push: in the domain block (captures > 0). Second push at end: no-op due to includes guard.
       expect(seq).toContain('network_get_requests');
@@ -1442,9 +1498,12 @@ describe('ToolRouter', () => {
     });
 
     it('does not push duplicate tools', () => {
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const state = routingState();
       const available = new Set(['browser_launch', 'browser_attach']);
-      const wf = { domain: 'browser', tools: ['browser_launch', 'browser_attach'] } as any;
+      const wf = workflowRule({
+        domain: 'browser',
+        tools: ['browser_launch', 'browser_attach'],
+      });
       const seq = buildWorkflowToolSequence(wf, state, available);
       expect(seq.filter((t) => t === 'browser_launch').length).toBe(1);
     });
@@ -1452,17 +1511,8 @@ describe('ToolRouter', () => {
 
   describe('ToolRouter.policy — buildPresetToolSequence edge cases', () => {
     it('pushes bootstrap tools when browser session is required but no page', () => {
-      const match = {
-        workflow: {
-          id: 'test',
-          route: {
-            kind: 'preset',
-            requiredDomains: ['browser'],
-            steps: [],
-          },
-        },
-      } as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const match = presetRouteMatch(['browser']);
+      const state = routingState();
       const available = new Set(['browser_launch', 'browser_attach']);
       const result = buildPresetToolSequence(match, state, available);
       expect(result.some((t) => t.name === 'browser_launch')).toBe(true);
@@ -1470,36 +1520,26 @@ describe('ToolRouter', () => {
     });
 
     it('skips bootstrap tools when no browser session is required', () => {
-      const match = {
-        workflow: {
-          id: 'test',
-          route: {
-            kind: 'preset',
-            requiredDomains: ['core'],
-            steps: [],
-          },
-        },
-      } as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const match = presetRouteMatch(['core']);
+      const state = routingState();
       const available = new Set(['browser_launch', 'browser_attach']);
       const result = buildPresetToolSequence(match, state, available);
       expect(result.some((t) => t.name === 'browser_launch')).toBe(false);
     });
 
     it('skips steps for unavailable tools', () => {
-      const match = {
-        workflow: {
-          id: 'test',
-          route: {
-            kind: 'preset',
-            requiredDomains: [],
-            steps: [
-              { toolName: 'unavailable_tool', description: 'unavailable', prerequisites: [] },
-            ],
+      const match = presetRouteMatch(
+        [],
+        [
+          {
+            id: 'unavailable',
+            toolName: 'unavailable_tool',
+            description: 'unavailable',
+            prerequisites: [],
           },
-        },
-      } as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+        ],
+      );
+      const state = routingState();
       const available = new Set(['browser_launch']);
       const result = buildPresetToolSequence(match, state, available);
       expect(result.some((t) => t.name === 'unavailable_tool')).toBe(false);
@@ -1509,69 +1549,73 @@ describe('ToolRouter', () => {
   describe('ToolRouter.policy — rerankResultsForContext uncovered branches', () => {
     it('boosts browser_launch 1.4x when page does not exist in browser/network task', () => {
       const results = [
-        { name: 'browser_launch', domain: 'browser', score: 1.0 },
-        { name: 'other', domain: 'browser', score: 0.9 },
-      ] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+        searchResult('browser_launch', 'browser', 1.0),
+        searchResult('other', 'browser', 0.9),
+      ];
+      const state = routingState();
       const reranked = rerankResultsForContext(results, 'capture traffic', null, state);
       const browserLaunch = reranked.find((r) => r.name === 'browser_launch')!;
       expect(browserLaunch.score).toBeCloseTo(RERANK_BROWSER_LAUNCH_BOOST, 2);
     });
 
     it('boosts browser_attach 1.2x when page does not exist', () => {
-      const results = [{ name: 'browser_attach', domain: 'browser', score: 1.0 }] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const results = [searchResult('browser_attach', 'browser', 1.0)];
+      const state = routingState();
       const reranked = rerankResultsForContext(results, 'open browser', null, state);
       expect(reranked[0]!.score).toBeCloseTo(RERANK_BROWSER_ATTACH_BOOST, 2);
     });
 
     it('boosts network_monitor 1.35x when page exists but network disabled', () => {
-      const results = [{ name: 'network_monitor', domain: 'network', score: 1.0 }] as any;
-      const state = { hasActivePage: true, networkEnabled: false, capturedRequestCount: 0 };
+      const results = [searchResult('network_monitor', 'network', 1.0)];
+      const state = routingState({ hasActivePage: true });
       const reranked = rerankResultsForContext(results, 'capture network', null, state);
       expect(reranked[0]!.score).toBeCloseTo(RERANK_NETWORK_MONITOR_BOOST, 2);
     });
 
     it('boosts network_get_requests 1.5x when page+network+captures exist', () => {
-      const results = [{ name: 'network_get_requests', domain: 'network', score: 1.0 }] as any;
-      const state = { hasActivePage: true, networkEnabled: true, capturedRequestCount: 3 };
+      const results = [searchResult('network_get_requests', 'network', 1.0)];
+      const state = routingState({
+        hasActivePage: true,
+        networkEnabled: true,
+        capturedRequestCount: 3,
+      });
       const reranked = rerankResultsForContext(results, 'inspect requests', null, state);
       expect(reranked[0]!.score).toBeCloseTo(RERANK_NETWORK_GET_REQUESTS_BOOST, 2);
     });
 
     it('does not apply boosts for non-browser/network tasks', () => {
-      const results = [{ name: 'browser_launch', domain: 'browser', score: 1.0 }] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const results = [searchResult('browser_launch', 'browser', 1.0)];
+      const state = routingState();
       const reranked = rerankResultsForContext(results, 'token budget report', null, state);
       expect(reranked[0]!.score).toBe(1.0);
     });
 
     it('suppresses maintenance tools 0.1x for browser/network tasks', () => {
       const results = [
-        { name: 'get_token_budget_stats', domain: 'maintenance', score: 10 },
-        { name: 'page_navigate', domain: 'browser', score: 1 },
-      ] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+        searchResult('get_token_budget_stats', 'maintenance', 10),
+        searchResult('page_navigate', 'browser', 1),
+      ];
+      const state = routingState();
       const reranked = rerankResultsForContext(results, 'capture traffic', null, state);
       const maint = reranked.find((r) => r.name === 'get_token_budget_stats')!;
       expect(maint.score).toBeCloseTo(10 * RERANK_MAINTENANCE_PENALTY, 2);
     });
 
     it('does not suppress maintenance tools for maintenance tasks', () => {
-      const results = [{ name: 'get_token_budget_stats', domain: 'maintenance', score: 10 }] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+      const results = [searchResult('get_token_budget_stats', 'maintenance', 10)];
+      const state = routingState();
       const reranked = rerankResultsForContext(results, 'check token budget', null, state);
       expect(reranked[0]!.score).toBe(10);
     });
 
     it('boosts stateless compute tools and suppresses browser-stateful tools for pure compute tasks', () => {
       const results = [
-        { name: 'page_evaluate', domain: 'browser', score: 10 },
-        { name: 'binary_decode', domain: 'encoding', score: 8 },
-        { name: 'proto_auto_detect', domain: 'protocol-analysis', score: 7 },
-        { name: 'crypto_test_harness', domain: 'transform', score: 6 },
-      ] as any;
-      const state = { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 };
+        searchResult('page_evaluate', 'browser', 10),
+        searchResult('binary_decode', 'encoding', 8),
+        searchResult('proto_auto_detect', 'protocol-analysis', 7),
+        searchResult('crypto_test_harness', 'transform', 6),
+      ];
+      const state = routingState();
       const reranked = rerankResultsForContext(
         results,
         '离线分析协议 payload，做十六进制解码和字段推断',
