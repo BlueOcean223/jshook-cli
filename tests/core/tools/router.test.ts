@@ -1719,27 +1719,11 @@ describe('ToolRouter', () => {
     });
 
     it('returns true for browser domain workflow regardless of task text', () => {
-      expect(
-        isBrowserOrNetworkTask('zzz', {
-          domain: 'browser',
-          patterns: [],
-          priority: 0,
-          tools: [],
-          hint: '',
-        } as any),
-      ).toBe(true);
+      expect(isBrowserOrNetworkTask('zzz', workflowRule({ domain: 'browser' }))).toBe(true);
     });
 
     it('returns true for network domain workflow regardless of task text', () => {
-      expect(
-        isBrowserOrNetworkTask('zzz', {
-          domain: 'network',
-          patterns: [],
-          priority: 0,
-          tools: [],
-          hint: '',
-        } as any),
-      ).toBe(true);
+      expect(isBrowserOrNetworkTask('zzz', workflowRule({ domain: 'network' }))).toBe(true);
     });
 
     it('returns false for pure compute tasks even when they mention payload-like browser keywords', () => {
@@ -1765,31 +1749,29 @@ describe('ToolRouter', () => {
   describe('ToolRouter.ts — routeToolRequest uncovered branches', () => {
     it('prioritizes stateless compute recommendations for offline protocol-analysis tasks', async () => {
       const ctx = createCtx();
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'page_evaluate',
-            shortDescription: 'Evaluate JavaScript',
-            score: 30,
-            domain: 'browser',
-            isActive: false,
-          },
-          {
-            name: 'binary_decode',
-            shortDescription: 'Decode binary data',
-            score: 22,
-            domain: 'encoding',
-            isActive: false,
-          },
-          {
-            name: 'proto_auto_detect',
-            shortDescription: 'Auto-detect a protocol pattern',
-            score: 21,
-            domain: 'protocol-analysis',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'page_evaluate',
+          shortDescription: 'Evaluate JavaScript',
+          score: 30,
+          domain: 'browser',
+          isActive: false,
+        },
+        {
+          name: 'binary_decode',
+          shortDescription: 'Decode binary data',
+          score: 22,
+          domain: 'encoding',
+          isActive: false,
+        },
+        {
+          name: 'proto_auto_detect',
+          shortDescription: 'Auto-detect a protocol pattern',
+          score: 21,
+          domain: 'protocol-analysis',
+          isActive: false,
+        },
+      ]);
 
       const response = await routeToolRequest(
         { task: '离线分析十六进制 payload，解码并推断协议字段', context: { autoActivate: false } },
