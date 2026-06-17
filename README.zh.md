@@ -13,7 +13,7 @@
 
 - Phase 1 tools protocol 已可用；
 - Phase 2 无状态 workflow 已可用；
-- 基础 daemon/session 模式已可用于命名 `--session` 工具调用；
+- daemon/session 模式已可用于命名 `--session` 工具调用和有状态 workflow；
 - `route` 输出已是 CLI-native：先 `describe`，再 `call`，不需要单独 activation 命令；
 - legacy server protocol runtime 已删除；当前发布运行时只保留 CLI/core。
 
@@ -49,6 +49,7 @@ daemon session：
 
 ```bash
 node dist/cli.mjs daemon start --json
+node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs tools describe detect_obfuscation --session work --json
 node dist/cli.mjs daemon status --json
 node dist/cli.mjs daemon stop --json

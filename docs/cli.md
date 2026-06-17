@@ -18,7 +18,7 @@ node dist/cli.mjs tools call detect_obfuscation --args '{"code":"console.log(1)"
 node dist/cli.mjs tools describe adb_device_list --json  # full-tier tool, loaded on demand
 ```
 
-Use high-level stateless workflows when they match the task:
+Use high-level workflows when they match the task:
 
 ```bash
 node dist/cli.mjs workflows list --json
@@ -30,6 +30,7 @@ Use daemon-backed sessions when tools need state across commands:
 
 ```bash
 node dist/cli.mjs daemon start --json
+node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs tools describe browser_launch --session work --json
 node dist/cli.mjs tools call browser_launch --session work --args '{}' --json
 node dist/cli.mjs daemon status --json

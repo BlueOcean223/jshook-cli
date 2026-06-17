@@ -10,6 +10,17 @@ export interface WorkflowDefinition {
   run(ctx: CoreContext, args: Record<string, unknown>): Promise<unknown>;
 }
 
+class WorkflowValidationError extends Error {
+  readonly code = 'VALIDATION';
+  readonly hint?: string;
+
+  constructor(message: string, options: { hint?: string } = {}) {
+    super(message);
+    this.name = 'WorkflowValidationError';
+    this.hint = options.hint;
+  }
+}
+
 interface SourcePayload {
   code: string;
   source: {
@@ -20,6 +31,19 @@ interface SourcePayload {
 
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+function asBoolean(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined;
+}
+
+function asNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function isSessionBackedContext(ctx: CoreContext): boolean {
+  const session = ctx.session;
+  return typeof session === 'string' && session.length > 0;
 }
 
 function isUrl(value: string): boolean {
@@ -84,6 +108,10 @@ function findCode(value: unknown): string | undefined {
     if (candidate) return candidate;
   }
   return undefined;
+}
+
+function pickDefined(record: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
 }
 
 const sourceInputSchema = {
@@ -195,6 +223,105 @@ const workflows: WorkflowDefinition[] = [
       };
     },
   },
+  {
+    name: 'browser.inspect',
+    description:
+      'Launch or reuse a daemon-held browser session, navigate to a URL, and collect page status/scripts.',
+    stateless: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Target page URL' },
+        launch: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch or reuse a browser before navigation',
+        },
+        headless: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch Chrome headless when launch is enabled',
+        },
+        waitUntil: {
+          type: 'string',
+          enum: ['load', 'domcontentloaded', 'networkidle', 'networkidle0', 'networkidle2'],
+          default: 'networkidle',
+          description: 'When navigation should be considered complete',
+        },
+        timeout: {
+          type: 'number',
+          default: 30000,
+          description: 'Navigation timeout in milliseconds',
+        },
+        includeSource: {
+          type: 'boolean',
+          default: false,
+          description: 'Include script source in get_all_scripts output',
+        },
+        enableNetworkMonitoring: {
+          type: 'boolean',
+          default: false,
+          description: 'Enable browser network monitoring before navigation',
+        },
+      },
+      required: ['url'],
+    },
+    async run(ctx, args) {
+      const url = asString(args.url) ?? asString(args.input);
+      if (!url) {
+        throw new Error('Workflow input must include url');
+      }
+
+      const shouldLaunch = asBoolean(args.launch) ?? true;
+      const launch = shouldLaunch
+        ? unwrapInvocation(
+            await ctx.invokeTool(
+              'browser_launch',
+              pickDefined({
+                headless: asBoolean(args.headless) ?? true,
+                driver: asString(args.driver),
+                mode: asString(args.mode),
+                browserURL: asString(args.browserURL),
+                wsEndpoint: asString(args.wsEndpoint),
+                autoConnect: asBoolean(args.autoConnect),
+                channel: asString(args.channel),
+                userDataDir: asString(args.userDataDir),
+              }),
+            ),
+          )
+        : null;
+
+      const navigation = unwrapInvocation(
+        await ctx.invokeTool(
+          'page_navigate',
+          pickDefined({
+            url,
+            waitUntil: asString(args.waitUntil) ?? 'networkidle',
+            timeout: asNumber(args.timeout),
+            enableNetworkMonitoring: asBoolean(args.enableNetworkMonitoring),
+          }),
+        ),
+      );
+      const [status, scripts] = await Promise.all([
+        ctx.invokeTool('browser_status', {}).then(unwrapInvocation),
+        ctx
+          .invokeTool('get_all_scripts', {
+            includeSource: asBoolean(args.includeSource) ?? false,
+          })
+          .then(unwrapInvocation),
+      ]);
+
+      return {
+        success: true,
+        workflow: 'browser.inspect',
+        url,
+        launch,
+        navigation,
+        status,
+        scripts,
+      };
+    },
+  },
 ];
 
 const workflowMap = new Map(workflows.map((workflow) => [workflow.name, workflow]));
@@ -216,8 +343,10 @@ export async function runWorkflow(
   if (!workflow) {
     throw new Error(`Workflow not found: ${name}`);
   }
-  if (!workflow.stateless) {
-    throw new Error(`Workflow requires daemon/session mode: ${name}`);
+  if (!workflow.stateless && !isSessionBackedContext(ctx)) {
+    throw new WorkflowValidationError(`Workflow requires daemon/session mode: ${name}`, {
+      hint: 'Run: jshook daemon start --json, then retry with --session <name>.',
+    });
   }
   return workflow.run(ctx, args);
 }

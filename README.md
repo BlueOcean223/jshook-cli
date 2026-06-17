@@ -10,7 +10,7 @@ Current status:
 
 - Phase 1 tools protocol is available.
 - Phase 2 stateless workflows are available.
-- Baseline daemon/session mode is available for named `--session` tool calls.
+- Daemon/session mode is available for named `--session` tool calls and stateful workflows.
 - CLI route output is CLI-native: use `describe`, then `call`; no separate activation command is needed.
 - The legacy server protocol runtime has been removed; the shipped runtime is CLI/core only.
 
@@ -46,6 +46,7 @@ Daemon-backed sessions:
 
 ```bash
 node dist/cli.mjs daemon start --json
+node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs tools describe detect_obfuscation --session work --json
 node dist/cli.mjs daemon status --json
 node dist/cli.mjs daemon stop --json

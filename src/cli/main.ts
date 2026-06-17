@@ -51,6 +51,15 @@ interface DeobfuscateOptions extends CommonOptions {
   detectOnly?: boolean;
 }
 
+interface BrowserInspectOptions extends CommonOptions {
+  launch?: boolean;
+  headed?: boolean;
+  includeSource?: boolean;
+  waitUntil?: string;
+  timeout?: string;
+  enableNetworkMonitoring?: boolean;
+}
+
 interface DaemonCommandOptions extends CommonOptions {
   stateDir?: string;
   token?: string;
@@ -177,15 +186,23 @@ async function describeRuntimeTool(runtime: CliRuntime, tool: string) {
     : runtime.describeToolAsync(tool);
 }
 
-function parseTop(value: string | undefined): number {
-  if (value === undefined) return 10;
+function parsePositiveInteger(
+  value: string | undefined,
+  flagName: string,
+  defaultValue: number,
+): number {
+  if (value === undefined) return defaultValue;
   const parsed = Number.parseInt(value, 10);
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new CliError('VALIDATION', `Invalid --top: ${value}`, {
-      hint: '--top must be a positive integer',
+    throw new CliError('VALIDATION', `Invalid ${flagName}: ${value}`, {
+      hint: `${flagName} must be a positive integer`,
     });
   }
   return parsed;
+}
+
+function parseTop(value: string | undefined): number {
+  return parsePositiveInteger(value, '--top', 10);
 }
 
 function cliToolArg(value: string): string {
@@ -358,7 +375,7 @@ function registerWorkflowCommands(program: Command): void {
   addCommonOptions(
     program
       .command('run')
-      .description('Run a stateless workflow')
+      .description('Run a workflow')
       .argument('<workflow>', 'workflow name, e.g. js.analyze')
       .option('--args-file <path>', 'read JSON object workflow args from file')
       .option('--args <json>', 'inline JSON object workflow args'),
@@ -375,18 +392,18 @@ function registerWorkflowCommands(program: Command): void {
   });
 
   const workflows = program.command('workflows').description('Workflow discovery commands');
-  addCommonOptions(
-    workflows.command('list').description('List built-in stateless workflows'),
-  ).action(async (options: CommonOptions, command: Command) => {
-    await runWithRuntime('workflows list', command, options, async () =>
-      listWorkflows().map((workflow) => ({
-        name: workflow.name,
-        description: workflow.description,
-        stateless: workflow.stateless,
-        inputSchema: workflow.inputSchema,
-      })),
-    );
-  });
+  addCommonOptions(workflows.command('list').description('List built-in workflows')).action(
+    async (options: CommonOptions, command: Command) => {
+      await runWithRuntime('workflows list', command, options, async () =>
+        listWorkflows().map((workflow) => ({
+          name: workflow.name,
+          description: workflow.description,
+          stateless: workflow.stateless,
+          inputSchema: workflow.inputSchema,
+        })),
+      );
+    },
+  );
 
   addCommonOptions(
     program
@@ -415,6 +432,32 @@ function registerWorkflowCommands(program: Command): void {
         outputPath: options.out,
         engine: options.engine ?? 'auto',
         detectOnly: options.detectOnly === true,
+      }),
+    );
+  });
+
+  const browser = program.command('browser').description('Stateful browser workflow commands');
+  addCommonOptions(
+    browser
+      .command('inspect')
+      .description('Inspect a page through a daemon-held browser session')
+      .argument('<url>', 'page URL to inspect')
+      .option('--no-launch', 'reuse an existing browser in the session')
+      .option('--headed', 'launch browser with a visible window')
+      .option('--include-source', 'include script source in the result')
+      .option('--wait-until <mode>', 'navigation wait mode', 'networkidle')
+      .option('--timeout <ms>', 'navigation timeout in milliseconds', '30000')
+      .option('--enable-network-monitoring', 'enable network monitoring before navigation'),
+  ).action(async (url: string, options: BrowserInspectOptions, command: Command) => {
+    await runWithRuntime('browser inspect', command, options, async (runtime) =>
+      runWorkflow(runtime, 'browser.inspect', {
+        url,
+        launch: options.launch !== false,
+        headless: options.headed !== true,
+        includeSource: options.includeSource === true,
+        waitUntil: options.waitUntil ?? 'networkidle',
+        timeout: parsePositiveInteger(options.timeout, '--timeout', 30000),
+        enableNetworkMonitoring: options.enableNetworkMonitoring === true,
       }),
     );
   });

@@ -44,7 +44,7 @@ describe('jshook workflow CLI', () => {
     const envelope = parseStdout(result);
     expect(envelope.success).toBe(true);
     expect((envelope.data as Array<{ name: string }>).map((workflow) => workflow.name)).toEqual(
-      expect.arrayContaining(['js.analyze', 'js.deobfuscate']),
+      expect.arrayContaining(['js.analyze', 'js.deobfuscate', 'browser.inspect']),
     );
   }, 60_000);
 
@@ -82,4 +82,34 @@ describe('jshook workflow CLI', () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 90_000);
+
+  it('requires --session for stateful browser.inspect through run', async () => {
+    const result = await runCli([
+      'run',
+      'browser.inspect',
+      '--args',
+      '{"url":"https://example.com"}',
+      '--json',
+    ]);
+    expect(result.code).toBe(1);
+    const envelope = parseStdout(result);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'Workflow requires daemon/session mode: browser.inspect',
+    );
+    expect((envelope.error as { details?: unknown }).details).toBeUndefined();
+    expect(envelope.hint).toBe(
+      'Run: jshook daemon start --json, then retry with --session <name>.',
+    );
+  }, 60_000);
+
+  it('exposes browser inspect as a stateful workflow shortcut', async () => {
+    const result = await runCli(['browser', 'inspect', 'https://example.com', '--json']);
+    expect(result.code).toBe(1);
+    const envelope = parseStdout(result);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'Workflow requires daemon/session mode: browser.inspect',
+    );
+  }, 60_000);
 });

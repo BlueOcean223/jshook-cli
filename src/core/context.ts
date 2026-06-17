@@ -20,6 +20,7 @@ export interface CoreToolSummary {
 export interface CoreContext {
   config: Config;
   profile: ToolProfile;
+  session?: string;
   logger: CoreLogger;
   listTools(options?: { domain?: string; profile?: ToolProfile }): CoreToolSummary[];
   describeTool(name: string): CoreToolSummary | null;

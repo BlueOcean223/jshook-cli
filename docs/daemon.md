@@ -15,6 +15,7 @@ node dist/cli.mjs daemon stop --json
 Use `--session <name>` on tool commands to route them through the daemon:
 
 ```bash
+node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs tools call browser_launch --session work --args '{"headless":true}' --json
 node dist/cli.mjs tools call page_navigate --session work --args '{"url":"https://example.com"}' --json
 ```
