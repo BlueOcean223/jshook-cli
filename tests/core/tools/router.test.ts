@@ -1791,52 +1791,50 @@ describe('ToolRouter', () => {
 
     it('keeps explicit protocol workflow tools ahead of generic high-score search results', async () => {
       const ctx = createCtx();
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'search_in_scripts',
-            shortDescription: 'Search collected scripts',
-            score: 260,
-            domain: 'core',
-            isActive: false,
-          },
-          {
-            name: 'detect_crypto',
-            shortDescription: 'Detect crypto code',
-            score: 220,
-            domain: 'core',
-            isActive: false,
-          },
-          {
-            name: 'search_in_scripts',
-            shortDescription: 'Search collected scripts',
-            score: 210,
-            domain: 'core',
-            isActive: false,
-          },
-          {
-            name: 'binary_detect_format',
-            shortDescription: 'Detect binary format',
-            score: 30,
-            domain: 'encoding',
-            isActive: false,
-          },
-          {
-            name: 'binary_decode',
-            shortDescription: 'Decode binary data',
-            score: 28,
-            domain: 'encoding',
-            isActive: false,
-          },
-          {
-            name: 'proto_auto_detect',
-            shortDescription: 'Auto-detect a protocol pattern',
-            score: 27,
-            domain: 'protocol-analysis',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'search_in_scripts',
+          shortDescription: 'Search collected scripts',
+          score: 260,
+          domain: 'core',
+          isActive: false,
+        },
+        {
+          name: 'detect_crypto',
+          shortDescription: 'Detect crypto code',
+          score: 220,
+          domain: 'core',
+          isActive: false,
+        },
+        {
+          name: 'search_in_scripts',
+          shortDescription: 'Search collected scripts',
+          score: 210,
+          domain: 'core',
+          isActive: false,
+        },
+        {
+          name: 'binary_detect_format',
+          shortDescription: 'Detect binary format',
+          score: 30,
+          domain: 'encoding',
+          isActive: false,
+        },
+        {
+          name: 'binary_decode',
+          shortDescription: 'Decode binary data',
+          score: 28,
+          domain: 'encoding',
+          isActive: false,
+        },
+        {
+          name: 'proto_auto_detect',
+          shortDescription: 'Auto-detect a protocol pattern',
+          score: 27,
+          domain: 'protocol-analysis',
+          isActive: false,
+        },
+      ]);
 
       const response = await routeToolRequest(
         {
@@ -1866,17 +1864,15 @@ describe('ToolRouter', () => {
           getNetworkRequests: vi.fn(() => []),
         },
       });
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'page_navigate',
-            shortDescription: 'Navigate',
-            score: 100,
-            domain: 'browser',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'page_navigate',
+          shortDescription: 'Navigate',
+          score: 100,
+          domain: 'browser',
+          isActive: false,
+        },
+      ]);
 
       const response = await routeToolRequest(
         { task: 'navigate to url', context: { autoActivate: false } },
@@ -1891,9 +1887,7 @@ describe('ToolRouter', () => {
 
     it('provides empty recommendations when no patterns match and no search results', async () => {
       const ctx = createCtx();
-      const searchEngine = {
-        search: vi.fn(() => []),
-      } as any;
+      const searchEngine = createSearchEngine([]);
 
       const response = await routeToolRequest(
         { task: 'xyz totally random task qqq', context: {} },
@@ -1929,24 +1923,22 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'network_monitor',
-            shortDescription: 'net',
-            score: 10,
-            domain: 'network',
-            isActive: false,
-          },
-          {
-            name: 'page_evaluate',
-            shortDescription: 'eval',
-            score: 9,
-            domain: 'browser',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'network_monitor',
+          shortDescription: 'net',
+          score: 10,
+          domain: 'network',
+          isActive: false,
+        },
+        {
+          name: 'page_evaluate',
+          shortDescription: 'eval',
+          score: 9,
+          domain: 'browser',
+          isActive: false,
+        },
+      ]);
 
       const response = await routeToolRequest(
         { task: 'big preset workflow', context: { maxRecommendations: 2 } },
@@ -1960,24 +1952,22 @@ describe('ToolRouter', () => {
 
     it('applies preferredDomain boost and sorts correctly', async () => {
       const ctx = createCtx();
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'browser_tool',
-            shortDescription: 'Browser tool',
-            score: 1,
-            domain: 'browser',
-            isActive: false,
-          },
-          {
-            name: 'network_tool',
-            shortDescription: 'Network tool',
-            score: 2,
-            domain: 'network',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'browser_tool',
+          shortDescription: 'Browser tool',
+          score: 1,
+          domain: 'browser',
+          isActive: false,
+        },
+        {
+          name: 'network_tool',
+          shortDescription: 'Network tool',
+          score: 2,
+          domain: 'network',
+          isActive: false,
+        },
+      ]);
 
       const response = await routeToolRequest(
         { task: 'do something', context: { preferredDomain: 'browser' } },
