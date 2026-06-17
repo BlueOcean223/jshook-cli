@@ -1,17 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+type WorkerRequest =
+  | { type: 'embed'; id: number; text?: string }
+  | { type: 'embed_batch'; id: number; texts?: string[] };
+
+type WorkerResultMessage = {
+  type: 'result';
+  id: number;
+  embedding: Float32Array | Float32Array[];
+};
+
+type WorkerMessageHandler = (msg: WorkerResultMessage) => void;
+type WorkerEventHandlers = {
+  message: WorkerMessageHandler;
+};
+
 // Mock worker_threads to avoid actually spawning worker threads in tests
 vi.mock('worker_threads', () => {
   class MockWorker {
-    private messageHandler: ((msg: any) => void) | null = null;
+    private messageHandler: WorkerMessageHandler | null = null;
 
-    on(event: string, handler: (...args: any[]) => void): this {
+    on<EventName extends keyof WorkerEventHandlers>(
+      event: EventName,
+      handler: WorkerEventHandlers[EventName],
+    ): this {
       if (event === 'message') this.messageHandler = handler;
       // 'error' handler intentionally not stored — no test simulates worker errors
       return this;
     }
 
-    postMessage(msg: { type: string; id: number; text?: string; texts?: string[] }): void {
+    postMessage(msg: WorkerRequest): void {
       // Simulate async embedding response
       setTimeout(() => {
         if (msg.type === 'embed') {

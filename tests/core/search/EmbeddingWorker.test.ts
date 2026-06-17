@@ -22,15 +22,24 @@ vi.mock('@huggingface/transformers', () => ({
   pipeline: mockPipeline,
 }));
 
+type WorkerRequest = { type: string; id: number; text?: string; texts?: string[] };
+type WorkerMessageHandler = (msg: WorkerRequest) => Promise<void>;
+type WorkerPostMessage = {
+  type: string;
+  id: number;
+  embedding?: Float32Array | Float32Array[];
+  message?: string;
+};
+
 describe('EmbeddingWorker', () => {
-  let messageHandler: ((msg: any) => Promise<void>) | null = null;
+  let messageHandler: WorkerMessageHandler | null = null;
 
   beforeEach(() => {
     vi.clearAllMocks();
     messageHandler = null;
 
     // Capture the message handler registered by the module
-    mockParentPort.on.mockImplementation((event: string, handler: any) => {
+    mockParentPort.on.mockImplementation((event: string, handler: WorkerMessageHandler) => {
       if (event === 'message') {
         messageHandler = handler;
       }
@@ -45,6 +54,12 @@ describe('EmbeddingWorker', () => {
     // Import the module — this triggers registration of the message handler
     await import('@core/search/EmbeddingWorker');
     expect(mockParentPort.on).toHaveBeenCalledWith('message', expect.any(Function));
+  }
+
+  function firstPostMessage(): WorkerPostMessage {
+    const [message] = mockParentPort.postMessage.mock.calls[0] ?? [];
+    expect(message).toBeDefined();
+    return message as WorkerPostMessage;
   }
 
   describe('embed message type', () => {
@@ -122,8 +137,7 @@ describe('EmbeddingWorker', () => {
         embedding: expect.any(Array),
       });
 
-      // @ts-expect-error
-      const resultArg = mockParentPort.postMessage.mock.calls[0][0];
+      const resultArg = firstPostMessage();
       expect(resultArg.embedding).toHaveLength(3);
     });
 
@@ -180,8 +194,7 @@ describe('EmbeddingWorker', () => {
       await loadWorker();
       await messageHandler!({ type: 'embed', id: 7, text: 'test' });
 
-      // @ts-expect-error
-      const resultArg = mockParentPort.postMessage.mock.calls[0][0];
+      const resultArg = firstPostMessage();
       const embedding = resultArg.embedding as Float32Array;
 
       // Verify it's normalized (unit length)
@@ -200,8 +213,7 @@ describe('EmbeddingWorker', () => {
       await loadWorker();
       await messageHandler!({ type: 'embed', id: 8, text: 'zero' });
 
-      // @ts-expect-error
-      const resultArg = mockParentPort.postMessage.mock.calls[0][0];
+      const resultArg = firstPostMessage();
       const embedding = resultArg.embedding as Float32Array;
 
       // Should remain zeros without NaN

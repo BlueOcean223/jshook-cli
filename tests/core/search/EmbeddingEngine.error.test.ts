@@ -4,33 +4,58 @@ const workerState = vi.hoisted(() => ({
   mode: 'result' as 'result' | 'message-error' | 'worker-error' | 'exit-error',
 }));
 
+type WorkerRequest = { type: 'embed'; id: number; text?: string };
+type WorkerResponseMessage =
+  | { type: 'result'; id: number; embedding: Float32Array }
+  | { type: 'error'; id: number; message: string };
+
+type WorkerEventHandlers = {
+  message: (msg: WorkerResponseMessage) => void;
+  error: (error: Error) => void;
+  exit: (code: number) => void;
+};
+
 vi.mock('worker_threads', () => {
   class MockWorker {
-    private handlers = new Map<string, (...args: any[]) => void>();
+    private messageHandler: WorkerEventHandlers['message'] | null = null;
+    private errorHandler: WorkerEventHandlers['error'] | null = null;
+    private exitHandler: WorkerEventHandlers['exit'] | null = null;
 
-    on(event: string, handler: (...args: any[]) => void): this {
-      this.handlers.set(event, handler);
+    on(event: 'message', handler: WorkerEventHandlers['message']): this;
+    on(event: 'error', handler: WorkerEventHandlers['error']): this;
+    on(event: 'exit', handler: WorkerEventHandlers['exit']): this;
+    on(
+      event: keyof WorkerEventHandlers,
+      handler: WorkerEventHandlers[keyof WorkerEventHandlers],
+    ): this {
+      switch (event) {
+        case 'message':
+          this.messageHandler = handler as WorkerEventHandlers['message'];
+          break;
+        case 'error':
+          this.errorHandler = handler as WorkerEventHandlers['error'];
+          break;
+        case 'exit':
+          this.exitHandler = handler as WorkerEventHandlers['exit'];
+          break;
+      }
       return this;
     }
 
-    postMessage(msg: { type: string; id: number; text?: string }): void {
+    postMessage(msg: WorkerRequest): void {
       queueMicrotask(() => {
-        const message = this.handlers.get('message');
-        const error = this.handlers.get('error');
-        const exit = this.handlers.get('exit');
-
         switch (workerState.mode) {
           case 'message-error':
-            message?.({ type: 'error', id: msg.id, message: 'worker said no' });
+            this.messageHandler?.({ type: 'error', id: msg.id, message: 'worker said no' });
             break;
           case 'worker-error':
-            error?.(new Error('thread exploded'));
+            this.errorHandler?.(new Error('thread exploded'));
             break;
           case 'exit-error':
-            exit?.(2);
+            this.exitHandler?.(2);
             break;
           default:
-            message?.({
+            this.messageHandler?.({
               type: 'result',
               id: msg.id,
               embedding: new Float32Array([1, 2, 3]),
