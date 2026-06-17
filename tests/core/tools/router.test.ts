@@ -1169,7 +1169,9 @@ describe('ToolRouter', () => {
     it('ToolRouter.probe.ts: probeCapturedRequests handles non-array responses', () => {
       // First try returns non-array
       const ctx1 = createCtx({
-        consoleMonitor: { getNetworkRequests: vi.fn(() => ({})) } as any,
+        consoleMonitor: {
+          getNetworkRequests: vi.fn(() => ({})),
+        } as unknown as NonNullable<CoreRouterContext['consoleMonitor']>,
       });
       expect(probeCapturedRequests(ctx1)).toBe(0);
 
@@ -1182,14 +1184,14 @@ describe('ToolRouter', () => {
               throw new Error();
             })
             .mockImplementationOnce(() => ({})),
-        } as any,
+        } as unknown as NonNullable<CoreRouterContext['consoleMonitor']>,
       });
       expect(probeCapturedRequests(ctx2)).toBe(0);
     });
 
     it('ToolRouter.probe.ts: isToolActive returns true if tool is selected or activated', () => {
       const ctx = createCtx({
-        selectedTools: [{ name: 'selected_tool' }] as any,
+        selectedTools: [tool('selected_tool')],
         activatedToolNames: new Set(['activated_tool']),
       });
       expect(isToolActive('selected_tool', ctx)).toBe(true);
@@ -1199,7 +1201,16 @@ describe('ToolRouter', () => {
 
     it('ToolRouter.probe.ts: getAvailableToolNames combines built-in and extension tools', () => {
       const ctx = createCtx({
-        extensionToolsByName: new Map([['ext1', {} as any]]),
+        extensionToolsByName: new Map([
+          [
+            'ext1',
+            {
+              name: 'ext1',
+              domain: 'custom',
+              tool: tool('ext1'),
+            } satisfies CoreExtensionToolRecord,
+          ],
+        ]),
       });
       const available = getAvailableToolNames(ctx);
       expect(available.has('browser_launch')).toBe(true);
@@ -1215,17 +1226,15 @@ describe('ToolRouter', () => {
         },
         activatedToolNames: new Set(['network_monitor', 'page_navigate', 'network_get_requests']), // ensure these don't pop up as inactive
       });
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'get_token_budget_stats',
-            shortDescription: 'Budget',
-            score: 1000,
-            domain: 'maintenance',
-            isActive: false, // inactive but it's a maintenance tool
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'get_token_budget_stats',
+          shortDescription: 'Budget',
+          score: 1000,
+          domain: 'maintenance',
+          isActive: false, // inactive but it's a maintenance tool
+        },
+      ]);
       // Network task triggers BROWSER_OR_NETWORK_TASK_PATTERN
       const response = await routeToolRequest(
         {
@@ -1262,7 +1271,7 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       const response = await routeToolRequest({ task: 'all active preset' }, ctx, searchEngine);
       // Since browser_launch is active, it shouldn't produce an "activate" step
       const activateSteps = response.nextActions.filter((a) => a.action === 'activate');
@@ -1290,7 +1299,7 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       const response = await routeToolRequest({ task: 'run active workflow' }, ctx, searchEngine);
 
       const activateSteps = response.nextActions.filter((a) => a.action === 'activate');
