@@ -1,14 +1,53 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initRegistry } from '@core/tools/registry';
+import type { ToolSearchEngine, ToolSearchResult } from '@core/search/ToolSearchEngineImpl';
+import type { CoreTool } from '@core/tools/types';
+import type { CoreRouterContext } from '@core/tools/router.types';
+import type { RoutedWorkflowMatch, WorkflowRule } from '@core/tools/router.intent';
+import type { WorkflowContract } from '@core/workflows/WorkflowContract';
 
 await initRegistry();
 
 function makeTool(
   name: string,
   description = `Description for ${name}`,
-  inputSchema: Record<string, unknown> = { type: 'object', properties: {} },
-) {
+  inputSchema: CoreTool['inputSchema'] = { type: 'object', properties: {} },
+): CoreTool {
   return { name, description, inputSchema };
+}
+
+function createSearchEngine(results: ToolSearchResult[]): ToolSearchEngine {
+  return {
+    search: vi.fn(async () => results),
+  } as unknown as ToolSearchEngine;
+}
+
+function workflowRule(overrides: Partial<WorkflowRule> = {}): WorkflowRule {
+  return {
+    domain: 'network',
+    priority: 1,
+    tools: [],
+    patterns: [],
+    hint: '',
+    ...overrides,
+  };
+}
+
+function workflowContract(options: {
+  id: string;
+  displayName: string;
+  description?: string;
+  route?: WorkflowContract['route'];
+}): WorkflowContract {
+  return {
+    kind: 'workflow-contract',
+    version: 1,
+    id: options.id,
+    displayName: options.displayName,
+    description: options.description,
+    route: options.route,
+    build: () => ({ kind: 'sequence', id: 'root', steps: [] }),
+  };
 }
 
 const mocks = vi.hoisted(() => {
@@ -52,7 +91,7 @@ vi.mock('@core/tools/catalog', () => ({
   getToolDomain: (name: string) => mocks.domainMap.get(name) ?? null,
 }));
 vi.mock('@core/search/runtime', () => ({
-  getActiveToolNames: (ctx: any) =>
+  getActiveToolNames: (ctx: CoreRouterContext) =>
     new Set<string>([
       ...ctx.selectedTools.map((tool: { name: string }) => tool.name),
       ...ctx.activatedToolNames,
@@ -82,10 +121,12 @@ import {
 } from '@core/tools/router.probe';
 import { isBrowserOrNetworkTask, isMaintenanceTask } from '@core/tools/router.intent';
 
-function createCtx(overrides: Record<string, unknown> = {}) {
+function createCtx(overrides: Partial<CoreRouterContext> = {}): CoreRouterContext {
   return {
     selectedTools: [],
     activatedToolNames: new Set<string>(),
+    enabledDomains: new Set<string>(),
+    baseTier: 'full',
     extensionToolsByName: new Map(),
     extensionWorkflowsById: new Map(),
     extensionWorkflowRuntimeById: new Map(),
@@ -94,7 +135,7 @@ function createCtx(overrides: Record<string, unknown> = {}) {
     consoleMonitor: undefined,
     ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
     ...overrides,
-  } as any;
+  };
 }
 
 async function importFreshIntentModule(manifests: Array<Record<string, unknown>>) {
@@ -125,17 +166,15 @@ describe('ToolRouter coverage additions', () => {
         getNetworkRequests: vi.fn(() => []),
       },
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'network_extract_auth',
-          shortDescription: 'Extract auth credentials',
-          score: 12,
-          domain: 'network',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'network_extract_auth',
+        shortDescription: 'Extract auth credentials',
+        score: 12,
+        domain: 'network',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       {
@@ -162,18 +201,18 @@ describe('ToolRouter coverage additions', () => {
   });
 
   it('normalizes malformed renderer payloads into stable example args and commands', () => {
-    const schema = {
+    const schema: CoreTool['inputSchema'] = {
       type: 'object',
       required: ['enumFallback', 'copiedDefault', 'requiredArray', 'requiredObject', 'unknownType'],
       properties: {
-        enumFallback: { type: 'string', enum: 'fast' as any },
+        enumFallback: { type: 'string', enum: 'fast' },
         copiedDefault: { default: { nested: true } },
         requiredArray: { type: 'array' },
         requiredObject: { type: 'object' },
         unknownType: { type: 'mystery' },
-        optionalPrimitive: 7 as any,
+        optionalPrimitive: 7 as unknown as object,
       },
-    } as any;
+    };
 
     const args = generateExampleArgs(schema);
     expect(args).toEqual({
@@ -194,8 +233,12 @@ describe('ToolRouter coverage additions', () => {
         [
           'custom_no_schema',
           {
+            name: 'custom_no_schema',
             domain: 'workflow',
-            tool: { name: 'custom_no_schema', description: 'No schema tool' },
+            tool: {
+              name: 'custom_no_schema',
+              description: 'No schema tool',
+            } as unknown as CoreTool,
           },
         ],
       ]),
@@ -220,6 +263,7 @@ describe('ToolRouter.probe edge cases', () => {
         [
           'blank_desc',
           {
+            name: 'blank_desc',
             domain: 'workflow',
             tool: {
               name: 'blank_desc',
@@ -245,7 +289,9 @@ describe('ToolRouter.probe edge cases', () => {
     });
 
     expect(probeNetworkEnabled(ctx)).toBe(false);
-    expect(ctx.consoleMonitor.isNetworkEnabled).not.toHaveBeenCalled();
+    const consoleMonitor = ctx.consoleMonitor;
+    expect(consoleMonitor).toBeDefined();
+    expect(consoleMonitor?.isNetworkEnabled).not.toHaveBeenCalled();
   });
 
   it('returns the first successful captured-request count without falling back', () => {
@@ -256,8 +302,10 @@ describe('ToolRouter.probe edge cases', () => {
     });
 
     expect(probeCapturedRequests(ctx)).toBe(2);
-    expect(ctx.consoleMonitor.getNetworkRequests).toHaveBeenCalledTimes(1);
-    expect(ctx.consoleMonitor.getNetworkRequests).toHaveBeenCalledWith({ limit: 1 });
+    const consoleMonitor = ctx.consoleMonitor;
+    expect(consoleMonitor).toBeDefined();
+    expect(consoleMonitor?.getNetworkRequests).toHaveBeenCalledTimes(1);
+    expect(consoleMonitor?.getNetworkRequests).toHaveBeenCalledWith({ limit: 1 });
   });
 
   it('aggregates routing state from page, network, and capture probes', async () => {
@@ -316,7 +364,7 @@ describe('ToolRouter.intent edge cases', () => {
         [
           'capture-flow',
           {
-            workflow: {
+            workflow: workflowContract({
               id: 'capture-flow',
               displayName: 'Runtime Capture',
               route: {
@@ -326,7 +374,7 @@ describe('ToolRouter.intent edge cases', () => {
                 priority: 75,
                 steps: [],
               },
-            },
+            }),
           },
         ],
       ]),
@@ -349,12 +397,9 @@ describe('ToolRouter.intent edge cases', () => {
   it('classifies workflow-derived browser tasks and Chinese maintenance tasks correctly', () => {
     expect(
       isBrowserOrNetworkTask('completely unrelated text', {
+        ...workflowRule(),
         domain: 'network',
-        priority: 1,
-        tools: [],
-        patterns: [],
-        hint: '',
-      } as any),
+      }),
     ).toBe(true);
     expect(isMaintenanceTask('插件重载和缓存清理')).toBe(true);
     expect(isMaintenanceTask('capture traffic')).toBe(false);
@@ -364,7 +409,7 @@ describe('ToolRouter.intent edge cases', () => {
 describe('ToolRouter.policy edge cases', () => {
   it('adds network_get_requests from the final network-enabled branch even without captured requests', () => {
     const sequence = buildWorkflowToolSequence(
-      { domain: 'network', tools: [], priority: 10, patterns: [], hint: '' } as any,
+      workflowRule({ domain: 'network', priority: 10 }),
       { hasActivePage: true, networkEnabled: true, capturedRequestCount: 0 },
       new Set(['network_get_requests']),
     );
@@ -373,36 +418,37 @@ describe('ToolRouter.policy edge cases', () => {
   });
 
   it('bootstraps preset tools when a preset requires the network domain and no page is active', () => {
-    const sequence = buildPresetToolSequence(
-      {
-        workflow: {
-          id: 'network-preset',
-          name: 'Network Preset',
-          description: 'preset',
-          route: {
-            kind: 'preset',
-            triggerPatterns: [/network/i],
-            requiredDomains: ['network'],
-            priority: 80,
-            steps: [
-              {
-                id: 'capture',
-                toolName: 'network_enable',
-                description: 'Enable',
-                prerequisites: [],
-              },
-              {
-                id: 'capture-duplicate',
-                toolName: 'network_enable',
-                description: 'Enable again',
-                prerequisites: [],
-              },
-            ],
-          },
+    const match: RoutedWorkflowMatch = {
+      workflow: {
+        id: 'network-preset',
+        name: 'Network Preset',
+        description: 'preset',
+        route: {
+          kind: 'preset',
+          triggerPatterns: [/network/i],
+          requiredDomains: ['network'],
+          priority: 80,
+          steps: [
+            {
+              id: 'capture',
+              toolName: 'network_enable',
+              description: 'Enable',
+              prerequisites: [],
+            },
+            {
+              id: 'capture-duplicate',
+              toolName: 'network_enable',
+              description: 'Enable again',
+              prerequisites: [],
+            },
+          ],
         },
-        confidence: 0.8,
-        matchedPattern: 'network',
-      } as any,
+      },
+      confidence: 0.8,
+      matchedPattern: 'network',
+    };
+    const sequence = buildPresetToolSequence(
+      match,
       { hasActivePage: false, networkEnabled: false, capturedRequestCount: 0 },
       new Set(['browser_launch', 'browser_attach', 'network_enable']),
     );
@@ -415,35 +461,37 @@ describe('ToolRouter.policy edge cases', () => {
   });
 
   it('falls back to the extension domain when route metadata references a non-builtin tool', () => {
-    const metadata = buildRouteMatchMetadata(
-      {
-        workflow: {
-          id: 'extension-route',
-          name: 'Extension Route',
-          description: 'extension route',
-          route: {
-            kind: 'preset',
-            triggerPatterns: [/extension/i],
-            requiredDomains: [],
-            priority: 55,
-            steps: [
-              {
-                id: 'custom',
-                toolName: 'custom_extension_tool',
-                description: 'Run extension step',
-                prerequisites: ['custom prereq'],
-              },
-            ],
-          },
+    const match: RoutedWorkflowMatch = {
+      workflow: {
+        id: 'extension-route',
+        name: 'Extension Route',
+        description: 'extension route',
+        route: {
+          kind: 'preset',
+          triggerPatterns: [/extension/i],
+          requiredDomains: [],
+          priority: 55,
+          steps: [
+            {
+              id: 'custom',
+              toolName: 'custom_extension_tool',
+              description: 'Run extension step',
+              prerequisites: ['custom prereq'],
+            },
+          ],
         },
-        confidence: 0.55,
-        matchedPattern: 'extension',
-      } as any,
+      },
+      confidence: 0.55,
+      matchedPattern: 'extension',
+    };
+    const metadata = buildRouteMatchMetadata(
+      match,
       createCtx({
         extensionToolsByName: new Map([
           [
             'custom_extension_tool',
             {
+              name: 'custom_extension_tool',
               domain: 'workflow',
               tool: {
                 name: 'custom_extension_tool',
@@ -465,18 +513,19 @@ describe('ToolRouter.policy edge cases', () => {
   });
 
   it('boosts request inspection when browser intent comes from the workflow rather than task text', () => {
+    const results: ToolSearchResult[] = [
+      {
+        name: 'network_get_requests',
+        shortDescription: 'Inspect captured requests',
+        score: 3,
+        domain: 'network',
+        isActive: false,
+      },
+    ];
     const reranked = rerankResultsForContext(
-      [
-        {
-          name: 'network_get_requests',
-          shortDescription: 'Inspect captured requests',
-          score: 3,
-          domain: 'network',
-          isActive: false,
-        },
-      ] as any,
+      results,
       'plain text without browser keywords',
-      { domain: 'network', priority: 1, tools: [], patterns: [], hint: '' } as any,
+      workflowRule({ domain: 'network' }),
       { hasActivePage: true, networkEnabled: true, capturedRequestCount: 2 },
     );
 
