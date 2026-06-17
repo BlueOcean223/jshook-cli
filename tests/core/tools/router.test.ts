@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initRegistry } from '@core/tools/registry';
 import type { ToolSearchEngine, ToolSearchResult } from '@core/search/ToolSearchEngineImpl';
 import type { CoreTool } from '@core/tools/types';
-import type { CoreRouterContext } from '@core/tools/router.types';
+import type {
+  CoreExtensionToolRecord,
+  CoreMetaToolRecord,
+  CoreRouterContext,
+} from '@core/tools/router.types';
 import {
   RERANK_BROWSER_LAUNCH_BOOST,
   RERANK_BROWSER_ATTACH_BOOST,
@@ -130,6 +134,7 @@ import {
   isToolActive,
   getAvailableToolNames,
   probeCapturedRequests,
+  type RoutingState,
 } from '@core/tools/router.probe';
 import {
   buildWorkflowToolSequence,
@@ -143,6 +148,7 @@ import {
   isBrowserOrNetworkTask,
   isMaintenanceTask,
   isStatelessComputeTask,
+  type WorkflowRule,
 } from '@core/tools/router.intent';
 // Import renderer functions directly to avoid circular dependency chain:
 // ToolRouter.ts → ToolRouter.renderer.ts → ToolRouter.probe.ts
@@ -1026,7 +1032,14 @@ describe('ToolRouter', () => {
     it('ToolRouter.probe.ts: getToolDescription returns default if tool has no description', () => {
       const ctx = createCtx({
         extensionToolsByName: new Map([
-          ['no_desc', { tool: { inputSchema: { type: 'object' } } } as any],
+          [
+            'no_desc',
+            {
+              name: 'no_desc',
+              domain: 'custom',
+              tool: { name: 'no_desc', inputSchema: { type: 'object' } },
+            } satisfies CoreExtensionToolRecord,
+          ],
         ]),
       });
       expect(describeTool('no_desc', ctx)?.description).toBe('No description available');
@@ -1035,12 +1048,39 @@ describe('ToolRouter', () => {
     it('ToolRouter.probe.ts: getToolDescription string extraction fallback logic', () => {
       const ctx = createCtx({
         extensionToolsByName: new Map([
-          ['ext_empty', { tool: { description: '\n' } } as any],
-          ['ext_no_desc', { tool: {} } as any],
+          [
+            'ext_empty',
+            {
+              name: 'ext_empty',
+              domain: 'custom',
+              tool: tool('ext_empty', '\n'),
+            } satisfies CoreExtensionToolRecord,
+          ],
+          [
+            'ext_no_desc',
+            {
+              name: 'ext_no_desc',
+              domain: 'custom',
+              tool: { name: 'ext_no_desc', inputSchema: { type: 'object' } },
+            } satisfies CoreExtensionToolRecord,
+          ],
         ]),
         metaToolsByName: new Map([
-          ['meta_empty', { description: '\n' } as any],
-          ['meta_no_desc', {} as any],
+          [
+            'meta_empty',
+            {
+              name: 'meta_empty',
+              description: '\n',
+              inputSchema: { type: 'object' },
+            } satisfies CoreMetaToolRecord,
+          ],
+          [
+            'meta_no_desc',
+            {
+              name: 'meta_no_desc',
+              inputSchema: { type: 'object' },
+            } satisfies CoreMetaToolRecord,
+          ],
         ]),
       });
       // builtin missing description logic -> handled implicitly since builtinTools mock has descriptions, but let's test unknown.
@@ -1056,9 +1096,19 @@ describe('ToolRouter', () => {
     });
 
     it('ToolRouter.policy.ts: buildWorkflowToolSequence handles non-network domains', () => {
-      const state = { hasActivePage: true, networkEnabled: true, capturedRequestCount: 0 } as any;
+      const state: RoutingState = {
+        hasActivePage: true,
+        networkEnabled: true,
+        capturedRequestCount: 0,
+      };
       const available = new Set(['some_tool']);
-      const wf = { domain: 'browser', tools: ['some_tool'] } as any;
+      const wf: WorkflowRule = {
+        patterns: [],
+        domain: 'browser',
+        priority: 0,
+        tools: ['some_tool'],
+        hint: '',
+      };
       const seq = buildWorkflowToolSequence(wf, state, available);
       expect(seq).toEqual(['some_tool']);
     });
@@ -1066,12 +1116,23 @@ describe('ToolRouter', () => {
     it('ToolRouter.probe.ts: getToolDescription handles empty description string on ext/meta tools', () => {
       const ctx = createCtx({
         extensionToolsByName: new Map([
-          ['ext_empty', { tool: { description: '', inputSchema: { type: 'object' } } } as any],
+          [
+            'ext_empty',
+            {
+              name: 'ext_empty',
+              domain: 'custom',
+              tool: tool('ext_empty', ''),
+            } satisfies CoreExtensionToolRecord,
+          ],
         ]),
         metaToolsByName: new Map([
           [
             'meta_empty',
-            { name: 'meta_empty', description: '', inputSchema: { type: 'object' } } as any,
+            {
+              name: 'meta_empty',
+              description: '',
+              inputSchema: { type: 'object' },
+            } satisfies CoreMetaToolRecord,
           ],
         ]),
       });
@@ -1082,8 +1143,21 @@ describe('ToolRouter', () => {
     it('ToolRouter.probe.ts: getToolDomainFromContext resolves domains from builtin and extensions', () => {
       const ctx = createCtx({
         extensionToolsByName: new Map([
-          ['my_ext', { domain: 'custom' } as any],
-          ['my_ext_no_domain', {} as any],
+          [
+            'my_ext',
+            {
+              name: 'my_ext',
+              domain: 'custom',
+              tool: tool('my_ext'),
+            } satisfies CoreExtensionToolRecord,
+          ],
+          [
+            'my_ext_no_domain',
+            {
+              name: 'my_ext_no_domain',
+              tool: tool('my_ext_no_domain'),
+            } as unknown as CoreExtensionToolRecord,
+          ],
         ]),
       });
       expect(getToolDomainFromContext('browser_launch', ctx)).toBe('browser'); // builtin
