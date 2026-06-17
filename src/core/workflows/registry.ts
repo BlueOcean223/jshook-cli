@@ -41,6 +41,21 @@ function asNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
+function asStringArray(value: unknown): string[] | undefined {
+  if (Array.isArray(value)) {
+    const values = value.filter(
+      (item): item is string => typeof item === 'string' && item.length > 0,
+    );
+    return values.length > 0 ? values : undefined;
+  }
+  if (typeof value !== 'string' || value.trim().length === 0) return undefined;
+  const values = value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return values.length > 0 ? values : undefined;
+}
+
 function isSessionBackedContext(ctx: CoreContext): boolean {
   const session = ctx.session;
   return typeof session === 'string' && session.length > 0;
@@ -319,6 +334,138 @@ const workflows: WorkflowDefinition[] = [
         navigation,
         status,
         scripts,
+      };
+    },
+  },
+  {
+    name: 'network.capture',
+    description:
+      'Launch or reuse a daemon-held browser session, capture page network traffic, and return requests/stats.',
+    stateless: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Target page URL' },
+        launch: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch or reuse a browser before enabling network capture',
+        },
+        headless: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch Chrome headless when launch is enabled',
+        },
+        waitUntil: {
+          type: 'string',
+          enum: ['load', 'domcontentloaded', 'networkidle', 'networkidle0', 'networkidle2'],
+          default: 'networkidle',
+          description: 'When navigation should be considered complete',
+        },
+        timeout: {
+          type: 'number',
+          default: 30000,
+          description: 'Navigation timeout in milliseconds',
+        },
+        limit: {
+          type: 'number',
+          default: 100,
+          description: 'Maximum captured requests to return',
+        },
+        tail: {
+          type: 'number',
+          description: 'Return only the last N captured requests',
+        },
+        fields: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional request fields to include',
+        },
+        deduplicateUrls: {
+          type: 'boolean',
+          default: false,
+          description: 'Return normalized endpoint patterns instead of individual requests',
+        },
+        enableExceptions: {
+          type: 'boolean',
+          default: true,
+          description: 'Also capture uncaught exceptions while enabling monitoring',
+        },
+      },
+      required: ['url'],
+    },
+    async run(ctx, args) {
+      const url = asString(args.url) ?? asString(args.input);
+      if (!url) {
+        throw new Error('Workflow input must include url');
+      }
+
+      const shouldLaunch = asBoolean(args.launch) ?? true;
+      const launch = shouldLaunch
+        ? unwrapInvocation(
+            await ctx.invokeTool(
+              'browser_launch',
+              pickDefined({
+                headless: asBoolean(args.headless) ?? true,
+                driver: asString(args.driver),
+                mode: asString(args.mode),
+                browserURL: asString(args.browserURL),
+                wsEndpoint: asString(args.wsEndpoint),
+                autoConnect: asBoolean(args.autoConnect),
+                channel: asString(args.channel),
+                userDataDir: asString(args.userDataDir),
+              }),
+            ),
+          )
+        : null;
+
+      const enabled = unwrapInvocation(
+        await ctx.invokeTool(
+          'network_monitor',
+          pickDefined({
+            action: 'enable',
+            enableExceptions: asBoolean(args.enableExceptions) ?? true,
+          }),
+        ),
+      );
+      const navigation = unwrapInvocation(
+        await ctx.invokeTool(
+          'page_navigate',
+          pickDefined({
+            url,
+            waitUntil: asString(args.waitUntil) ?? 'networkidle',
+            timeout: asNumber(args.timeout),
+            enableNetworkMonitoring: true,
+          }),
+        ),
+      );
+      const [status, requests, stats] = await Promise.all([
+        ctx.invokeTool('network_get_status', {}).then(unwrapInvocation),
+        ctx
+          .invokeTool(
+            'network_get_requests',
+            pickDefined({
+              limit: asNumber(args.limit),
+              tail: asNumber(args.tail),
+              fields: asStringArray(args.fields),
+              deduplicateUrls: asBoolean(args.deduplicateUrls),
+              autoEnable: false,
+            }),
+          )
+          .then(unwrapInvocation),
+        ctx.invokeTool('network_get_stats', {}).then(unwrapInvocation),
+      ]);
+
+      return {
+        success: true,
+        workflow: 'network.capture',
+        url,
+        launch,
+        enabled,
+        navigation,
+        status,
+        requests,
+        stats,
       };
     },
   },

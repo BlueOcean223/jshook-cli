@@ -39,6 +39,10 @@ describe('workflow registry', () => {
           name: 'browser.inspect',
           stateless: false,
         }),
+        expect.objectContaining({
+          name: 'network.capture',
+          stateless: false,
+        }),
       ]),
     );
   });
@@ -47,6 +51,12 @@ describe('workflow registry', () => {
     await expect(
       runWorkflow(makeRuntime(), 'browser.inspect', { url: 'https://example.com' }),
     ).rejects.toThrow('Workflow requires daemon/session mode: browser.inspect');
+  });
+
+  it('requires daemon/session mode for network.capture', async () => {
+    await expect(
+      runWorkflow(makeRuntime(), 'network.capture', { url: 'https://example.com' }),
+    ).rejects.toThrow('Workflow requires daemon/session mode: network.capture');
   });
 
   it('composes browser.inspect from daemon-backed browser tools', async () => {
@@ -81,6 +91,62 @@ describe('workflow registry', () => {
       expect.objectContaining({
         success: true,
         workflow: 'browser.inspect',
+        url: 'https://example.com',
+      }),
+    );
+  });
+
+  it('composes network.capture from daemon-backed browser and network tools', async () => {
+    const runtime = makeRuntime({ session: 'capture' }) as CoreContext & {
+      calls: Array<{ tool: string; args: Record<string, unknown> }>;
+    };
+
+    const result = await runWorkflow(runtime, 'network.capture', {
+      url: 'https://example.com',
+      timeout: 2500,
+      waitUntil: 'load',
+      limit: 25,
+      tail: 5,
+      fields: ['url', 'method', 'status'],
+      deduplicateUrls: true,
+      enableExceptions: false,
+    });
+
+    expect(runtime.calls).toEqual([
+      {
+        tool: 'browser_launch',
+        args: { headless: true },
+      },
+      {
+        tool: 'network_monitor',
+        args: { action: 'enable', enableExceptions: false },
+      },
+      {
+        tool: 'page_navigate',
+        args: {
+          url: 'https://example.com',
+          waitUntil: 'load',
+          timeout: 2500,
+          enableNetworkMonitoring: true,
+        },
+      },
+      { tool: 'network_get_status', args: {} },
+      {
+        tool: 'network_get_requests',
+        args: {
+          limit: 25,
+          tail: 5,
+          fields: ['url', 'method', 'status'],
+          deduplicateUrls: true,
+          autoEnable: false,
+        },
+      },
+      { tool: 'network_get_stats', args: {} },
+    ]);
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        workflow: 'network.capture',
         url: 'https://example.com',
       }),
     );

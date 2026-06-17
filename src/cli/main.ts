@@ -60,6 +60,18 @@ interface BrowserInspectOptions extends CommonOptions {
   enableNetworkMonitoring?: boolean;
 }
 
+interface NetworkCaptureOptions extends CommonOptions {
+  launch?: boolean;
+  headed?: boolean;
+  waitUntil?: string;
+  timeout?: string;
+  limit?: string;
+  tail?: string;
+  fields?: string;
+  deduplicateUrls?: boolean;
+  enableExceptions?: boolean;
+}
+
 interface DaemonCommandOptions extends CommonOptions {
   stateDir?: string;
   token?: string;
@@ -203,6 +215,22 @@ function parsePositiveInteger(
 
 function parseTop(value: string | undefined): number {
   return parsePositiveInteger(value, '--top', 10);
+}
+
+function parseOptionalPositiveInteger(
+  value: string | undefined,
+  flagName: string,
+): number | undefined {
+  return value === undefined ? undefined : parsePositiveInteger(value, flagName, 1);
+}
+
+function parseCommaList(value: string | undefined): string[] | undefined {
+  if (value === undefined || value.trim().length === 0) return undefined;
+  const values = value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return values.length > 0 ? values : undefined;
 }
 
 function cliToolArg(value: string): string {
@@ -458,6 +486,38 @@ function registerWorkflowCommands(program: Command): void {
         waitUntil: options.waitUntil ?? 'networkidle',
         timeout: parsePositiveInteger(options.timeout, '--timeout', 30000),
         enableNetworkMonitoring: options.enableNetworkMonitoring === true,
+      }),
+    );
+  });
+
+  const network = program.command('network').description('Stateful network workflow commands');
+  addCommonOptions(
+    network
+      .command('capture')
+      .description('Capture page network traffic through a daemon-held browser session')
+      .argument('<url>', 'page URL to capture')
+      .option('--no-launch', 'reuse an existing browser in the session')
+      .option('--headed', 'launch browser with a visible window')
+      .option('--wait-until <mode>', 'navigation wait mode', 'networkidle')
+      .option('--timeout <ms>', 'navigation timeout in milliseconds', '30000')
+      .option('--limit <n>', 'maximum captured requests to return', '100')
+      .option('--tail <n>', 'return only the last N captured requests')
+      .option('--fields <list>', 'comma-separated request fields to include')
+      .option('--deduplicate-urls', 'return normalized endpoint patterns instead of requests')
+      .option('--no-enable-exceptions', 'disable uncaught exception monitoring'),
+  ).action(async (url: string, options: NetworkCaptureOptions, command: Command) => {
+    await runWithRuntime('network capture', command, options, async (runtime) =>
+      runWorkflow(runtime, 'network.capture', {
+        url,
+        launch: options.launch !== false,
+        headless: options.headed !== true,
+        waitUntil: options.waitUntil ?? 'networkidle',
+        timeout: parsePositiveInteger(options.timeout, '--timeout', 30000),
+        limit: parsePositiveInteger(options.limit, '--limit', 100),
+        tail: parseOptionalPositiveInteger(options.tail, '--tail'),
+        fields: parseCommaList(options.fields),
+        deduplicateUrls: options.deduplicateUrls === true,
+        enableExceptions: options.enableExceptions !== false,
       }),
     );
   });

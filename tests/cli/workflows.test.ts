@@ -44,7 +44,12 @@ describe('jshook workflow CLI', () => {
     const envelope = parseStdout(result);
     expect(envelope.success).toBe(true);
     expect((envelope.data as Array<{ name: string }>).map((workflow) => workflow.name)).toEqual(
-      expect.arrayContaining(['js.analyze', 'js.deobfuscate', 'browser.inspect']),
+      expect.arrayContaining([
+        'js.analyze',
+        'js.deobfuscate',
+        'browser.inspect',
+        'network.capture',
+      ]),
     );
   }, 60_000);
 
@@ -110,6 +115,16 @@ describe('jshook workflow CLI', () => {
     expect(envelope.success).toBe(false);
     expect((envelope.error as { message?: string }).message).toContain(
       'Workflow requires daemon/session mode: browser.inspect',
+    );
+  }, 60_000);
+
+  it('exposes network capture as a stateful workflow shortcut', async () => {
+    const result = await runCli(['network', 'capture', 'https://example.com', '--json']);
+    expect(result.code).toBe(1);
+    const envelope = parseStdout(result);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'Workflow requires daemon/session mode: network.capture',
     );
   }, 60_000);
 });

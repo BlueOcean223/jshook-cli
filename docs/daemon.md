@@ -16,6 +16,7 @@ Use `--session <name>` on tool commands to route them through the daemon:
 
 ```bash
 node dist/cli.mjs browser inspect https://example.com --session work --json
+node dist/cli.mjs network capture https://example.com --session work --json
 node dist/cli.mjs tools call browser_launch --session work --args '{"headless":true}' --json
 node dist/cli.mjs tools call page_navigate --session work --args '{"url":"https://example.com"}' --json
 ```
@@ -61,3 +62,7 @@ corepack pnpm exec vitest run --project pure tests/cli/daemon-session.test.ts
 The smoke starts the daemon, calls `browser_launch` in a named session, then calls `page_navigate`
 in the same session. The navigation only succeeds when the browser runtime survives across CLI
 commands.
+
+`jshook network capture <url> --session <name> --json` uses the same daemon-held browser runtime,
+enables network monitoring before navigation, then returns network status, captured requests, and
+network stats.
