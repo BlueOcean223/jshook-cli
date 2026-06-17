@@ -880,17 +880,15 @@ describe('ToolRouter', () => {
         },
       });
       // The word "intercept" matches the network task pattern -> BROWSER_OR_NETWORK_TASK_PATTERN
-      const searchEngine = {
-        search: vi.fn(() => [
-          {
-            name: 'network_monitor',
-            shortDescription: 'Enable network',
-            score: 1,
-            domain: 'network',
-            isActive: false,
-          },
-        ]),
-      } as any;
+      const searchEngine = createSearchEngine([
+        {
+          name: 'network_monitor',
+          shortDescription: 'Enable network',
+          score: 1,
+          domain: 'network',
+          isActive: false,
+        },
+      ]);
       const response = await routeToolRequest({ task: 'intercept network' }, ctx, searchEngine);
       // Reranker boosts network_monitor
       expect(response.recommendations[0]?.name).toBe('network_monitor');
@@ -920,7 +918,7 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       const response = await routeToolRequest({ task: 'test missing' }, ctx, searchEngine);
       // Should not include does_not_exist, and should only include browser_launch once
       const presetRecs = response.recommendations.filter((r) => r.domain === 'browser');
@@ -936,10 +934,8 @@ describe('ToolRouter', () => {
         score: 10,
         domain: 'browser',
         isActive: false,
-      };
-      const searchEngine = {
-        search: vi.fn(() => [duplicateTool, duplicateTool]),
-      } as any;
+      } satisfies ToolSearchResult;
+      const searchEngine = createSearchEngine([duplicateTool, duplicateTool]);
 
       const response = await routeToolRequest(
         { task: 'unknown task triggers nothing' },
@@ -997,7 +993,7 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       const response = await routeToolRequest(
         { task: 'trigger overlap pattern' },
         ctx,
