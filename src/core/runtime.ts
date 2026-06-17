@@ -248,6 +248,34 @@ interface ActivationTtlEntry {
   expiresAtMs: number;
 }
 
+interface RuntimeClosable {
+  close?: () => void | Promise<void>;
+  dispose?: () => void | Promise<void>;
+  shutdown?: () => void | Promise<void>;
+}
+
+function isRuntimeClosable(value: unknown): value is RuntimeClosable {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as RuntimeClosable;
+  return (
+    typeof candidate.dispose === 'function' ||
+    typeof candidate.close === 'function' ||
+    typeof candidate.shutdown === 'function'
+  );
+}
+
+async function closeRuntimeResource(resource: RuntimeClosable): Promise<void> {
+  if (typeof resource.dispose === 'function') {
+    await resource.dispose();
+    return;
+  }
+  if (typeof resource.close === 'function') {
+    await resource.close();
+    return;
+  }
+  await resource.shutdown?.();
+}
+
 function getActiveToolNamesForRuntime(ctx: LocalRuntimeContext): Set<string> {
   const names = new Set<string>(ctx.selectedTools.map((tool) => tool.name));
   for (const name of ctx.activatedToolNames) names.add(name);
@@ -283,6 +311,7 @@ export class LocalCoreRuntime implements CoreContext {
   public readonly profile: ToolProfile;
   public readonly logger: CoreLogger;
   private readonly ctx: LocalRuntimeContext;
+  private closed = false;
 
   private constructor(options: Required<CreateCoreRuntimeOptions>) {
     this.config = options.config;
@@ -404,9 +433,33 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
     this.sweepExpiredActivations();
-    const scheduler = this.ctx.getDomainInstance<{ dispose?: () => void }>('snapshotScheduler');
-    scheduler?.dispose?.();
+    const activeToolNames = Array.from(this.ctx.activatedToolNames);
+    for (const toolName of activeToolNames) {
+      this.removeActivatedTool(toolName, getToolDomain(toolName));
+    }
+
+    const resources = Array.from(
+      new Set(Array.from(this.ctx.domainInstanceMap.values()).toReversed()),
+    );
+    for (const resource of resources) {
+      if (!isRuntimeClosable(resource)) continue;
+      try {
+        await closeRuntimeResource(resource);
+      } catch (error) {
+        this.logger.warn('Failed to close runtime resource', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    this.ctx.domainInstanceMap.clear();
+    this.ctx.activatedToolNames.clear();
+    this.ctx.activatedRegisteredTools.clear();
+    this.ctx.domainTtlEntries.clear();
+    this.ctx.enabledDomains.clear();
   }
 
   sweepExpiredActivations(nowMs = Date.now()): void {

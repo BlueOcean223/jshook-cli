@@ -8,7 +8,9 @@ interface RuntimeInternals {
     activatedToolNames: Set<string>;
     activatedRegisteredTools: Map<string, { remove: () => void }>;
     domainTtlEntries: Map<string, { domain: string | null; expiresAtMs: number }>;
+    domainInstanceMap: Map<string, unknown>;
     enabledDomains: Set<string>;
+    setDomainInstance(key: string, value: unknown): void;
     router: {
       addHandlers(handlers: Record<string, (args: ToolArgs) => Promise<ToolResponse>>): void;
       has(toolName: string): boolean;
@@ -73,5 +75,26 @@ describe('LocalCoreRuntime activation TTL', () => {
     expect(ctx.router.has('adb_device_list')).toBe(true);
     expect(ctx.enabledDomains.has('adb-bridge')).toBe(true);
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('closes runtime domain resources once and releases references', async () => {
+    const runtime = await createCoreRuntime({ profile: 'search' });
+    const { ctx } = internals(runtime);
+    const disposable = { dispose: vi.fn().mockResolvedValue(undefined) };
+    const closable = { close: vi.fn().mockResolvedValue(undefined) };
+    const shutdownable = { shutdown: vi.fn().mockResolvedValue(undefined) };
+
+    ctx.setDomainInstance('snapshotScheduler', disposable);
+    ctx.setDomainInstance('duplicateSchedulerRef', disposable);
+    ctx.setDomainInstance('collector', closable);
+    ctx.setDomainInstance('workerPool', shutdownable);
+
+    await runtime.close();
+    await runtime.close();
+
+    expect(disposable.dispose).toHaveBeenCalledOnce();
+    expect(closable.close).toHaveBeenCalledOnce();
+    expect(shutdownable.shutdown).toHaveBeenCalledOnce();
+    expect(ctx.domainInstanceMap.size).toBe(0);
   });
 });
