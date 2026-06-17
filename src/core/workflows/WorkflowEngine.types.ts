@@ -1,10 +1,11 @@
 import type { WorkflowExecutionContext } from '@core/workflows/WorkflowContract';
 import type { ToolArgs, ToolResponse } from '@core/tools/types';
+import type { Config } from '@internal-types/index';
 
 export type JsonRecord = Record<string, unknown>;
 
 export interface WorkflowExecutionRuntimeContext {
-  config: JsonRecord;
+  config: Config;
   baseTier?: string;
   selectedTools?: Array<{ name: string }>;
   activatedToolNames?: Set<string>;

@@ -6,12 +6,13 @@ import { WORKFLOW_BUNDLE_CACHE_TTL_MS, WORKFLOW_BUNDLE_CACHE_MAX_BYTES } from '@
 import { R } from '@core/domains/shared/ResponseBuilder';
 import type { ToolArgs, ToolResponse } from '@core/tools/types';
 import type { CoreWorkflowDescriptor, CoreWorkflowRuntimeRecord } from '@core/tools/router.types';
+import type { Config } from '@internal-types/index';
 
 export type ExtensionWorkflowRecord = CoreWorkflowDescriptor;
 export type ExtensionWorkflowRuntimeRecord = CoreWorkflowRuntimeRecord;
 
 export interface WorkflowRuntimeContext {
-  config: Record<string, unknown>;
+  config: Config;
   baseTier?: string;
   extensionWorkflowsById: Map<string, CoreWorkflowDescriptor>;
   extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;

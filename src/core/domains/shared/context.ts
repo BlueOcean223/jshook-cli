@@ -1,3 +1,4 @@
+import type { CoreEventMap, EventBus } from '@core/events/event-bus';
 import type { ToolArgs, ToolResponse } from '@core/tools/types';
 import type {
   CoreExtensionToolRecord,
@@ -6,6 +7,7 @@ import type {
   CoreWorkflowRuntimeRecord,
 } from '@core/tools/router.types';
 import type { CoreTool, ToolProfileId } from '@core/tools/types';
+import type { Config } from '@internal-types/index';
 
 /**
  * Transitional protocol-neutral context shape used by domain factories.
@@ -15,12 +17,12 @@ import type { CoreTool, ToolProfileId } from '@core/tools/types';
  * domain factories no longer name or import server context types directly.
  */
 export interface CoreDomainContext {
-  config: any;
-  eventBus: any;
+  config: Config;
+  eventBus: EventBus<CoreEventMap>;
   registerCaches?(): Promise<void> | void;
   getDomainInstance<T>(key: string): T | undefined;
   setDomainInstance(key: string, value: unknown): void;
-  resolveEnabledDomains(...args: any[]): Set<string>;
+  resolveEnabledDomains(tools: CoreTool[]): Set<string>;
   selectedTools: CoreTool[];
   enabledDomains: Set<string>;
   baseTier: ToolProfileId;
