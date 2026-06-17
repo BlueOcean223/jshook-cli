@@ -82,20 +82,17 @@ function getEnvPositiveInt(name: string): number | undefined {
 }
 
 function sessionSummary(session: RuntimeSession): DaemonSessionSummary {
-  session.runtime.sweepExpiredActivations();
-  const runtimeInternals = session.runtime as unknown as {
-    ctx?: {
-      activatedToolNames?: Set<string>;
-      enabledDomains?: Set<string>;
-    };
-  };
+  const diagnostics = session.runtime.getSessionDiagnostics();
   return {
     name: session.name,
     profile: session.profile,
     createdAt: new Date(session.createdAtMs).toISOString(),
     lastAccessedAt: new Date(session.lastAccessedAtMs).toISOString(),
-    activeTools: runtimeInternals.ctx?.activatedToolNames?.size ?? 0,
-    enabledDomains: runtimeInternals.ctx?.enabledDomains?.size ?? 0,
+    activeTools: diagnostics.activeToolNames.length,
+    enabledDomains: diagnostics.enabledDomains.length,
+    activeToolNames: diagnostics.activeToolNames,
+    enabledDomainNames: diagnostics.enabledDomains,
+    resources: diagnostics.resources,
   };
 }
 

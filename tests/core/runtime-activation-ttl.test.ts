@@ -97,4 +97,79 @@ describe('LocalCoreRuntime activation TTL', () => {
     expect(shutdownable.shutdown).toHaveBeenCalledOnce();
     expect(ctx.domainInstanceMap.size).toBe(0);
   });
+
+  it('reports sorted session diagnostics without invoking async status methods', async () => {
+    const runtime = await createCoreRuntime({ profile: 'search' });
+    const { ctx } = internals(runtime);
+    const close = vi.fn();
+    const getStatus = vi.fn(() => ({ pages: 1 }));
+    const isEnabled = vi.fn(() => true);
+    const circularStatus: Record<string, unknown> = { count: 1n };
+    circularStatus.self = circularStatus;
+    const getCircularStatus = vi.fn(() => circularStatus);
+    const getBrokenStatus = vi.fn(() => {
+      throw new Error('status failed');
+    });
+    let asyncStatusCalled = false;
+    const getAsyncStatus = async () => {
+      asyncStatusCalled = true;
+      return { pending: true };
+    };
+
+    ctx.activatedToolNames.add('z_tool');
+    ctx.activatedToolNames.add('a_tool');
+    ctx.enabledDomains.clear();
+    ctx.enabledDomains.add('z-domain');
+    ctx.enabledDomains.add('a-domain');
+    ctx.setDomainInstance('statusResource', { getStatus });
+    ctx.setDomainInstance('closableResource', { close });
+    ctx.setDomainInstance('enabledResource', { isEnabled });
+    ctx.setDomainInstance('circularResource', { getStatus: getCircularStatus });
+    ctx.setDomainInstance('brokenResource', { getStatus: getBrokenStatus });
+    ctx.setDomainInstance('asyncStatusResource', { getStatus: getAsyncStatus });
+    ctx.setDomainInstance('plainResource', { value: true });
+
+    const diagnostics = runtime.getSessionDiagnostics();
+
+    expect(diagnostics.activeToolNames).toEqual(['a_tool', 'z_tool']);
+    expect(diagnostics.enabledDomains).toEqual(['a-domain', 'z-domain']);
+    expect(diagnostics.resources).toEqual([
+      {
+        key: 'brokenResource',
+        lifecycle: [],
+        status: { error: 'status failed' },
+      },
+      {
+        key: 'circularResource',
+        lifecycle: [],
+        status: {
+          count: '1n',
+          self: '[Circular]',
+        },
+      },
+      {
+        key: 'closableResource',
+        lifecycle: ['close'],
+      },
+      {
+        key: 'enabledResource',
+        lifecycle: [],
+        status: { enabled: true },
+      },
+      {
+        key: 'statusResource',
+        lifecycle: [],
+        status: { pages: 1 },
+      },
+    ]);
+    expect(getStatus).toHaveBeenCalledOnce();
+    expect(isEnabled).toHaveBeenCalledOnce();
+    expect(getCircularStatus).toHaveBeenCalledOnce();
+    expect(getBrokenStatus).toHaveBeenCalledOnce();
+    expect(asyncStatusCalled).toBe(false);
+    expect(() => JSON.stringify(diagnostics)).not.toThrow();
+
+    await runtime.close();
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

@@ -49,6 +49,18 @@ export interface ToolInvocationResult {
   result: unknown;
 }
 
+export interface RuntimeResourceDiagnostic {
+  key: string;
+  lifecycle: string[];
+  status?: unknown;
+}
+
+export interface RuntimeSessionDiagnostics {
+  activeToolNames: string[];
+  enabledDomains: string[];
+  resources: RuntimeResourceDiagnostic[];
+}
+
 const DOMAIN_INSTANCE_KEYS = [
   'activationController',
   'collector',
@@ -254,6 +266,16 @@ interface RuntimeClosable {
   shutdown?: () => void | Promise<void>;
 }
 
+interface RuntimeStatusProvider {
+  getStatus?: () => unknown;
+  isEnabled?: () => unknown;
+}
+
+const MAX_DIAGNOSTIC_DEPTH = 4;
+const MAX_DIAGNOSTIC_ARRAY_ITEMS = 25;
+const MAX_DIAGNOSTIC_OBJECT_KEYS = 50;
+const MAX_DIAGNOSTIC_STRING_LENGTH = 1000;
+
 function isRuntimeClosable(value: unknown): value is RuntimeClosable {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as RuntimeClosable;
@@ -262,6 +284,114 @@ function isRuntimeClosable(value: unknown): value is RuntimeClosable {
     typeof candidate.close === 'function' ||
     typeof candidate.shutdown === 'function'
   );
+}
+
+function getRuntimeLifecycleMethods(value: unknown): string[] {
+  if (!value || typeof value !== 'object') return [];
+  const candidate = value as RuntimeClosable;
+  return (['dispose', 'close', 'shutdown'] as const).filter(
+    (method) => typeof candidate[method] === 'function',
+  );
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value !== null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as { then?: unknown }).then === 'function'
+  );
+}
+
+function isAsyncFunction(value: unknown): boolean {
+  return typeof value === 'function' && value.constructor.name === 'AsyncFunction';
+}
+
+function normalizeStatusError(error: unknown): { error: string } {
+  return { error: error instanceof Error ? error.message : String(error) };
+}
+
+function truncateDiagnosticString(value: string): string {
+  if (value.length <= MAX_DIAGNOSTIC_STRING_LENGTH) return value;
+  return `${value.slice(0, MAX_DIAGNOSTIC_STRING_LENGTH)}...`;
+}
+
+function toJsonSafeDiagnosticValue(
+  value: unknown,
+  seen = new WeakSet<object>(),
+  depth = 0,
+): unknown {
+  if (value === null || typeof value === 'boolean' || typeof value === 'number') return value;
+  if (typeof value === 'string') return truncateDiagnosticString(value);
+  if (typeof value === 'bigint') return `${value.toString()}n`;
+  if (typeof value === 'undefined') return null;
+  if (typeof value === 'symbol')
+    return value.description ? `Symbol(${value.description})` : 'Symbol';
+  if (typeof value === 'function') return `[Function ${value.name || 'anonymous'}]`;
+
+  if (seen.has(value)) return '[Circular]';
+  if (depth >= MAX_DIAGNOSTIC_DEPTH) {
+    const name = value.constructor?.name;
+    return `[${name && name !== 'Object' ? name : 'Object'}]`;
+  }
+
+  if (value instanceof Error) {
+    return {
+      name: value.name,
+      message: value.message,
+    };
+  }
+
+  seen.add(value);
+  if (Array.isArray(value)) {
+    const result = value
+      .slice(0, MAX_DIAGNOSTIC_ARRAY_ITEMS)
+      .map((item) => toJsonSafeDiagnosticValue(item, seen, depth + 1));
+    if (value.length > MAX_DIAGNOSTIC_ARRAY_ITEMS) {
+      result.push(`... ${value.length - MAX_DIAGNOSTIC_ARRAY_ITEMS} more items`);
+    }
+    seen.delete(value);
+    return result;
+  }
+
+  const result: Record<string, unknown> = {};
+  const entries = Object.entries(value);
+  for (const [key, item] of entries.slice(0, MAX_DIAGNOSTIC_OBJECT_KEYS)) {
+    result[key] = toJsonSafeDiagnosticValue(item, seen, depth + 1);
+  }
+  if (entries.length > MAX_DIAGNOSTIC_OBJECT_KEYS) {
+    result.truncated = `${entries.length - MAX_DIAGNOSTIC_OBJECT_KEYS} more keys`;
+  }
+  seen.delete(value);
+  return result;
+}
+
+function readRuntimeResourceStatus(value: unknown): unknown | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const candidate = value as RuntimeStatusProvider;
+
+  if (typeof candidate.getStatus === 'function') {
+    if (isAsyncFunction(candidate.getStatus)) return undefined;
+    try {
+      const status = candidate.getStatus();
+      return isPromiseLike(status) ? undefined : toJsonSafeDiagnosticValue(status);
+    } catch (error) {
+      return normalizeStatusError(error);
+    }
+  }
+
+  if (typeof candidate.isEnabled === 'function') {
+    if (isAsyncFunction(candidate.isEnabled)) return undefined;
+    try {
+      const enabled = candidate.isEnabled();
+      return isPromiseLike(enabled)
+        ? undefined
+        : toJsonSafeDiagnosticValue({ enabled: Boolean(enabled) });
+    } catch (error) {
+      return normalizeStatusError(error);
+    }
+  }
+
+  return undefined;
 }
 
 async function closeRuntimeResource(resource: RuntimeClosable): Promise<void> {
@@ -432,6 +562,15 @@ export class LocalCoreRuntime implements CoreContext {
     };
   }
 
+  getSessionDiagnostics(): RuntimeSessionDiagnostics {
+    this.sweepExpiredActivations();
+    return {
+      activeToolNames: [...this.ctx.activatedToolNames].toSorted(),
+      enabledDomains: [...this.ctx.enabledDomains].toSorted(),
+      resources: this.getRuntimeResourceDiagnostics(),
+    };
+  }
+
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
@@ -468,6 +607,23 @@ export class LocalCoreRuntime implements CoreContext {
         this.removeActivatedTool(toolName, entry.domain);
       }
     }
+  }
+
+  private getRuntimeResourceDiagnostics(): RuntimeResourceDiagnostic[] {
+    const diagnostics: RuntimeResourceDiagnostic[] = [];
+    const resources = [...this.ctx.domainInstanceMap.entries()].toSorted(([left], [right]) =>
+      left.localeCompare(right),
+    );
+
+    for (const [key, value] of resources) {
+      if (!value || typeof value !== 'object') continue;
+      const lifecycle = getRuntimeLifecycleMethods(value);
+      const status = readRuntimeResourceStatus(value);
+      if (lifecycle.length === 0 && status === undefined) continue;
+      diagnostics.push(status === undefined ? { key, lifecycle } : { key, lifecycle, status });
+    }
+
+    return diagnostics;
   }
 
   private activationTtlMs(): number {

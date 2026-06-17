@@ -80,8 +80,15 @@ describe('jshook daemon session CLI', () => {
     const statusEnvelope = parseStdout(status);
     expect(statusEnvelope.success).toBe(true);
     expect((statusEnvelope.data as { running?: boolean }).running).toBe(true);
-    expect((statusEnvelope.data as { sessions?: Array<{ name: string }> }).sessions).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: 'work' })]),
+    expect((statusEnvelope.data as { sessions?: Array<Record<string, unknown>> }).sessions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'work',
+          activeToolNames: expect.any(Array),
+          enabledDomainNames: expect.any(Array),
+          resources: expect.any(Array),
+        }),
+      ]),
     );
 
     const stop = await runCli(['daemon', 'stop', '--json'], env);
@@ -313,6 +320,9 @@ describe('jshook daemon session CLI', () => {
               name: 'browser-smoke',
               activeTools: expect.any(Number),
               enabledDomains: expect.any(Number),
+              activeToolNames: expect.any(Array),
+              enabledDomainNames: expect.any(Array),
+              resources: expect.any(Array),
             }),
           ]),
         }),

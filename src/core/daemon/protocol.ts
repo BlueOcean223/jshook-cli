@@ -65,6 +65,12 @@ export interface DaemonRpcRequest {
   operation: DaemonOperation;
 }
 
+export interface DaemonRuntimeResourceSummary {
+  key: string;
+  lifecycle: string[];
+  status?: unknown;
+}
+
 export interface DaemonSessionSummary {
   name: string;
   profile: ToolProfile;
@@ -72,6 +78,9 @@ export interface DaemonSessionSummary {
   lastAccessedAt: string;
   activeTools: number;
   enabledDomains: number;
+  activeToolNames: string[];
+  enabledDomainNames: string[];
+  resources: DaemonRuntimeResourceSummary[];
 }
 
 export interface DaemonStatus {
