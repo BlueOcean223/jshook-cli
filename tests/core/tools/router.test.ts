@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initRegistry } from '@core/tools/registry';
+import type { ToolSearchEngine, ToolSearchResult } from '@core/search/ToolSearchEngineImpl';
+import type { CoreTool } from '@core/tools/types';
+import type { CoreRouterContext } from '@core/tools/router.types';
 import {
   RERANK_BROWSER_LAUNCH_BOOST,
   RERANK_BROWSER_ATTACH_BOOST,
@@ -13,9 +16,15 @@ await initRegistry();
 function tool(
   name: string,
   description = `Description for ${name}`,
-  inputSchema: Record<string, unknown> = { type: 'object', properties: {} },
-) {
+  inputSchema: CoreTool['inputSchema'] = { type: 'object', properties: {} },
+): CoreTool {
   return { name, description, inputSchema };
+}
+
+function createSearchEngine(results: ToolSearchResult[]): ToolSearchEngine {
+  return {
+    search: vi.fn(async () => results),
+  } as unknown as ToolSearchEngine;
 }
 
 const mocks = vi.hoisted(() => {
@@ -105,7 +114,7 @@ vi.mock('@core/tools/catalog', () => ({
 }));
 
 vi.mock('@core/search/runtime', () => ({
-  getActiveToolNames: (ctx: any) =>
+  getActiveToolNames: (ctx: CoreRouterContext) =>
     new Set<string>([
       ...ctx.selectedTools.map((candidate: { name: string }) => candidate.name),
       ...ctx.activatedToolNames,
@@ -139,10 +148,12 @@ import {
 // ToolRouter.ts → ToolRouter.renderer.ts → ToolRouter.probe.ts
 import { buildCallToolCommand } from '@core/tools/router.renderer';
 
-function createCtx(overrides: Record<string, unknown> = {}) {
+function createCtx(overrides: Record<string, unknown> = {}): CoreRouterContext {
   return {
     selectedTools: [],
     activatedToolNames: new Set<string>(),
+    enabledDomains: new Set<string>(),
+    baseTier: 'full',
     extensionToolsByName: new Map(),
     extensionWorkflowsById: new Map(),
     extensionWorkflowRuntimeById: new Map(),
@@ -151,7 +162,7 @@ function createCtx(overrides: Record<string, unknown> = {}) {
     consoleMonitor: undefined,
     ensureWorkflowsLoaded: mocks.ensureWorkflowsLoaded,
     ...overrides,
-  } as any;
+  } as CoreRouterContext;
 }
 
 describe('ToolRouter', () => {
@@ -161,7 +172,7 @@ describe('ToolRouter', () => {
   });
 
   it('generates example arguments from required fields, enums, defaults, and primitive types', () => {
-    const example = generateExampleArgs({
+    const schema: CoreTool['inputSchema'] = {
       type: 'object',
       required: ['url', 'count', 'flag', 'mode', 'items', 'config'],
       properties: {
@@ -174,7 +185,8 @@ describe('ToolRouter', () => {
         optionalDefault: { type: 'string', default: 'value' },
         skippedOptional: { type: 'string' },
       },
-    } as any);
+    };
+    const example = generateExampleArgs(schema);
 
     expect(example).toEqual({
       url: '<url>',
@@ -188,8 +200,10 @@ describe('ToolRouter', () => {
   });
 
   it('returns an empty example object for non-object schemas', () => {
-    expect(generateExampleArgs(undefined as any)).toEqual({});
-    expect(generateExampleArgs({ type: 'string' } as any)).toEqual({});
+    expect(generateExampleArgs(undefined as unknown as CoreTool['inputSchema'])).toEqual({});
+    expect(generateExampleArgs({ type: 'string' } as unknown as CoreTool['inputSchema'])).toEqual(
+      {},
+    );
   });
 
   it('describes built-in and extension tools using canonical names', () => {
@@ -234,24 +248,22 @@ describe('ToolRouter', () => {
         getNetworkRequests: vi.fn(() => []),
       },
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 50,
-          domain: 'maintenance',
-          isActive: false,
-        },
-        {
-          name: 'network_get_requests',
-          shortDescription: 'Inspect captured requests',
-          score: 20,
-          domain: 'network',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 50,
+        domain: 'maintenance',
+        isActive: false,
+      },
+      {
+        name: 'network_get_requests',
+        shortDescription: 'Inspect captured requests',
+        score: 20,
+        domain: 'network',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'capture network traffic for this page', context: { autoActivate: false } },
@@ -296,24 +308,22 @@ describe('ToolRouter', () => {
         getNetworkRequests: vi.fn(() => [{ id: '1' }]),
       },
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 60,
-          domain: 'maintenance',
-          isActive: false,
-        },
-        {
-          name: 'page_navigate',
-          shortDescription: 'Navigate to a page',
-          score: 10,
-          domain: 'browser',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 60,
+        domain: 'maintenance',
+        isActive: false,
+      },
+      {
+        name: 'page_navigate',
+        shortDescription: 'Navigate to a page',
+        score: 10,
+        domain: 'browser',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'capture network traffic for this page', context: { autoActivate: false } },
@@ -330,24 +340,22 @@ describe('ToolRouter', () => {
 
   it('boosts preferred domains for non-workflow searches', async () => {
     const ctx = createCtx();
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'page_navigate',
-          shortDescription: 'Navigate to a page',
-          score: 10,
-          domain: 'browser',
-          isActive: false,
-        },
-        {
-          name: 'network_get_requests',
-          shortDescription: 'Inspect captured requests',
-          score: 9.5,
-          domain: 'network',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'page_navigate',
+        shortDescription: 'Navigate to a page',
+        score: 10,
+        domain: 'browser',
+        isActive: false,
+      },
+      {
+        name: 'network_get_requests',
+        shortDescription: 'Inspect captured requests',
+        score: 9.5,
+        domain: 'network',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'inspect requests', context: { preferredDomain: 'network', autoActivate: false } },
@@ -815,7 +823,7 @@ describe('ToolRouter', () => {
           ],
         ]),
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       const response = await routeToolRequest({ task: 'foo' }, ctx, searchEngine);
       // It should effectively ignore 'no-route' and return an empty recommendation
       expect(response.recommendations).toHaveLength(0);
@@ -830,17 +838,19 @@ describe('ToolRouter', () => {
           }),
         },
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       // Triggers getRoutingState -> probeNetworkEnabled
       await routeToolRequest({ task: 'foo' }, ctx, searchEngine);
-      expect(ctx.consoleMonitor.isNetworkEnabled).toHaveBeenCalled();
+      const consoleMonitor = ctx.consoleMonitor;
+      expect(consoleMonitor).toBeDefined();
+      expect(consoleMonitor?.isNetworkEnabled).toHaveBeenCalled();
       // Should handle the error gracefully internally without throwing
     });
 
     it('ToolRouter.probe.ts: probeCapturedRequests handles limits fallback', async () => {
       const ctx = createCtx({
         consoleMonitor: {
-          getNetworkRequests: vi.fn((opts?: any) => {
+          getNetworkRequests: vi.fn((opts?: { limit?: number }) => {
             if (opts && opts.limit) {
               throw new Error('limit fails');
             }
@@ -848,10 +858,12 @@ describe('ToolRouter', () => {
           }),
         },
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       // Triggers getRoutingState -> probeCapturedRequests
       await routeToolRequest({ task: 'foo' }, ctx, searchEngine);
-      expect(ctx.consoleMonitor.getNetworkRequests).toHaveBeenCalledTimes(2);
+      const consoleMonitor = ctx.consoleMonitor;
+      expect(consoleMonitor).toBeDefined();
+      expect(consoleMonitor?.getNetworkRequests).toHaveBeenCalledTimes(2);
     });
 
     it('ToolRouter.probe.ts: probeCapturedRequests handles complete failure', async () => {
@@ -862,9 +874,11 @@ describe('ToolRouter', () => {
           }),
         },
       });
-      const searchEngine = { search: vi.fn(() => []) } as any;
+      const searchEngine = createSearchEngine([]);
       await routeToolRequest({ task: 'foo' }, ctx, searchEngine);
-      expect(ctx.consoleMonitor.getNetworkRequests).toHaveBeenCalled();
+      const consoleMonitor = ctx.consoleMonitor;
+      expect(consoleMonitor).toBeDefined();
+      expect(consoleMonitor?.getNetworkRequests).toHaveBeenCalled();
     });
 
     it('ToolRouter.policy.ts: buildWorkflowToolSequence handles network domain with inactive network', async () => {
