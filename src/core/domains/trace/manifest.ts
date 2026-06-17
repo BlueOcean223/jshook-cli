@@ -32,7 +32,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
       ctx.traceRecorder = new TraceRecorder();
     }
     if (!ctx.traceHandlers) {
-      ctx.traceHandlers = new TraceToolHandlers(ctx.traceRecorder, ctx as any);
+      ctx.traceHandlers = new TraceToolHandlers(ctx.traceRecorder, ctx);
     }
   }
   return ctx.traceHandlers!;

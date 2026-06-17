@@ -17,7 +17,7 @@ const EFFECTIVE_PLATFORM =
 async function ensure(ctx: CoreDomainContext): Promise<H> {
   const { ProcessToolHandlers } = await import('@core/domains/process/index');
 
-  if (!ctx.processHandlers) ctx.processHandlers = new ProcessToolHandlers(ctx as any);
+  if (!ctx.processHandlers) ctx.processHandlers = new ProcessToolHandlers(ctx);
   return ctx.processHandlers;
 }
 

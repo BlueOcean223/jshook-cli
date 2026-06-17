@@ -77,7 +77,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
       antiCheatDetector.antiCheatDetector,
       ctx.eventBus,
       globalProcessManager,
-      ctx as any,
+      ctx,
     );
   } else {
     // macOS/Linux: Win32-only engines not available — pass null
@@ -95,7 +95,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
       null, // antiCheatDetector
       ctx.eventBus,
       globalProcessManager,
-      ctx as any,
+      ctx,
     );
   }
   return ctxAny[DEP_KEY] as H;

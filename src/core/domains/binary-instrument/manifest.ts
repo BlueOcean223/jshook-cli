@@ -91,7 +91,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
 
   let handlers = ctx.getDomainInstance<H>(DEP_KEY);
   if (!handlers) {
-    handlers = new BinaryInstrumentHandlers(ctx as any, new GhidraAnalyzer(), new HookGenerator());
+    handlers = new BinaryInstrumentHandlers(ctx, new GhidraAnalyzer(), new HookGenerator());
     ctx.setDomainInstance(DEP_KEY, handlers);
   }
 

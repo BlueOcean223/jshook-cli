@@ -26,6 +26,8 @@ export interface CoreDomainContext {
   baseTier: ToolProfileId;
   activatedToolNames: Set<string>;
   extensionToolsByName: Map<string, CoreExtensionToolRecord>;
+  extensionPluginsById: Map<string, unknown>;
+  extensionPluginRuntimeById: Map<string, unknown>;
   metaToolsByName: Map<string, CoreMetaToolRecord>;
   extensionWorkflowsById: Map<string, CoreWorkflowDescriptor>;
   extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;
