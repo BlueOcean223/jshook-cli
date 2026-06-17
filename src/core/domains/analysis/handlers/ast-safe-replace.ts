@@ -6,7 +6,9 @@ interface ProtectedRange {
   end: number;
 }
 
-type SafeReplaceCallback = (match: string, ...args: any[]) => string;
+type SafeReplaceCallback = {
+  bivarianceHack(match: string, ...args: unknown[]): string;
+}['bivarianceHack'];
 
 const REGEX_OPENER_PREV = new Set([
   '=',

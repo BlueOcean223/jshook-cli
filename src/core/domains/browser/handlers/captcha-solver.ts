@@ -36,6 +36,15 @@ interface SolveResult {
   durationMs: number;
 }
 
+interface CaptchaPageLike {
+  url(): string;
+  screenshot?: (options?: { type?: 'png' | 'jpeg' }) => Promise<Buffer | string>;
+  evaluate<R = unknown, Args extends readonly unknown[] = readonly unknown[]>(
+    pageFunction: (...args: Args) => R | Promise<R>,
+    ...args: Args
+  ): Promise<R>;
+}
+
 type PublicChallengeType = 'image' | 'widget' | 'browser_check';
 type SolverTaskKind =
   | 'image'
@@ -116,6 +125,32 @@ function resolveExternalServiceName(args: Record<string, unknown>): string {
   const legacyOverride = resolveLegacyServiceOverride(args.provider);
   const configured = (process.env.CAPTCHA_PROVIDER || '').trim().toLowerCase();
   return legacyOverride || configured || '2captcha';
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function toCaptchaPageLike(page: unknown): CaptchaPageLike | null {
+  if (!isRecord(page) || typeof page.url !== 'function' || typeof page.evaluate !== 'function') {
+    return null;
+  }
+
+  const url = page.url;
+  const evaluate = page.evaluate;
+  const screenshot = page.screenshot;
+
+  return {
+    url: () => String(url.call(page)),
+    evaluate: ((pageFunction: (...args: readonly unknown[]) => unknown, ...args: unknown[]) =>
+      evaluate.call(page, pageFunction, ...args)) as CaptchaPageLike['evaluate'],
+    ...(typeof screenshot === 'function'
+      ? {
+          screenshot: (options?: { type?: 'png' | 'jpeg' }) =>
+            screenshot.call(page, options) as Promise<Buffer | string>,
+        }
+      : {}),
+  };
 }
 
 function getSolverBaseUrl(service: string): string {
@@ -257,12 +292,10 @@ async function solveWithJsonTaskApi(
   throw new Error(`${service} solve timeout after ${timeoutMs}ms`);
 }
 
-async function captureCaptchaImageBase64(page: {
-  screenshot?: (options?: Record<string, unknown>) => Promise<Buffer>;
-}): Promise<string> {
+async function captureCaptchaImageBase64(page: CaptchaPageLike): Promise<string> {
   if (typeof page.screenshot === 'function') {
-    const buffer = await page.screenshot({ type: 'png' });
-    return buffer.toString('base64');
+    const image = await page.screenshot({ type: 'png' });
+    return Buffer.isBuffer(image) ? image.toString('base64') : image;
   }
 
   throw new Error('Could not capture image CAPTCHA payload from the current page.');
@@ -295,9 +328,7 @@ function normalizeTokenInjectionConfig(args: Record<string, unknown>): {
 }
 
 async function injectCaptchaToken(
-  page: {
-    evaluate: (...args: any[]) => Promise<unknown>;
-  },
+  page: CaptchaPageLike,
   token: string,
   config: { responseSelector?: string; callbackName?: string },
 ): Promise<void> {
@@ -435,7 +466,7 @@ export async function handleCaptchaVisionSolve(
   args: Record<string, unknown>,
   collector: CodeCollector,
 ): Promise<ToolResponse> {
-  const page = await collector.getActivePage();
+  const page = toCaptchaPageLike(await collector.getActivePage());
   if (!page) return R.fail('No active page.').build();
 
   const mode = normalizeSolverMode(args.mode ?? args.provider ?? process.env.CAPTCHA_PROVIDER);
@@ -483,8 +514,7 @@ export async function handleCaptchaVisionSolve(
     try {
       const imageBase64 =
         taskKind === 'image'
-          ? (normalizeBase64Payload(args.imageBase64) ??
-            (await captureCaptchaImageBase64(page as typeof page & any)))
+          ? (normalizeBase64Payload(args.imageBase64) ?? (await captureCaptchaImageBase64(page)))
           : undefined;
 
       const result: SolveResult =
@@ -538,7 +568,7 @@ export async function handleWidgetChallengeSolve(
   args: Record<string, unknown>,
   collector: CodeCollector,
 ): Promise<ToolResponse> {
-  const page = await collector.getActivePage();
+  const page = toCaptchaPageLike(await collector.getActivePage());
   if (!page) return R.fail('No active page.').build();
 
   const mode = normalizeSolverMode(args.mode ?? args.provider ?? process.env.CAPTCHA_PROVIDER);
