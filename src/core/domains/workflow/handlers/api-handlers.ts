@@ -117,7 +117,7 @@ export class ApiHandlers {
 
     try {
       const resp = await this.state.deps.browserHandlers.handlePageEvaluate({ code: probeCode });
-      const data = R.parse<any>(resp);
+      const data = R.parse<Record<string, unknown>>(resp);
       return R.ok().merge(data).json();
     } catch (error) {
       logger.error('[api_probe_batch] Error:', error);

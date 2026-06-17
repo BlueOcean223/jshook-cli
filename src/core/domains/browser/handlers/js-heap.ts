@@ -120,7 +120,7 @@ export class JSHeapSearchHandlers {
         const snapshotData = snapshotChunks.join('');
         snapshotChunks.length = 0;
         const matches = await this.searchSnapshot(snapshotData, pattern, maxResults, caseSensitive);
-        const result = {
+        const result: Record<string, unknown> = {
           success: true,
           pattern,
           caseSensitive,
@@ -135,7 +135,8 @@ export class JSHeapSearchHandlers {
               : 'No matches found. The value may be encrypted, compressed, or stored in a non-string form.',
         };
 
-        return R.ok().build(this.detailedDataManager.smartHandle(result, 51200) as any);
+        const payload = this.detailedDataManager.smartHandle(result, 51200);
+        return R.ok().build({ ...payload });
       } catch (error) {
         logger.error('[js_heap_search] Error:', error);
         return R.fail(error).build();
