@@ -230,7 +230,7 @@ export class StealthInjectionHandlers {
       const result = await verifier.verify(page);
 
       return R.ok()
-        .merge(result as any)
+        .merge({ ...result })
         .build();
     } catch (err) {
       return R.fail(
