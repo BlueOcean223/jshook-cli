@@ -250,6 +250,45 @@ describe('jshook daemon session CLI', () => {
     );
   }, 120_000);
 
+  it('closes one named session without stopping the daemon', async () => {
+    const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-close-'));
+    daemonStateDirs.add(stateDir);
+    const env = { JSHOOK_DAEMON_STATE_DIR: stateDir };
+
+    const start = await runCli(['daemon', 'start', '--json'], env);
+    expect(start.code).toBe(0);
+
+    const describeResult = await runCli(
+      ['tools', 'describe', 'detect_obfuscation', '--session', 'close-me', '--json'],
+      env,
+    );
+    expect(describeResult.code).toBe(0);
+
+    const close = await runCli(['daemon', 'session', 'close', 'close-me', '--json'], env);
+    expect(close.code).toBe(0);
+    const closeEnvelope = parseStdout(close);
+    expect(closeEnvelope.success).toBe(true);
+    expect(closeEnvelope.data).toEqual(
+      expect.objectContaining({
+        running: true,
+        session: 'close-me',
+        closed: true,
+      }),
+    );
+
+    const status = await runCli(['daemon', 'status', '--json'], env);
+    expect(status.code).toBe(0);
+    const statusEnvelope = parseStdout(status);
+    expect((statusEnvelope.data as { running?: boolean }).running).toBe(true);
+    expect((statusEnvelope.data as { sessions?: Array<{ name: string }> }).sessions).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'close-me' })]),
+    );
+
+    const closeAgain = await runCli(['daemon', 'session', 'close', 'close-me', '--json'], env);
+    expect(closeAgain.code).toBe(0);
+    expect((parseStdout(closeAgain).data as { closed?: boolean }).closed).toBe(false);
+  }, 120_000);
+
   const browserSmoke = process.env.JSHOOK_DAEMON_BROWSER_SMOKE === '1' ? it : it.skip;
 
   browserSmoke(

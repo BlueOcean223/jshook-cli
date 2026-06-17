@@ -7,6 +7,7 @@ import type {
   DaemonEnvelope,
   DaemonOperation,
   DaemonRpcRequest,
+  DaemonSessionCloseResult,
   DaemonStartResult,
   DaemonState,
   DaemonStatus,
@@ -174,6 +175,17 @@ export async function stopDaemon(stateDir?: string): Promise<DaemonStopResult> {
   }
 }
 
+export async function closeDaemonSession(
+  session: string,
+  stateDir?: string,
+): Promise<DaemonSessionCloseResult> {
+  const state = await readDaemonState(stateDir);
+  return requestDaemon<DaemonSessionCloseResult>(state, '/sessions/close', {
+    method: 'POST',
+    body: { session },
+  });
+}
+
 async function callRpc<T>(
   stateDir: string | undefined,
   session: string,
@@ -268,4 +280,10 @@ export function isDaemonSessionRuntime(runtime: CliRuntime): runtime is DaemonSe
   return runtime instanceof DaemonSessionRuntime;
 }
 
-export type { DaemonStartResult, DaemonStatus, DaemonStatusResult, DaemonStopResult };
+export type {
+  DaemonSessionCloseResult,
+  DaemonStartResult,
+  DaemonStatus,
+  DaemonStatusResult,
+  DaemonStopResult,
+};

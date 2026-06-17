@@ -127,6 +127,13 @@ export interface DaemonStopResult {
   stateFile: string;
 }
 
+export interface DaemonSessionCloseResult {
+  running: boolean;
+  session: string;
+  closed: boolean;
+  stateFile: string;
+}
+
 export function resolveDaemonStateDir(explicit?: string): string {
   const configured = explicit ?? process.env.JSHOOK_DAEMON_STATE_DIR;
   if (configured && configured.trim().length > 0) {

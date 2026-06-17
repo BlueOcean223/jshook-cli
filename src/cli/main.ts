@@ -4,6 +4,7 @@ import { CliError, toCliError } from './errors';
 import { errorEnvelope, successEnvelope, writeEnvelope, type OutputOptions } from './output';
 import { createCoreRuntime } from '@core/runtime';
 import {
+  closeDaemonSession,
   DaemonSessionRuntime,
   getDaemonStatus,
   isDaemonSessionRuntime,
@@ -662,6 +663,20 @@ function registerDaemonCommands(program: Command): void {
       .option('--state-dir <path>', 'daemon state directory'),
   ).action(async (options: DaemonCommandOptions, command: Command) => {
     await runCliCommand('daemon stop', command, options, async () => stopDaemon(options.stateDir));
+  });
+
+  const session = daemon.command('session').description('Manage daemon sessions');
+
+  addCommonOptions(
+    session
+      .command('close')
+      .description('Close one named daemon session')
+      .argument('<name>', 'daemon session name')
+      .option('--state-dir <path>', 'daemon state directory'),
+  ).action(async (name: string, options: DaemonCommandOptions, command: Command) => {
+    await runCliCommand('daemon session close', command, options, async () =>
+      closeDaemonSession(name, options.stateDir),
+    );
   });
 
   daemon

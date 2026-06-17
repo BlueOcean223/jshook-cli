@@ -9,6 +9,7 @@ HTTP RPC endpoint on `127.0.0.1` using a per-process bearer token stored in the 
 ```bash
 node dist/cli.mjs daemon start --json
 node dist/cli.mjs daemon status --json
+node dist/cli.mjs daemon session close work --json
 node dist/cli.mjs daemon stop --json
 ```
 
@@ -49,6 +50,9 @@ Session cleanup is controlled by:
 - `JSHOOK_DAEMON_MAX_SESSIONS`, default `32`.
 
 Expired sessions are closed during status/RPC handling and by a periodic sweep.
+
+Use `jshook daemon session close <name> --json` to release one named session without stopping the
+daemon. Closing a missing session is safe and returns `closed:false`.
 
 ## Browser Smoke
 

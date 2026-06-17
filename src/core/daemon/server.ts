@@ -6,6 +6,7 @@ import type {
   DaemonEnvelope,
   DaemonOperation,
   DaemonRpcRequest,
+  DaemonSessionCloseResult,
   DaemonSessionSummary,
   DaemonState,
   DaemonStatus,
@@ -254,6 +255,29 @@ export async function serveDaemon(options: ServeDaemonOptions): Promise<void> {
         const data: DaemonStopResult = { running: false, stopped: true, stateFile };
         writeJson(res, 200, success(data));
         resolveShutdown?.();
+        return;
+      }
+
+      if (req.method === 'POST' && req.url === '/sessions/close') {
+        const body = (await readJsonBody(req, maxBodyBytes)) as { session?: unknown };
+        if (typeof body.session !== 'string' || body.session.length === 0) {
+          writeJson(res, 400, failure('VALIDATION', 'Missing daemon session name'));
+          return;
+        }
+
+        await cleanupExpiredSessions();
+        const session = sessions.get(body.session);
+        if (session) {
+          await closeSession(session);
+        }
+
+        const data: DaemonSessionCloseResult = {
+          running: true,
+          session: body.session,
+          closed: session !== undefined,
+          stateFile,
+        };
+        writeJson(res, 200, success(data));
         return;
       }
 
