@@ -69,6 +69,21 @@ interface UploadContextLike {
   $(selector: string): Promise<UploadableElementHandle | null>;
 }
 
+interface ResolvableFrameLike {
+  url(): string;
+}
+
+interface FrameElementHandleLike<TFrame extends ResolvableFrameLike> {
+  contentFrame(): Promise<TFrame | null>;
+}
+
+export interface FrameResolvingPage<TFrame extends ResolvableFrameLike = Frame> {
+  mainFrame(): TFrame;
+  frames(): TFrame[];
+  waitForSelector(selector: string, options?: { timeout?: number }): Promise<unknown>;
+  $(selector: string): Promise<FrameElementHandleLike<TFrame> | null>;
+}
+
 export class PageController {
   private pagePersistentScripts = new WeakMap<
     Page,
@@ -360,7 +375,10 @@ export class PageController {
    * Resolve a child frame from the active page.
    * When no options are provided (or both fields are undefined), returns page.mainFrame().
    */
-  async resolveFrame(page: Page, options?: FrameResolveOptions): Promise<Frame> {
+  async resolveFrame<TFrame extends ResolvableFrameLike>(
+    page: FrameResolvingPage<TFrame>,
+    options?: FrameResolveOptions,
+  ): Promise<TFrame> {
     if (!options) return page.mainFrame();
 
     if (options.frameUrl) {
@@ -840,15 +858,13 @@ export async function evaluateWithTimeout(
 ): Promise<unknown>;
 export async function evaluateWithTimeout<Args extends readonly unknown[], Result>(
   page: Page,
-  pageFunction: string | ((...args: never[]) => Result),
+  pageFunction: string | ((...args: Args) => Result),
   ...args: Args
 ): Promise<Awaited<Result> | unknown> {
-  return evaluateOnContextWithTimeout(
-    page,
-    page,
-    pageFunction as any,
-    ...(args as unknown as never[]),
-  );
+  if (typeof pageFunction === 'string') {
+    return evaluateOnContextWithTimeout(page, page, pageFunction, ...args);
+  }
+  return evaluateOnContextWithTimeout(page, page, pageFunction, ...args);
 }
 
 /**

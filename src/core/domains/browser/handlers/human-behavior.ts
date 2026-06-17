@@ -6,6 +6,7 @@
  */
 import type { CodeCollector } from '@core/domains/shared/modules/collector';
 import type { PageController } from '@core/domains/shared/modules/collector';
+import type { Frame, Page } from 'rebrowser-puppeteer-core';
 import type { FrameResolveOptions } from '@modules/collector/PageController';
 import { argString, argNumber, argBool } from '@core/domains/shared/parse-args';
 import { handleSafe, type ToolResponse } from '@core/domains/shared/ResponseBuilder';
@@ -89,7 +90,7 @@ async function resolveContext(
   collector: CodeCollector,
   pageController?: PageController,
   frameOptions?: FrameResolveOptions,
-) {
+): Promise<{ page: Page; context: Page | Frame } | null> {
   const page = await collector.getActivePage();
   if (!page) {
     return null;
@@ -103,16 +104,20 @@ async function resolveContext(
     throw new Error('frameUrl/frameSelector requires PageController');
   }
 
-  const context = await pageController.resolveFrame(page as any, frameOptions);
+  const context = await pageController.resolveFrame(page, frameOptions);
   return { page, context };
 }
 
-async function toPageCoordinates(page: any, context: any, point: Point): Promise<Point> {
+function hasFrameElement(context: Page | Frame): context is Frame {
+  return 'frameElement' in context && typeof context.frameElement === 'function';
+}
+
+async function toPageCoordinates(page: Page, context: Page | Frame, point: Point): Promise<Point> {
   if (context === page) {
     return point;
   }
 
-  if (typeof context.frameElement !== 'function') {
+  if (!hasFrameElement(context)) {
     return point;
   }
 

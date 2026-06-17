@@ -15,6 +15,7 @@ import type { ToolResponse } from '@core/domains/shared/ResponseBuilder';
 
 interface CamoufoxElementLike {
   screenshot(options: { path?: string; type?: 'png' | 'jpeg'; quality?: number }): Promise<Buffer>;
+  contentFrame(): Promise<CamoufoxFrameLike | null>;
 }
 
 interface CamoufoxEvaluateContextLike {
@@ -68,10 +69,7 @@ export class PageEvaluationHandlers {
     if (!frameOptions?.frameUrl && !frameOptions?.frameSelector) {
       return page;
     }
-    return (await this.deps.pageController.resolveFrame(
-      page as any,
-      frameOptions,
-    )) as unknown as CamoufoxEvaluateContextLike;
+    return await this.deps.pageController.resolveFrame(page, frameOptions);
   }
 
   async handlePageEvaluate(args: Record<string, unknown>): Promise<ToolResponse> {

@@ -9,10 +9,6 @@ interface CamoufoxKeyboardLike {
   press(key: string): Promise<void>;
 }
 
-interface CamoufoxFileInputLike {
-  setInputFiles(files: string[]): Promise<void>;
-}
-
 interface CamoufoxInteractionContextLike {
   click(
     selector: string,
@@ -24,20 +20,23 @@ interface CamoufoxInteractionContextLike {
 }
 
 interface CamoufoxFrameElementLike {
-  contentFrame(): Promise<CamoufoxInteractionContextLike | null>;
+  contentFrame(): Promise<CamoufoxFrameLike | null>;
   setInputFiles?(files: string[]): Promise<void>;
 }
 
-interface CamoufoxFrameLike extends CamoufoxInteractionContextLike {
+interface CamoufoxSelectorContextLike extends CamoufoxInteractionContextLike {
+  $(selector: string): Promise<CamoufoxFrameElementLike | null>;
+}
+
+interface CamoufoxFrameLike extends CamoufoxSelectorContextLike {
   url(): string;
 }
 
-interface CamoufoxPageLike extends CamoufoxInteractionContextLike {
+interface CamoufoxPageLike extends CamoufoxSelectorContextLike {
   evaluate<Arg, Result>(
     pageFunction: (arg: Arg) => Result | Promise<Result>,
     arg: Arg,
   ): Promise<Result>;
-  $(selector: string): Promise<CamoufoxFrameElementLike | null>;
   waitForSelector(selector: string, options?: { timeout?: number }): Promise<unknown>;
   frames(): CamoufoxFrameLike[];
   mainFrame(): CamoufoxFrameLike;
@@ -114,10 +113,7 @@ export class PageInteractionHandlers {
     if (!frameOptions?.frameUrl && !frameOptions?.frameSelector) {
       return page;
     }
-    return (await this.deps.pageController.resolveFrame(
-      page as any,
-      frameOptions,
-    )) as unknown as CamoufoxInteractionContextLike;
+    return await this.deps.pageController.resolveFrame(page, frameOptions);
   }
 
   async handlePageClick(args: Record<string, unknown>): Promise<ToolResponse> {
@@ -258,12 +254,10 @@ export class PageInteractionHandlers {
 
       if (this.deps.getActiveDriver() === 'camoufox') {
         const page = (await this.deps.getCamoufoxPage()) as CamoufoxPageLike;
-        const context = frameOptions
-          ? await this.deps.pageController.resolveFrame(page as any, frameOptions)
+        const context: CamoufoxSelectorContextLike = frameOptions
+          ? await this.deps.pageController.resolveFrame(page, frameOptions)
           : page;
-        const fileInput = (await (context as CamoufoxPageLike).$(
-          selector,
-        )) as CamoufoxFileInputLike | null;
+        const fileInput = await context.$(selector);
 
         if (!fileInput || typeof fileInput.setInputFiles !== 'function') {
           return R.fail(`File input not found: ${selector}`).build({ driver: 'camoufox' });
