@@ -82,6 +82,7 @@ function getEnvPositiveInt(name: string): number | undefined {
 }
 
 function sessionSummary(session: RuntimeSession): DaemonSessionSummary {
+  session.runtime.sweepExpiredActivations();
   const runtimeInternals = session.runtime as unknown as {
     ctx?: {
       activatedToolNames?: Set<string>;

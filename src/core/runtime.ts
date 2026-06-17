@@ -33,6 +33,7 @@ import { TokenBudgetManager } from '@utils/TokenBudgetManager';
 import { UnifiedCacheManager } from '@utils/UnifiedCacheManager';
 import { getConfig } from '@utils/config';
 import { logger } from '@utils/logger';
+import { ACTIVATION_TTL_MINUTES } from '@src/constants';
 import type { CoreContext, CoreLogger, CoreToolSummary, ToolProfile } from './context';
 
 export interface CreateCoreRuntimeOptions {
@@ -130,7 +131,7 @@ interface LocalRuntimeContext
   baseTier: ToolProfile;
   activatedToolNames: Set<string>;
   activatedRegisteredTools: Map<string, { remove: () => void }>;
-  domainTtlEntries: Map<string, unknown>;
+  domainTtlEntries: Map<string, ActivationTtlEntry>;
   recentToolInvocations: Map<string, number>;
   domainInstanceMap: Map<string, unknown>;
   registerSingleTool(toolDef: Tool): { remove: () => void };
@@ -242,6 +243,11 @@ interface SearchResultLike {
   isActive: boolean;
 }
 
+interface ActivationTtlEntry {
+  domain: string | null;
+  expiresAtMs: number;
+}
+
 function getActiveToolNamesForRuntime(ctx: LocalRuntimeContext): Set<string> {
   const names = new Set<string>(ctx.selectedTools.map((tool) => tool.name));
   for (const name of ctx.activatedToolNames) names.add(name);
@@ -296,6 +302,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   listTools(options: { domain?: string; profile?: ToolProfile } = {}): CoreToolSummary[] {
+    this.sweepExpiredActivations();
     const profile = normalizeProfile(options.profile ?? this.profile);
     let tools = getToolsForProfile(profile);
     if (options.domain) {
@@ -305,6 +312,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   describeTool(name: string): CoreToolSummary | null {
+    this.sweepExpiredActivations();
     const canonicalName = normalizeToolName(name);
     const registration = getRegistrationByName(canonicalName);
     if (!registration) return null;
@@ -312,6 +320,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async describeToolAsync(name: string): Promise<CoreToolSummary | null> {
+    this.sweepExpiredActivations();
     const canonicalName = normalizeToolName(name);
     const registration = await this.ensureToolRegistration(canonicalName);
     if (!registration) return null;
@@ -319,6 +328,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async searchTools(query: string, options: { top?: number } = {}): Promise<unknown[]> {
+    this.sweepExpiredActivations();
     const engine = await getSearchEngine(this.ctx);
     const results = await engine.search(
       query,
@@ -334,6 +344,7 @@ export class LocalCoreRuntime implements CoreContext {
     task: string,
     options: { maxRecommendations?: number; preferredDomain?: string } = {},
   ): Promise<unknown> {
+    this.sweepExpiredActivations();
     const engine = await getSearchEngine(this.ctx);
     const response = await routeToolRequest(
       {
@@ -351,6 +362,7 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async invokeTool(name: string, args: Record<string, unknown>): Promise<ToolInvocationResult> {
+    this.sweepExpiredActivations();
     const canonicalName = normalizeToolName(name);
     const registration = await this.ensureToolRegistration(canonicalName);
     if (!registration) {
@@ -365,10 +377,13 @@ export class LocalCoreRuntime implements CoreContext {
         this.ctx.enabledDomains.add(domain);
       }
       this.ctx.activatedToolNames.add(canonicalName);
-      this.ctx.activatedRegisteredTools.set(canonicalName, { remove: () => undefined });
+      this.ctx.activatedRegisteredTools.set(canonicalName, {
+        remove: () => this.ctx.router.removeHandler(canonicalName),
+      });
       this.ctx.router.addHandlers(
         createToolHandlerMap(this.ctx.handlerDeps, new Set([canonicalName])),
       );
+      this.touchActivatedTool(canonicalName, domain);
     }
 
     const validatedArgs = validateToolArgsAgainstSchema(
@@ -377,6 +392,9 @@ export class LocalCoreRuntime implements CoreContext {
       args,
     );
     const rawResponse = await this.executeToolWithTracking(canonicalName, validatedArgs);
+    if (this.ctx.activatedToolNames.has(canonicalName)) {
+      this.touchActivatedTool(canonicalName, domain);
+    }
     return {
       tool: canonicalName,
       domain,
@@ -386,8 +404,56 @@ export class LocalCoreRuntime implements CoreContext {
   }
 
   async close(): Promise<void> {
+    this.sweepExpiredActivations();
     const scheduler = this.ctx.getDomainInstance<{ dispose?: () => void }>('snapshotScheduler');
     scheduler?.dispose?.();
+  }
+
+  sweepExpiredActivations(nowMs = Date.now()): void {
+    for (const [toolName, entry] of this.ctx.domainTtlEntries) {
+      if (entry.expiresAtMs <= nowMs) {
+        this.removeActivatedTool(toolName, entry.domain);
+      }
+    }
+  }
+
+  private activationTtlMs(): number {
+    return Math.max(0, ACTIVATION_TTL_MINUTES) * 60_000;
+  }
+
+  private touchActivatedTool(toolName: string, domain: string | null): void {
+    const ttlMs = this.activationTtlMs();
+    if (ttlMs <= 0) {
+      this.ctx.domainTtlEntries.delete(toolName);
+      return;
+    }
+    this.ctx.domainTtlEntries.set(toolName, {
+      domain,
+      expiresAtMs: Date.now() + ttlMs,
+    });
+  }
+
+  private removeActivatedTool(toolName: string, domain: string | null): void {
+    if (!this.ctx.activatedToolNames.delete(toolName)) {
+      this.ctx.domainTtlEntries.delete(toolName);
+      return;
+    }
+
+    this.ctx.activatedRegisteredTools.get(toolName)?.remove();
+    this.ctx.activatedRegisteredTools.delete(toolName);
+    this.ctx.domainTtlEntries.delete(toolName);
+    this.ctx.router.removeHandler(toolName);
+
+    if (domain && !this.hasVisibleToolInDomain(domain)) {
+      this.ctx.enabledDomains.delete(domain);
+    }
+  }
+
+  private hasVisibleToolInDomain(domain: string): boolean {
+    return (
+      this.ctx.selectedTools.some((tool) => getToolDomain(tool.name) === domain) ||
+      [...this.ctx.activatedToolNames].some((toolName) => getToolDomain(toolName) === domain)
+    );
   }
 
   private async ensureToolRegistration(canonicalName: string) {
@@ -427,7 +493,7 @@ export class LocalCoreRuntime implements CoreContext {
       baseTier: this.profile,
       activatedToolNames: new Set<string>(),
       activatedRegisteredTools: new Map<string, { remove: () => void }>(),
-      domainTtlEntries: new Map(),
+      domainTtlEntries: new Map<string, ActivationTtlEntry>(),
       recentToolInvocations: new Map<string, number>(),
       metaToolsByName: new Map(),
       clientSupportsListChanged: false,
