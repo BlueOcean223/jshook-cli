@@ -924,12 +924,16 @@ export class ToolSearchEngine {
    * @param toolName The tool that was invoked
    * @param _lastQuery The search query that led to this tool call (reserved for future use)
    */
-  recordToolCallFeedback(toolName: string, _lastQuery: string): void {
+  recordToolCallFeedback(toolName: string, _lastQuery: string, usedAtMs = Date.now()): void {
     this.feedbackTracker.recordToolCallFeedback(toolName, !!this.embeddingEngine);
+    this.recordRecentToolInvocation(toolName, usedAtMs);
+  }
+
+  recordRecentToolInvocation(toolName: string, usedAtMs = Date.now()): void {
     this.queryCache.clear();
     // Move-to-end ensures LRU ordering via Map insertion-order semantics.
     this.recencyTracker.delete(toolName);
-    this.recencyTracker.set(toolName, Date.now());
+    this.recencyTracker.set(toolName, usedAtMs);
     while (this.recencyTracker.size > SEARCH_RECENCY_TRACKER_MAX) {
       const oldest = this.recencyTracker.keys().next().value;
       if (oldest === undefined) break;

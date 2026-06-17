@@ -1,7 +1,11 @@
 import { createCoreEventBus } from '@core/events/event-bus';
 import { createDomainProxy, resolveEnabledDomains } from '@core/runtime/domain';
 import { validateToolArgsAgainstSchema } from '@core/tools/validation';
-import { getSearchEngine, type CoreSearchRuntimeContext } from '@core/search/runtime';
+import {
+  getSearchEngine,
+  recordRuntimeToolInvocation,
+  type CoreSearchRuntimeContext,
+} from '@core/search/runtime';
 import { ToolExecutionRouter } from '@core/tools/execution-router';
 import { routeToolRequest } from '@core/tools/router';
 import type { CoreRouterContext } from '@core/tools/router.types';
@@ -127,6 +131,7 @@ interface LocalRuntimeContext
   activatedToolNames: Set<string>;
   activatedRegisteredTools: Map<string, { remove: () => void }>;
   domainTtlEntries: Map<string, unknown>;
+  recentToolInvocations: Map<string, number>;
   domainInstanceMap: Map<string, unknown>;
   registerSingleTool(toolDef: Tool): { remove: () => void };
   reloadExtensions(): Promise<{
@@ -423,6 +428,7 @@ export class LocalCoreRuntime implements CoreContext {
       activatedToolNames: new Set<string>(),
       activatedRegisteredTools: new Map<string, { remove: () => void }>(),
       domainTtlEntries: new Map(),
+      recentToolInvocations: new Map<string, number>(),
       metaToolsByName: new Map(),
       clientSupportsListChanged: false,
       httpSockets: new Set(),
@@ -527,6 +533,7 @@ export class LocalCoreRuntime implements CoreContext {
       } catch {
         // Token-budget accounting must not break CLI calls.
       }
+      recordRuntimeToolInvocation(this.ctx, name);
       return response;
     } finally {
       this.ctx.setDomainInstance('activeToolArgs', undefined);

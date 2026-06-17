@@ -13,7 +13,11 @@ import {
 import type { CoreWorkflowRuntimeRecord } from '@core/tools/router.types';
 import type { CoreTool, ToolProfileId } from '@core/tools/types';
 import { ensureAllDomainsLoaded, getAllManifests, getAllRegistrations } from '@core/tools/registry';
-import { SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER } from '@src/constants';
+import {
+  SEARCH_RECENCY_TRACKER_MAX,
+  SEARCH_RECENCY_WINDOW_MS,
+  SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER,
+} from '@src/constants';
 import { ToolSearchEngine } from './ToolSearchEngineImpl';
 
 export interface CoreExtensionToolRecord {
@@ -32,6 +36,7 @@ export interface CoreSearchRuntimeContext {
   };
   extensionToolsByName: Map<string, CoreExtensionToolRecord>;
   extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;
+  recentToolInvocations?: Map<string, number>;
 }
 
 // ── active-tool helpers ──
@@ -135,6 +140,46 @@ export function buildSearchSignature(ctx: CoreSearchRuntimeContext): string {
   return [ctx.extensionWorkflowRuntimeById.size, extParts.join('|')].join('::');
 }
 
+function pruneRecentToolInvocations(invocations: Map<string, number>, nowMs = Date.now()): void {
+  if (SEARCH_RECENCY_WINDOW_MS > 0) {
+    for (const [toolName, usedAtMs] of invocations) {
+      if (nowMs - usedAtMs > SEARCH_RECENCY_WINDOW_MS) {
+        invocations.delete(toolName);
+      }
+    }
+  }
+
+  while (invocations.size > SEARCH_RECENCY_TRACKER_MAX) {
+    const oldest = invocations.keys().next().value;
+    if (oldest === undefined) break;
+    invocations.delete(oldest);
+  }
+}
+
+function replayRecentToolInvocations(
+  engine: ToolSearchEngine,
+  invocations: ReadonlyMap<string, number>,
+): void {
+  for (const [toolName, usedAtMs] of invocations) {
+    engine.recordRecentToolInvocation(toolName, usedAtMs);
+  }
+}
+
+export function recordRuntimeToolInvocation(
+  ctx: CoreSearchRuntimeContext & { recentToolInvocations: Map<string, number> },
+  toolName: string,
+  usedAtMs = Date.now(),
+): void {
+  ctx.recentToolInvocations.delete(toolName);
+  ctx.recentToolInvocations.set(toolName, usedAtMs);
+  pruneRecentToolInvocations(ctx.recentToolInvocations, usedAtMs);
+
+  const cached = searchEngineCache.get(ctx);
+  if (cached?.signature === buildSearchSignature(ctx)) {
+    cached.engine.recordRecentToolInvocation(toolName, usedAtMs);
+  }
+}
+
 export async function getSearchEngine(ctx: CoreSearchRuntimeContext): Promise<ToolSearchEngine> {
   await ensureAllDomainsLoaded();
 
@@ -163,6 +208,10 @@ export async function getSearchEngine(ctx: CoreSearchRuntimeContext): Promise<To
     ctx.config?.search,
     buildSceneKeywordsFromManifests(),
   );
+  if (ctx.recentToolInvocations) {
+    pruneRecentToolInvocations(ctx.recentToolInvocations);
+    replayRecentToolInvocations(engine, ctx.recentToolInvocations);
+  }
   engine.extensionEtag = signature;
   searchEngineCache.set(ctx, { signature, engine });
   return engine;
