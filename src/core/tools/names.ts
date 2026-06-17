@@ -1,15 +1,5 @@
 export function normalizeToolName(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed.startsWith('mcp__')) {
-    return trimmed;
-  }
-
-  const parts = trimmed.split('__');
-  if (parts.length < 3) {
-    return trimmed;
-  }
-
-  return parts.slice(2).join('__');
+  return name.trim();
 }
 
 export function validateToolNameArray(args: Record<string, unknown>): {

@@ -23,7 +23,7 @@ const defaultProjectRoot =
     : fileURLToPath(new URL('..', import.meta.url));
 
 function resolveProjectRoot(env: NodeJS.ProcessEnv = process.env): string {
-  const requestedRoot = env.JSHOOK_PROJECT_ROOT?.trim() || env.MCP_PROJECT_ROOT?.trim();
+  const requestedRoot = env.JSHOOK_PROJECT_ROOT?.trim();
   if (!requestedRoot) {
     return defaultProjectRoot;
   }

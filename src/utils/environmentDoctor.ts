@@ -73,12 +73,12 @@ function readInstalledPackageJson(packageName: string): { version?: string } {
   return require(resolvePackageJsonPath(packageName)) as { version?: string };
 }
 
-function readAliasedEnv(primaryKey: string, legacyKey: string, fallback: string): string {
-  return process.env[primaryKey] ?? process.env[legacyKey] ?? fallback;
+function readEnv(key: string, fallback: string): string {
+  return process.env[key] ?? fallback;
 }
 
-function readTrimmedAliasedEnv(primaryKey: string, legacyKey: string, fallback: string): string {
-  return process.env[primaryKey]?.trim() || process.env[legacyKey]?.trim() || fallback;
+function readTrimmedEnv(key: string, fallback: string): string {
+  return process.env[key]?.trim() || fallback;
 }
 
 export async function runEnvironmentDoctor(options?: {
@@ -102,7 +102,7 @@ export async function runEnvironmentDoctor(options?: {
         ioLimit(() =>
           checkHttpEndpoint(
             'burp-bridge',
-            readTrimmedAliasedEnv('BURP_BRIDGE_URL', 'BURP_MCP_SSE_URL', 'http://127.0.0.1:9876'),
+            readTrimmedEnv('BURP_BRIDGE_URL', 'http://127.0.0.1:9876'),
           ),
         ),
       ])
@@ -159,26 +159,15 @@ export async function runEnvironmentDoctor(options?: {
     commands,
     bridges,
     config: {
-      transport: (process.env.MCP_TRANSPORT ?? 'stdio').toLowerCase(),
-      toolProfile: (process.env.MCP_TOOL_PROFILE ?? 'search').toLowerCase(),
-      pluginRoots: readAliasedEnv(
-        'JSHOOK_PLUGIN_ROOTS',
-        'MCP_PLUGIN_ROOTS',
-        '<jshook-install>/plugins',
-      ),
-      workflowRoots: readAliasedEnv(
-        'JSHOOK_WORKFLOW_ROOTS',
-        'MCP_WORKFLOW_ROOTS',
-        '<jshook-install>/workflows',
-      ),
-      pluginSignatureRequired: readAliasedEnv(
+      toolProfile: readEnv('JSHOOK_TOOL_PROFILE', 'workflow').toLowerCase(),
+      pluginRoots: readEnv('JSHOOK_PLUGIN_ROOTS', '<jshook-install>/plugins'),
+      workflowRoots: readEnv('JSHOOK_WORKFLOW_ROOTS', '<jshook-install>/workflows'),
+      pluginSignatureRequired: readEnv(
         'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
-        'MCP_PLUGIN_SIGNATURE_REQUIRED',
         process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false',
       ),
-      pluginStrictLoad: readAliasedEnv(
+      pluginStrictLoad: readEnv(
         'JSHOOK_PLUGIN_STRICT_LOAD',
-        'MCP_PLUGIN_STRICT_LOAD',
         process.env.NODE_ENV === 'production' ? 'true (production default)' : 'false',
       ),
       artifactRetention: getArtifactRetentionConfig(),

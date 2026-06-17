@@ -27,18 +27,11 @@ describe('config utilities', () => {
     dotenvMock.config.mockClear();
     delete process.env.JSHOOK_SERVER_NAME;
     delete process.env.JSHOOK_SERVER_VERSION;
-    delete process.env.MCP_SERVER_NAME;
-    delete process.env.MCP_SERVER_VERSION;
     delete process.env.JSHOOK_SCREENSHOT_DIR;
-    delete process.env.MCP_SCREENSHOT_DIR;
     delete process.env.JSHOOK_DEBUGGER_SESSIONS_DIR;
-    delete process.env.MCP_DEBUGGER_SESSIONS_DIR;
     delete process.env.JSHOOK_EXTENSION_REGISTRY_DIR;
-    delete process.env.MCP_EXTENSION_REGISTRY_DIR;
     delete process.env.JSHOOK_TLS_KEYLOG_DIR;
-    delete process.env.MCP_TLS_KEYLOG_DIR;
     delete process.env.JSHOOK_REGISTRY_CACHE_DIR;
-    delete process.env.MCP_REGISTRY_CACHE_DIR;
     delete process.env.PUPPETEER_HEADLESS;
     delete process.env.PUPPETEER_EXECUTABLE_PATH;
     delete process.env.BROWSER_EXECUTABLE_PATH;
@@ -95,7 +88,6 @@ describe('config utilities', () => {
     const config = getConfig();
     expect(config.runtime.name).toBe('jshook-cli');
     expect(config.runtime.version.length).toBeGreaterThan(0);
-    expect(config.mcp).toBe(config.runtime);
     expect(config.puppeteer.timeout).toBe(30000);
     expect(config.cache.ttl).toBe(3600);
     expect(config.performance.maxConcurrentAnalysis).toBe(3);
@@ -114,44 +106,14 @@ describe('config utilities', () => {
     const config = getConfig();
     expect(config.runtime.name).toBe('custom-server');
     expect(config.runtime.version).toBe('9.9.9');
-    expect(config.mcp).toBe(config.runtime);
   });
 
-  it('falls back to legacy MCP server metadata environment variables', async () => {
-    process.env.MCP_SERVER_NAME = 'custom-server';
-    process.env.MCP_SERVER_VERSION = '9.9.9';
-
-    const { getConfig } = await import('@utils/config');
-    const config = getConfig();
-    expect(config.runtime.name).toBe('custom-server');
-    expect(config.runtime.version).toBe('9.9.9');
-    expect(config.mcp).toBe(config.runtime);
-  });
-
-  it('prefers JSHOOK server metadata over legacy MCP environment variables', async () => {
-    process.env.JSHOOK_SERVER_NAME = 'jshook-server';
-    process.env.JSHOOK_SERVER_VERSION = '2.0.0';
-    process.env.MCP_SERVER_NAME = 'legacy-server';
-    process.env.MCP_SERVER_VERSION = '1.0.0';
-
-    const { getConfig } = await import('@utils/config');
-    const config = getConfig();
-    expect(config.runtime.name).toBe('jshook-server');
-    expect(config.runtime.version).toBe('2.0.0');
-    expect(config.mcp).toBe(config.runtime);
-  });
-
-  it('prefers JSHOOK path environment variables over legacy MCP values', async () => {
+  it('reads JSHOOK path environment variables', async () => {
     process.env.JSHOOK_SCREENSHOT_DIR = 'screenshots/jshook';
-    process.env.MCP_SCREENSHOT_DIR = 'screenshots/legacy';
     process.env.JSHOOK_DEBUGGER_SESSIONS_DIR = 'debugger-jshook';
-    process.env.MCP_DEBUGGER_SESSIONS_DIR = 'debugger-legacy';
     process.env.JSHOOK_EXTENSION_REGISTRY_DIR = 'artifacts/extension-jshook';
-    process.env.MCP_EXTENSION_REGISTRY_DIR = 'artifacts/extension-legacy';
     process.env.JSHOOK_TLS_KEYLOG_DIR = 'artifacts/tls-jshook';
-    process.env.MCP_TLS_KEYLOG_DIR = 'artifacts/tls-legacy';
     process.env.JSHOOK_REGISTRY_CACHE_DIR = '.jshook-cache';
-    process.env.MCP_REGISTRY_CACHE_DIR = '.legacy-cache';
 
     const { getConfig } = await import('@utils/config');
     const config = getConfig();
@@ -163,25 +125,6 @@ describe('config utilities', () => {
     );
     expect(config.paths.tlsKeyLogDir).toBe(join(getProjectRoot(), 'artifacts/tls-jshook'));
     expect(config.paths.registryCacheDir).toBe(join(homedir(), '.jshook-cache'));
-  });
-
-  it('falls back to legacy MCP path environment variables', async () => {
-    process.env.MCP_SCREENSHOT_DIR = 'screenshots/legacy';
-    process.env.MCP_DEBUGGER_SESSIONS_DIR = 'debugger-legacy';
-    process.env.MCP_EXTENSION_REGISTRY_DIR = 'artifacts/extension-legacy';
-    process.env.MCP_TLS_KEYLOG_DIR = 'artifacts/tls-legacy';
-    process.env.MCP_REGISTRY_CACHE_DIR = '.legacy-cache';
-
-    const { getConfig } = await import('@utils/config');
-    const config = getConfig();
-
-    expect(config.paths.screenshotDir).toBe(join(getProjectRoot(), 'screenshots/legacy'));
-    expect(config.paths.debuggerSessionsDir).toBe(join(process.cwd(), 'debugger-legacy'));
-    expect(config.paths.extensionRegistryDir).toBe(
-      join(getProjectRoot(), 'artifacts/extension-legacy'),
-    );
-    expect(config.paths.tlsKeyLogDir).toBe(join(getProjectRoot(), 'artifacts/tls-legacy'));
-    expect(config.paths.registryCacheDir).toBe(join(homedir(), '.legacy-cache'));
   });
 
   it('reads reverse-engineering runtime limits from environment', async () => {

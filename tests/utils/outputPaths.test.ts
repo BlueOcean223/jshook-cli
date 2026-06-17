@@ -25,14 +25,12 @@ describe('outputPaths', () => {
   const testRoot = join(projectRoot, 'screenshots', 'test-vitest');
 
   beforeEach(() => {
-    process.env.MCP_SCREENSHOT_DIR = 'screenshots/test-vitest';
+    process.env.JSHOOK_SCREENSHOT_DIR = 'screenshots/test-vitest';
   });
 
   afterEach(async () => {
     delete process.env.JSHOOK_SCREENSHOT_DIR;
-    delete process.env.MCP_SCREENSHOT_DIR;
     delete process.env.JSHOOK_PROJECT_ROOT;
-    delete process.env.MCP_PROJECT_ROOT;
     await rm(testRoot, { recursive: true, force: true });
     vi.restoreAllMocks();
   });
@@ -41,19 +39,9 @@ describe('outputPaths', () => {
     expect(isAbsolute(projectRoot)).toBe(true);
   });
 
-  it('honors MCP_PROJECT_ROOT override for project-scoped paths', () => {
+  it('honors JSHOOK_PROJECT_ROOT override for project-scoped paths', () => {
     const customRoot = join(projectRoot, 'screenshots', 'test-root-override');
-    process.env.MCP_PROJECT_ROOT = customRoot;
-
-    expect(getProjectRoot()).toBe(customRoot);
-    expect(resolveOutputDirectory(undefined)).toBe(join(customRoot, 'screenshots'));
-  });
-
-  it('prefers JSHOOK_PROJECT_ROOT over legacy MCP_PROJECT_ROOT', () => {
-    const customRoot = join(projectRoot, 'screenshots', 'test-root-override');
-    const legacyRoot = join(projectRoot, 'screenshots', 'legacy-root-override');
     process.env.JSHOOK_PROJECT_ROOT = customRoot;
-    process.env.MCP_PROJECT_ROOT = legacyRoot;
 
     expect(getProjectRoot()).toBe(customRoot);
     expect(resolveOutputDirectory(undefined)).toBe(join(customRoot, 'screenshots'));

@@ -251,7 +251,7 @@ describe('ToolRouter coverage additions', () => {
 describe('ToolRouter.probe edge cases', () => {
   it('canonicalizes prefixed tool names when looking up builtin schemas', () => {
     const ctx = createCtx();
-    expect(getToolInputSchema('mcp__jshook__network_enable', ctx)).toEqual({
+    expect(getToolInputSchema('network_enable', ctx)).toEqual({
       type: 'object',
       properties: {},
     });

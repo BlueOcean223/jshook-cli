@@ -1,8 +1,6 @@
 export interface Config {
   puppeteer: PuppeteerConfig;
   runtime: RuntimeConfig;
-  /** @deprecated Use runtime. Retained while the server compatibility layer exists. */
-  mcp: RuntimeConfig;
   cache: CacheConfig;
   paths: PathsConfig;
   performance: PerformanceConfig;
@@ -27,9 +25,6 @@ export interface RuntimeConfig {
   name: string;
   version: string;
 }
-
-/** @deprecated Use RuntimeConfig. */
-export type MCPConfig = RuntimeConfig;
 
 export interface CacheConfig {
   enabled: boolean;

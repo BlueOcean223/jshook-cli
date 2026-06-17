@@ -2,8 +2,7 @@
  * ToolBridge — Allows sandboxed scripts to invoke host tools.
  *
  * The bridge wraps `executeToolWithTracking` and is injected as the
- * `tools` global inside QuickJS, with `mcp` retained as a legacy alias.
- * It validates tool names against the
+ * `tools` global inside QuickJS. It validates tool names against the
  * registered tool set before dispatching, preventing arbitrary
  * function calls from the sandbox.
  */

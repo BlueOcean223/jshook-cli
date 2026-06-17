@@ -73,7 +73,7 @@ const cpuCount = (): number => {
 };
 
 /* ================================================================== */
-/*  HIGH — server lifecycle                                            */
+/*  HIGH — runtime lifecycle                                           */
 /* ================================================================== */
 
 /** Maximum time allowed for graceful shutdown before force-exiting. */
@@ -111,11 +111,6 @@ export const CAPTCHA_SOLVER_BASE_URL =
 export const EXTENSION_REGISTRY_BASE_URL = process.env.EXTENSION_REGISTRY_BASE_URL?.trim() || '';
 
 // ── MEDIUM — timeouts ──
-
-export const MCP_HTTP_REQUEST_TIMEOUT_MS = int('MCP_HTTP_REQUEST_TIMEOUT_MS', 30_000);
-export const MCP_HTTP_HEADERS_TIMEOUT_MS = int('MCP_HTTP_HEADERS_TIMEOUT_MS', 10_000);
-export const MCP_HTTP_KEEPALIVE_TIMEOUT_MS = int('MCP_HTTP_KEEPALIVE_TIMEOUT_MS', 86_400_000); // 24h for SSE long-lived connections
-export const MCP_HTTP_FORCE_CLOSE_TIMEOUT_MS = int('MCP_HTTP_FORCE_CLOSE_TIMEOUT_MS', 5_000);
 
 export const EXTERNAL_TOOL_TIMEOUT_MS = int('EXTERNAL_TOOL_TIMEOUT_MS', 30_000);
 export const EXTERNAL_TOOL_PROBE_TIMEOUT_MS = int('EXTERNAL_TOOL_PROBE_TIMEOUT_MS', 5_000);
@@ -816,17 +811,6 @@ export const HTTP_CLEANUP_INTERVAL_MS = int('HTTP_CLEANUP_INTERVAL_MS', 5 * 60_0
 export const SSE_HEARTBEAT_MS = int('SSE_HEARTBEAT_MS', 30_000);
 
 /* ================================================================== */
-/*  Compact tool schema (token optimization)                           */
-/* ================================================================== */
-
-/**
- * When true, strip parameter descriptions from registered tool schemas
- * to reduce the tools/list payload. Full schemas remain available via
- * the describe_tool meta-tool. Default: true for full profile.
- */
-export const MCP_COMPACT_SCHEMA = bool('MCP_COMPACT_SCHEMA', true);
-
-/* ================================================================== */
 /*  Sandbox / native bridge / sourcemap / v8                           */
 /* ================================================================== */
 
@@ -958,19 +942,6 @@ export const MEMORY_VMMAP_ENUM_TIMEOUT_MS = int('MEMORY_VMMAP_ENUM_TIMEOUT_MS', 
 
 /** Timeout for PowerShell-based module listing subprocesses. */
 export const MEMORY_MODULES_TIMEOUT_MS = int('MEMORY_MODULES_TIMEOUT_MS', 30_000);
-
-/* ================================================================== */
-/*  MCP structured logging                                             */
-/* ================================================================== */
-
-/** Whether to enable MCP `notifications/message` structured log transport. */
-export const MCP_LOG_ENABLED = bool('MCP_LOG_ENABLED', false);
-
-/** Minimum log level for the MCP structured log transport. */
-export const MCP_LOG_LEVEL = str('MCP_LOG_LEVEL', 'info');
-
-/** Directory for file-based MCP log persistence. Empty = disabled. */
-export const MCP_LOG_FILE_DIR = str('MCP_LOG_FILE_DIR', '');
 
 /* ================================================================== */
 /*  Dart Inspector (libapp.so string extraction)                       */

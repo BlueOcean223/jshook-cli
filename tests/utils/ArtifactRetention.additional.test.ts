@@ -33,42 +33,42 @@ describe('ArtifactRetention – additional coverage', () => {
 
   describe('startArtifactRetentionScheduler (lines 135-155)', () => {
     it('returns null when retention is not enabled', () => {
-      const originalRetention = process.env.MCP_ARTIFACT_RETENTION_DAYS;
-      const originalMax = process.env.MCP_ARTIFACT_MAX_TOTAL_MB;
-      const originalInterval = process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
+      const originalRetention = process.env.JSHOOK_ARTIFACT_RETENTION_DAYS;
+      const originalMax = process.env.JSHOOK_ARTIFACT_MAX_TOTAL_MB;
+      const originalInterval = process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = '0';
-      process.env.MCP_ARTIFACT_MAX_TOTAL_MB = '0';
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = '0';
+      process.env.JSHOOK_ARTIFACT_MAX_TOTAL_MB = '0';
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
 
       const result = startArtifactRetentionScheduler();
       expect(result).toBeNull();
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = originalRetention;
-      process.env.MCP_ARTIFACT_MAX_TOTAL_MB = originalMax;
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = originalRetention;
+      process.env.JSHOOK_ARTIFACT_MAX_TOTAL_MB = originalMax;
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
     });
 
     it('returns null when enabled but interval is 0', () => {
-      const originalRetention = process.env.MCP_ARTIFACT_RETENTION_DAYS;
-      const originalInterval = process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
+      const originalRetention = process.env.JSHOOK_ARTIFACT_RETENTION_DAYS;
+      const originalInterval = process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = '7';
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = '7';
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
 
       const result = startArtifactRetentionScheduler();
       expect(result).toBeNull();
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = originalRetention;
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = originalRetention;
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
     });
 
     it('returns a cancel function when properly configured', () => {
-      const originalRetention = process.env.MCP_ARTIFACT_RETENTION_DAYS;
-      const originalInterval = process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
+      const originalRetention = process.env.JSHOOK_ARTIFACT_RETENTION_DAYS;
+      const originalInterval = process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES;
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = '7';
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '60';
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = '7';
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '60';
 
       const cancel = startArtifactRetentionScheduler();
       expect(typeof cancel).toBe('function');
@@ -76,18 +76,18 @@ describe('ArtifactRetention – additional coverage', () => {
       // Clean up the interval
       if (cancel) cancel();
 
-      process.env.MCP_ARTIFACT_RETENTION_DAYS = originalRetention;
-      process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
+      process.env.JSHOOK_ARTIFACT_RETENTION_DAYS = originalRetention;
+      process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = originalInterval;
     });
   });
 
   describe('getArtifactRetentionConfig', () => {
     it('parses environment variables correctly', () => {
       const config = getArtifactRetentionConfig({
-        MCP_ARTIFACT_RETENTION_DAYS: '14',
-        MCP_ARTIFACT_MAX_TOTAL_MB: '512',
-        MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES: '30',
-        MCP_ARTIFACT_CLEANUP_ON_START: 'true',
+        JSHOOK_ARTIFACT_RETENTION_DAYS: '14',
+        JSHOOK_ARTIFACT_MAX_TOTAL_MB: '512',
+        JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES: '30',
+        JSHOOK_ARTIFACT_CLEANUP_ON_START: 'true',
       } as unknown as NodeJS.ProcessEnv);
 
       expect(config.enabled).toBe(true);
@@ -112,25 +112,6 @@ describe('ArtifactRetention – additional coverage', () => {
       expect(config.cleanupOnStart).toBe(true);
     });
 
-    it('prefers JSHOOK artifact retention values over legacy MCP values', () => {
-      const config = getArtifactRetentionConfig({
-        JSHOOK_ARTIFACT_RETENTION_DAYS: '3',
-        MCP_ARTIFACT_RETENTION_DAYS: '14',
-        JSHOOK_ARTIFACT_MAX_TOTAL_MB: '64',
-        MCP_ARTIFACT_MAX_TOTAL_MB: '512',
-        JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES: '5',
-        MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES: '30',
-        JSHOOK_ARTIFACT_CLEANUP_ON_START: 'false',
-        MCP_ARTIFACT_CLEANUP_ON_START: 'true',
-      } as unknown as NodeJS.ProcessEnv);
-
-      expect(config.enabled).toBe(true);
-      expect(config.retentionDays).toBe(3);
-      expect(config.maxTotalBytes).toBe(64 * 1024 * 1024);
-      expect(config.cleanupIntervalMinutes).toBe(5);
-      expect(config.cleanupOnStart).toBe(false);
-    });
-
     it('returns disabled config for empty/zero values', () => {
       const config = getArtifactRetentionConfig({} as unknown as NodeJS.ProcessEnv);
 
@@ -141,7 +122,7 @@ describe('ArtifactRetention – additional coverage', () => {
 
     it('handles cleanupOnStart with value "1"', () => {
       const config = getArtifactRetentionConfig({
-        MCP_ARTIFACT_CLEANUP_ON_START: '1',
+        JSHOOK_ARTIFACT_CLEANUP_ON_START: '1',
       } as unknown as NodeJS.ProcessEnv);
 
       expect(config.cleanupOnStart).toBe(true);

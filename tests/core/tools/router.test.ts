@@ -285,7 +285,7 @@ describe('ToolRouter', () => {
       ]),
     });
 
-    expect(describeTool('mcp__jshook__page_navigate', ctx)).toEqual({
+    expect(describeTool('page_navigate', ctx)).toEqual({
       name: 'page_navigate',
       description: 'Navigate to a page',
       inputSchema: { type: 'object', properties: {} },

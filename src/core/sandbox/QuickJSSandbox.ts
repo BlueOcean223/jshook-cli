@@ -213,8 +213,7 @@ export class QuickJSSandbox {
    * Execute JavaScript code with multi-round host tool bridge orchestration.
    *
    * The sandbox script can call `tools.call(name, args)` which enqueues
-   * the request.  The legacy `mcp.call(name, args)` alias is retained for
-   * compatibility. After each evaluation round, pending calls are resolved
+   * the request. After each evaluation round, pending calls are resolved
    * asynchronously on the host side, and results are injected back as
    * `__bridgeResults` for the next round.
    *
@@ -454,7 +453,7 @@ export class QuickJSSandbox {
   }
 
   /**
-   * Inject bridge globals into the sandbox (preferred `tools`, legacy `mcp`).
+   * Inject bridge globals into the sandbox.
    *
    * Because QuickJS doesn't natively support async host functions in sync
    * mode, `tools.call()` and `tools.listTools()` are exposed as synchronous
@@ -466,7 +465,6 @@ export class QuickJSSandbox {
    */
   private injectBridge(ctx: QuickJSContext, bridge: ToolBridge, logs: string[]): void {
     this.injectBridgeGlobal(ctx, bridge, logs, 'tools', 'tools');
-    this.injectBridgeGlobal(ctx, bridge, logs, 'mcp', 'mcp');
   }
 
   private injectBridgeGlobal(
@@ -519,7 +517,6 @@ export class QuickJSSandbox {
     logs: string[],
   ): void {
     this.injectBridgeForOrchestrationGlobal(ctx, bridge, logs, 'tools', 'tools');
-    this.injectBridgeForOrchestrationGlobal(ctx, bridge, logs, 'mcp', 'mcp');
   }
 
   private injectBridgeForOrchestrationGlobal(

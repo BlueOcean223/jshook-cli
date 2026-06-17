@@ -23,7 +23,7 @@ export function mockAs<T>(obj: unknown): T {
   return obj as T;
 }
 
-export function createMockMCPClient(): Record<string, ReturnType<typeof vi.fn>> {
+export function createMockToolClient(): Record<string, ReturnType<typeof vi.fn>> {
   return {
     request: vi.fn(),
     callTool: vi.fn(),

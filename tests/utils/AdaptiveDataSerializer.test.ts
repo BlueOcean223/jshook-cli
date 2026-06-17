@@ -12,7 +12,7 @@ describe('AdaptiveDataSerializer', () => {
     storeMock = vi.fn(() => 'detail_test_123');
     vi.spyOn(DetailedDataManager, 'getInstance').mockReturnValue({
       store: storeMock,
-    } as any);
+    } as unknown as DetailedDataManager);
   });
 
   it('serializes primitive values directly', () => {
@@ -26,7 +26,7 @@ describe('AdaptiveDataSerializer', () => {
       type: string;
       length: number;
       detailId: string;
-      sample: any[];
+      sample: unknown[];
     };
 
     expect(output.type).toBe('large-array');
@@ -62,7 +62,7 @@ describe('AdaptiveDataSerializer', () => {
     const output = JSON.parse(serializer.serialize(requests)) as {
       type: string;
       count: number;
-      summary: any[];
+      summary: unknown[];
     };
 
     expect(output.type).toBe('network-requests');
@@ -79,7 +79,9 @@ describe('AdaptiveDataSerializer', () => {
 
   it('limits depth for deep objects', () => {
     const deep = { a: { b: { c: { d: { e: 'value' } } } } };
-    const output = JSON.parse(serializer.serialize(deep, { maxDepth: 3 })) as Record<string, any>;
+    const output = JSON.parse(serializer.serialize(deep, { maxDepth: 3 })) as {
+      a: { b: { c: string } };
+    };
 
     expect(output.a.b.c).toBe('[Max depth reached]');
   });

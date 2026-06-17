@@ -37,17 +37,9 @@ interface ArtifactFileEntry {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function firstEnv(
-  env: NodeJS.ProcessEnv,
-  primaryKey: string,
-  legacyKey: string,
-): string | undefined {
-  const primaryValue = env[primaryKey];
-  if (primaryValue) {
-    return primaryValue;
-  }
-  const legacyValue = env[legacyKey];
-  return legacyValue || undefined;
+function readEnv(env: NodeJS.ProcessEnv, key: string): string | undefined {
+  const value = env[key];
+  return value || undefined;
 }
 
 export function getArtifactRetentionConfig(
@@ -55,33 +47,18 @@ export function getArtifactRetentionConfig(
 ): ArtifactRetentionConfig {
   const retentionDays = Math.max(
     0,
-    parseInt(
-      firstEnv(env, 'JSHOOK_ARTIFACT_RETENTION_DAYS', 'MCP_ARTIFACT_RETENTION_DAYS') ?? '0',
-      10,
-    ) || 0,
+    parseInt(readEnv(env, 'JSHOOK_ARTIFACT_RETENTION_DAYS') ?? '0', 10) || 0,
   );
   const maxTotalMb = Math.max(
     0,
-    parseInt(
-      firstEnv(env, 'JSHOOK_ARTIFACT_MAX_TOTAL_MB', 'MCP_ARTIFACT_MAX_TOTAL_MB') ?? '0',
-      10,
-    ) || 0,
+    parseInt(readEnv(env, 'JSHOOK_ARTIFACT_MAX_TOTAL_MB') ?? '0', 10) || 0,
   );
   const cleanupIntervalMinutes = Math.max(
     0,
-    parseInt(
-      firstEnv(
-        env,
-        'JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES',
-        'MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES',
-      ) ?? '0',
-      10,
-    ) || 0,
+    parseInt(readEnv(env, 'JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES') ?? '0', 10) || 0,
   );
   const cleanupOnStart = ['1', 'true'].includes(
-    (
-      firstEnv(env, 'JSHOOK_ARTIFACT_CLEANUP_ON_START', 'MCP_ARTIFACT_CLEANUP_ON_START') ?? ''
-    ).toLowerCase(),
+    (readEnv(env, 'JSHOOK_ARTIFACT_CLEANUP_ON_START') ?? '').toLowerCase(),
   );
   return {
     enabled: retentionDays > 0 || maxTotalMb > 0,

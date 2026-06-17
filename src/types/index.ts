@@ -3,7 +3,6 @@ export type {
   Config,
   PuppeteerConfig,
   RuntimeConfig,
-  MCPConfig,
   CacheConfig,
   PerformanceConfig,
   SearchConfig,

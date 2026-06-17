@@ -77,12 +77,12 @@ describe('artifactRetention', () => {
   it('computes default directories and runs safely in dry_run mode', async () => {
     const artifacts = await import('@utils/artifacts');
     const outputPaths = await import('@utils/outputPaths');
-    const originalScreenshotDir = process.env.MCP_SCREENSHOT_DIR;
-    const originalDebuggerDir = process.env.MCP_DEBUGGER_SESSIONS_DIR;
+    const originalScreenshotDir = process.env.JSHOOK_SCREENSHOT_DIR;
+    const originalDebuggerDir = process.env.JSHOOK_DEBUGGER_SESSIONS_DIR;
 
     try {
-      process.env.MCP_SCREENSHOT_DIR = join(root, 'screenshots');
-      process.env.MCP_DEBUGGER_SESSIONS_DIR = join(root, 'debugger-sessions');
+      process.env.JSHOOK_SCREENSHOT_DIR = join(root, 'screenshots');
+      process.env.JSHOOK_DEBUGGER_SESSIONS_DIR = join(root, 'debugger-sessions');
       vi.spyOn(outputPaths, 'getProjectRoot').mockReturnValue(root);
       vi.spyOn(artifacts, 'getArtifactsRoot').mockReturnValue(join(root, 'artifacts'));
       vi.spyOn(artifacts, 'getArtifactDir').mockImplementation((category) =>
@@ -99,32 +99,32 @@ describe('artifactRetention', () => {
       expect(result.directories).toContain(join(root, 'screenshots'));
     } finally {
       if (originalScreenshotDir === undefined) {
-        delete process.env.MCP_SCREENSHOT_DIR;
+        delete process.env.JSHOOK_SCREENSHOT_DIR;
       } else {
-        process.env.MCP_SCREENSHOT_DIR = originalScreenshotDir;
+        process.env.JSHOOK_SCREENSHOT_DIR = originalScreenshotDir;
       }
       if (originalDebuggerDir === undefined) {
-        delete process.env.MCP_DEBUGGER_SESSIONS_DIR;
+        delete process.env.JSHOOK_DEBUGGER_SESSIONS_DIR;
       } else {
-        process.env.MCP_DEBUGGER_SESSIONS_DIR = originalDebuggerDir;
+        process.env.JSHOOK_DEBUGGER_SESSIONS_DIR = originalDebuggerDir;
       }
     }
   });
 
-  it('keeps pruning cwd debugger sessions when MCP_PROJECT_ROOT is overridden', async () => {
+  it('keeps pruning cwd debugger sessions when JSHOOK_PROJECT_ROOT is overridden', async () => {
     const artifacts = await import('@utils/artifacts');
     const outputPaths = await import('@utils/outputPaths');
-    const originalProjectRoot = process.env.MCP_PROJECT_ROOT;
-    const originalScreenshotDir = process.env.MCP_SCREENSHOT_DIR;
-    const originalDebuggerDir = process.env.MCP_DEBUGGER_SESSIONS_DIR;
+    const originalProjectRoot = process.env.JSHOOK_PROJECT_ROOT;
+    const originalScreenshotDir = process.env.JSHOOK_SCREENSHOT_DIR;
+    const originalDebuggerDir = process.env.JSHOOK_DEBUGGER_SESSIONS_DIR;
     const cwdRoot = join(root, 'runtime-cwd');
     const projectRoot = join(root, 'project-root');
     const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(cwdRoot);
 
     try {
-      process.env.MCP_PROJECT_ROOT = 'custom-root';
-      process.env.MCP_SCREENSHOT_DIR = join(projectRoot, 'screenshots');
-      process.env.MCP_DEBUGGER_SESSIONS_DIR = join(projectRoot, 'debugger-sessions');
+      process.env.JSHOOK_PROJECT_ROOT = 'custom-root';
+      process.env.JSHOOK_SCREENSHOT_DIR = join(projectRoot, 'screenshots');
+      process.env.JSHOOK_DEBUGGER_SESSIONS_DIR = join(projectRoot, 'debugger-sessions');
       vi.spyOn(outputPaths, 'getProjectRoot').mockReturnValue(projectRoot);
       vi.spyOn(artifacts, 'getArtifactsRoot').mockReturnValue(join(projectRoot, 'artifacts'));
       vi.spyOn(artifacts, 'getArtifactDir').mockImplementation((category) =>
@@ -141,19 +141,19 @@ describe('artifactRetention', () => {
     } finally {
       cwdSpy.mockRestore();
       if (originalProjectRoot === undefined) {
-        delete process.env.MCP_PROJECT_ROOT;
+        delete process.env.JSHOOK_PROJECT_ROOT;
       } else {
-        process.env.MCP_PROJECT_ROOT = originalProjectRoot;
+        process.env.JSHOOK_PROJECT_ROOT = originalProjectRoot;
       }
       if (originalScreenshotDir === undefined) {
-        delete process.env.MCP_SCREENSHOT_DIR;
+        delete process.env.JSHOOK_SCREENSHOT_DIR;
       } else {
-        process.env.MCP_SCREENSHOT_DIR = originalScreenshotDir;
+        process.env.JSHOOK_SCREENSHOT_DIR = originalScreenshotDir;
       }
       if (originalDebuggerDir === undefined) {
-        delete process.env.MCP_DEBUGGER_SESSIONS_DIR;
+        delete process.env.JSHOOK_DEBUGGER_SESSIONS_DIR;
       } else {
-        process.env.MCP_DEBUGGER_SESSIONS_DIR = originalDebuggerDir;
+        process.env.JSHOOK_DEBUGGER_SESSIONS_DIR = originalDebuggerDir;
       }
     }
   });
@@ -162,14 +162,14 @@ describe('artifactRetention', () => {
 describe('artifactRetention Scheduler', () => {
   it('skips scheduling if interval is 0', async () => {
     const { startArtifactRetentionScheduler } = await import('@utils/artifactRetention');
-    process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
+    process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '0';
     const stopFn = startArtifactRetentionScheduler();
     expect(stopFn).toBeNull();
   });
 
   it('spawns and stops interval scheduling bounds correctly', async () => {
     const { startArtifactRetentionScheduler } = await import('@utils/artifactRetention');
-    process.env.MCP_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '1';
+    process.env.JSHOOK_ARTIFACT_CLEANUP_INTERVAL_MINUTES = '1';
     const stopFn = startArtifactRetentionScheduler();
     expect(stopFn).toBeDefined();
     if (stopFn) {

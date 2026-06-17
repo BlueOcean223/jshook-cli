@@ -1,8 +1,8 @@
 # Daemon sessions
 
 `jshook daemon` provides local, daemon-backed sessions for tools that need state across CLI
-commands. It is not an MCP server and does not expose MCP transport; the CLI talks to a local
-HTTP RPC endpoint on `127.0.0.1` using a per-process bearer token stored in the daemon state file.
+commands. It is a CLI session state container, not a general protocol server; the CLI talks to a
+local HTTP RPC endpoint on `127.0.0.1` using a per-process bearer token stored in the daemon state file.
 
 ## Commands
 

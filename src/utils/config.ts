@@ -190,11 +190,9 @@ const ConfigSchema = z.object({
   CHROME_PATH: z.string().optional(),
   BROWSER_EXECUTABLE_PATH: z.string().optional(),
 
-  // Runtime metadata (JSHOOK_* preferred; MCP_* retained as legacy fallback)
-  JSHOOK_SERVER_NAME: z.string().optional(),
-  JSHOOK_SERVER_VERSION: z.string().optional(),
-  MCP_SERVER_NAME: z.string().optional().default(CONFIG_DEFAULTS.runtime.name),
-  MCP_SERVER_VERSION: z.string().optional().default(CONFIG_DEFAULTS.runtime.version),
+  // Runtime metadata
+  JSHOOK_SERVER_NAME: z.string().optional().default(CONFIG_DEFAULTS.runtime.name),
+  JSHOOK_SERVER_VERSION: z.string().optional().default(CONFIG_DEFAULTS.runtime.version),
 
   // Cache
   ENABLE_CACHE: envBool(CONFIG_DEFAULTS.cache.enabled),
@@ -202,23 +200,18 @@ const ConfigSchema = z.object({
   CACHE_TTL: envInt(CONFIG_DEFAULTS.cache.ttl).pipe(z.number().min(0)),
 
   // Paths
-  JSHOOK_SCREENSHOT_DIR: z.string().optional(),
-  MCP_SCREENSHOT_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.screenshotDir),
+  JSHOOK_SCREENSHOT_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.screenshotDir),
   CAPTCHA_SCREENSHOT_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.captchaScreenshotDir),
-  JSHOOK_DEBUGGER_SESSIONS_DIR: z.string().optional(),
-  MCP_DEBUGGER_SESSIONS_DIR: z
+  JSHOOK_DEBUGGER_SESSIONS_DIR: z
     .string()
     .optional()
     .default(CONFIG_DEFAULTS.paths.debuggerSessionsDir),
-  JSHOOK_EXTENSION_REGISTRY_DIR: z.string().optional(),
-  MCP_EXTENSION_REGISTRY_DIR: z
+  JSHOOK_EXTENSION_REGISTRY_DIR: z
     .string()
     .optional()
     .default(CONFIG_DEFAULTS.paths.extensionRegistryDir),
-  JSHOOK_TLS_KEYLOG_DIR: z.string().optional(),
-  MCP_TLS_KEYLOG_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.tlsKeyLogDir),
-  JSHOOK_REGISTRY_CACHE_DIR: z.string().optional(),
-  MCP_REGISTRY_CACHE_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.registryCacheDir),
+  JSHOOK_TLS_KEYLOG_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.tlsKeyLogDir),
+  JSHOOK_REGISTRY_CACHE_DIR: z.string().optional().default(CONFIG_DEFAULTS.paths.registryCacheDir),
 
   // Performance
   MAX_CONCURRENT_ANALYSIS: envInt(CONFIG_DEFAULTS.performance.maxConcurrentAnalysis).pipe(
@@ -799,11 +792,7 @@ export function getConfig(): Config {
   const search = buildSearchConfig();
   const paths = {
     screenshotDir: resolveConfigPath(
-      firstStringEnv(
-        env,
-        ['JSHOOK_SCREENSHOT_DIR', 'MCP_SCREENSHOT_DIR'],
-        CONFIG_DEFAULTS.paths.screenshotDir,
-      ),
+      firstStringEnv(env, ['JSHOOK_SCREENSHOT_DIR'], CONFIG_DEFAULTS.paths.screenshotDir),
       projectRoot,
     ),
     captchaScreenshotDir: resolveConfigPath(
@@ -813,7 +802,7 @@ export function getConfig(): Config {
     debuggerSessionsDir: resolveConfigPath(
       firstStringEnv(
         env,
-        ['JSHOOK_DEBUGGER_SESSIONS_DIR', 'MCP_DEBUGGER_SESSIONS_DIR'],
+        ['JSHOOK_DEBUGGER_SESSIONS_DIR'],
         CONFIG_DEFAULTS.paths.debuggerSessionsDir,
       ),
       process.cwd(),
@@ -821,40 +810,24 @@ export function getConfig(): Config {
     extensionRegistryDir: resolveConfigPath(
       firstStringEnv(
         env,
-        ['JSHOOK_EXTENSION_REGISTRY_DIR', 'MCP_EXTENSION_REGISTRY_DIR'],
+        ['JSHOOK_EXTENSION_REGISTRY_DIR'],
         CONFIG_DEFAULTS.paths.extensionRegistryDir,
       ),
       projectRoot,
     ),
     tlsKeyLogDir: resolveConfigPath(
-      firstStringEnv(
-        env,
-        ['JSHOOK_TLS_KEYLOG_DIR', 'MCP_TLS_KEYLOG_DIR'],
-        CONFIG_DEFAULTS.paths.tlsKeyLogDir,
-      ),
+      firstStringEnv(env, ['JSHOOK_TLS_KEYLOG_DIR'], CONFIG_DEFAULTS.paths.tlsKeyLogDir),
       projectRoot,
     ),
     registryCacheDir: resolveConfigPath(
-      firstStringEnv(
-        env,
-        ['JSHOOK_REGISTRY_CACHE_DIR', 'MCP_REGISTRY_CACHE_DIR'],
-        CONFIG_DEFAULTS.paths.registryCacheDir,
-      ),
+      firstStringEnv(env, ['JSHOOK_REGISTRY_CACHE_DIR'], CONFIG_DEFAULTS.paths.registryCacheDir),
       homedir(),
     ),
   };
 
   const runtime = {
-    name: firstStringEnv(
-      env,
-      ['JSHOOK_SERVER_NAME', 'MCP_SERVER_NAME'],
-      CONFIG_DEFAULTS.runtime.name,
-    ),
-    version: firstStringEnv(
-      env,
-      ['JSHOOK_SERVER_VERSION', 'MCP_SERVER_VERSION'],
-      CONFIG_DEFAULTS.runtime.version,
-    ),
+    name: firstStringEnv(env, ['JSHOOK_SERVER_NAME'], CONFIG_DEFAULTS.runtime.name),
+    version: firstStringEnv(env, ['JSHOOK_SERVER_VERSION'], CONFIG_DEFAULTS.runtime.version),
   };
 
   return {
@@ -864,7 +837,6 @@ export function getConfig(): Config {
       executablePath: configuredExecutablePath?.trim() || undefined,
     },
     runtime,
-    mcp: runtime,
     cache: {
       enabled: coerceBooleanEnv(env.ENABLE_CACHE, CONFIG_DEFAULTS.cache.enabled),
       dir: absoluteCacheDir,

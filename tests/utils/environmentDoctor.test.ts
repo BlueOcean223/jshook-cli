@@ -397,15 +397,11 @@ describe('runEnvironmentDoctor', () => {
   it('uses production defaults when NODE_ENV is production', async () => {
     const snapshot = snapshotEnv([
       'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
-      'MCP_PLUGIN_SIGNATURE_REQUIRED',
       'JSHOOK_PLUGIN_STRICT_LOAD',
-      'MCP_PLUGIN_STRICT_LOAD',
       'NODE_ENV',
     ]);
     delete process.env.JSHOOK_PLUGIN_SIGNATURE_REQUIRED;
-    delete process.env.MCP_PLUGIN_SIGNATURE_REQUIRED;
     delete process.env.JSHOOK_PLUGIN_STRICT_LOAD;
-    delete process.env.MCP_PLUGIN_STRICT_LOAD;
     process.env.NODE_ENV = 'production';
 
     try {
@@ -427,17 +423,15 @@ describe('runEnvironmentDoctor', () => {
     expect(burp!.status).toBe('ok');
   });
 
-  it('prefers BURP_BRIDGE_URL over legacy BURP_MCP_SSE_URL', async () => {
-    const snapshot = snapshotEnv(['BURP_BRIDGE_URL', 'BURP_MCP_SSE_URL']);
+  it('uses BURP_BRIDGE_URL for Burp bridge health checks', async () => {
+    const snapshot = snapshotEnv(['BURP_BRIDGE_URL']);
     process.env.BURP_BRIDGE_URL = 'http://127.0.0.1:19999';
-    process.env.BURP_MCP_SSE_URL = 'http://127.0.0.1:18888';
     mockFetch.mockResolvedValue({ ok: true, status: 200 });
 
     try {
       await runEnvironmentDoctor({ includeBridgeHealth: true });
       const urls = mockFetch.mock.calls.map(([url]) => url);
       expect(urls).toContain('http://127.0.0.1:19999');
-      expect(urls).not.toContain('http://127.0.0.1:18888');
     } finally {
       restoreEnv(snapshot);
     }
@@ -477,32 +471,24 @@ describe('runEnvironmentDoctor', () => {
 
   it('includes config from environment', async () => {
     const report = await runEnvironmentDoctor({ includeBridgeHealth: false });
-    expect(report.config).toHaveProperty('transport');
+    expect(report.config).not.toHaveProperty('transport');
     expect(report.config).toHaveProperty('toolProfile');
     expect(report.config).toHaveProperty('artifactRetention');
   });
 
-  it('prefers JSHOOK extension config aliases over legacy MCP values', async () => {
+  it('reads JSHOOK extension config aliases', async () => {
     const snapshot = snapshotEnv([
       'JSHOOK_PLUGIN_ROOTS',
-      'MCP_PLUGIN_ROOTS',
       'JSHOOK_WORKFLOW_ROOTS',
-      'MCP_WORKFLOW_ROOTS',
       'JSHOOK_PLUGIN_SIGNATURE_REQUIRED',
-      'MCP_PLUGIN_SIGNATURE_REQUIRED',
       'JSHOOK_PLUGIN_STRICT_LOAD',
-      'MCP_PLUGIN_STRICT_LOAD',
     ]);
 
     try {
       process.env.JSHOOK_PLUGIN_ROOTS = 'jshook-plugins';
-      process.env.MCP_PLUGIN_ROOTS = 'legacy-plugins';
       process.env.JSHOOK_WORKFLOW_ROOTS = 'jshook-workflows';
-      process.env.MCP_WORKFLOW_ROOTS = 'legacy-workflows';
       process.env.JSHOOK_PLUGIN_SIGNATURE_REQUIRED = 'false';
-      process.env.MCP_PLUGIN_SIGNATURE_REQUIRED = 'true';
       process.env.JSHOOK_PLUGIN_STRICT_LOAD = '0';
-      process.env.MCP_PLUGIN_STRICT_LOAD = 'true';
 
       const report = await runEnvironmentDoctor({ includeBridgeHealth: false });
 
@@ -701,9 +687,9 @@ describe('formatEnvironmentDoctorReport', () => {
 
   it('includes config section with JSON for objects', () => {
     const output = formatEnvironmentDoctorReport(
-      makeMinimalReport({ config: { transport: 'stdio', nested: { key: 'value' } } }),
+      makeMinimalReport({ config: { toolProfile: 'workflow', nested: { key: 'value' } } }),
     );
-    expect(output).toContain('transport: stdio');
+    expect(output).toContain('toolProfile: workflow');
     expect(output).toContain('nested: {"key":"value"}');
   });
 
