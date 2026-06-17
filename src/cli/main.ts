@@ -72,6 +72,14 @@ interface NetworkCaptureOptions extends CommonOptions {
   enableExceptions?: boolean;
 }
 
+interface DebuggerSnapshotOptions extends CommonOptions {
+  launch?: boolean;
+  headed?: boolean;
+  includeSource?: boolean;
+  waitUntil?: string;
+  timeout?: string;
+}
+
 interface DaemonCommandOptions extends CommonOptions {
   stateDir?: string;
   token?: string;
@@ -518,6 +526,32 @@ function registerWorkflowCommands(program: Command): void {
         fields: parseCommaList(options.fields),
         deduplicateUrls: options.deduplicateUrls === true,
         enableExceptions: options.enableExceptions !== false,
+      }),
+    );
+  });
+
+  const debuggerCommand = program
+    .command('debugger')
+    .description('Stateful debugger workflow commands');
+  addCommonOptions(
+    debuggerCommand
+      .command('snapshot')
+      .description('Collect debugger state through a daemon-held browser session')
+      .argument('<url>', 'page URL to inspect with the debugger')
+      .option('--no-launch', 'reuse an existing browser in the session')
+      .option('--headed', 'launch browser with a visible window')
+      .option('--include-source', 'include script source in the result')
+      .option('--wait-until <mode>', 'navigation wait mode', 'networkidle')
+      .option('--timeout <ms>', 'navigation timeout in milliseconds', '30000'),
+  ).action(async (url: string, options: DebuggerSnapshotOptions, command: Command) => {
+    await runWithRuntime('debugger snapshot', command, options, async (runtime) =>
+      runWorkflow(runtime, 'debugger.snapshot', {
+        url,
+        launch: options.launch !== false,
+        headless: options.headed !== true,
+        includeSource: options.includeSource === true,
+        waitUntil: options.waitUntil ?? 'networkidle',
+        timeout: parsePositiveInteger(options.timeout, '--timeout', 30000),
       }),
     );
   });

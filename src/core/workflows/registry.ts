@@ -469,6 +469,109 @@ const workflows: WorkflowDefinition[] = [
       };
     },
   },
+  {
+    name: 'debugger.snapshot',
+    description:
+      'Launch or reuse a daemon-held browser session, enable the debugger, navigate, and collect debugger/page state.',
+    stateless: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Target page URL' },
+        launch: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch or reuse a browser before enabling the debugger',
+        },
+        headless: {
+          type: 'boolean',
+          default: true,
+          description: 'Launch Chrome headless when launch is enabled',
+        },
+        waitUntil: {
+          type: 'string',
+          enum: ['load', 'domcontentloaded', 'networkidle', 'networkidle0', 'networkidle2'],
+          default: 'networkidle',
+          description: 'When navigation should be considered complete',
+        },
+        timeout: {
+          type: 'number',
+          default: 30000,
+          description: 'Navigation timeout in milliseconds',
+        },
+        includeSource: {
+          type: 'boolean',
+          default: false,
+          description: 'Include script source in get_all_scripts output',
+        },
+      },
+      required: ['url'],
+    },
+    async run(ctx, args) {
+      const url = asString(args.url) ?? asString(args.input);
+      if (!url) {
+        throw new Error('Workflow input must include url');
+      }
+
+      const shouldLaunch = asBoolean(args.launch) ?? true;
+      const launch = shouldLaunch
+        ? unwrapInvocation(
+            await ctx.invokeTool(
+              'browser_launch',
+              pickDefined({
+                headless: asBoolean(args.headless) ?? true,
+                driver: asString(args.driver),
+                mode: asString(args.mode),
+                browserURL: asString(args.browserURL),
+                wsEndpoint: asString(args.wsEndpoint),
+                autoConnect: asBoolean(args.autoConnect),
+                channel: asString(args.channel),
+                userDataDir: asString(args.userDataDir),
+              }),
+            ),
+          )
+        : null;
+
+      const debuggerState = unwrapInvocation(
+        await ctx.invokeTool('debugger_lifecycle', { action: 'enable' }),
+      );
+      const navigation = unwrapInvocation(
+        await ctx.invokeTool(
+          'page_navigate',
+          pickDefined({
+            url,
+            waitUntil: asString(args.waitUntil) ?? 'networkidle',
+            timeout: asNumber(args.timeout),
+          }),
+        ),
+      );
+      const [status, scripts, pausedState, breakpoints, blackbox] = await Promise.all([
+        ctx.invokeTool('browser_status', {}).then(unwrapInvocation),
+        ctx
+          .invokeTool('get_all_scripts', {
+            includeSource: asBoolean(args.includeSource) ?? false,
+          })
+          .then(unwrapInvocation),
+        ctx.invokeTool('debugger_get_paused_state', {}).then(unwrapInvocation),
+        ctx.invokeTool('breakpoint', { action: 'list' }).then(unwrapInvocation),
+        ctx.invokeTool('blackbox_list', {}).then(unwrapInvocation),
+      ]);
+
+      return {
+        success: true,
+        workflow: 'debugger.snapshot',
+        url,
+        launch,
+        debugger: debuggerState,
+        navigation,
+        status,
+        scripts,
+        pausedState,
+        breakpoints,
+        blackbox,
+      };
+    },
+  },
 ];
 
 const workflowMap = new Map(workflows.map((workflow) => [workflow.name, workflow]));

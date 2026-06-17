@@ -43,6 +43,10 @@ describe('workflow registry', () => {
           name: 'network.capture',
           stateless: false,
         }),
+        expect.objectContaining({
+          name: 'debugger.snapshot',
+          stateless: false,
+        }),
       ]),
     );
   });
@@ -57,6 +61,12 @@ describe('workflow registry', () => {
     await expect(
       runWorkflow(makeRuntime(), 'network.capture', { url: 'https://example.com' }),
     ).rejects.toThrow('Workflow requires daemon/session mode: network.capture');
+  });
+
+  it('requires daemon/session mode for debugger.snapshot', async () => {
+    await expect(
+      runWorkflow(makeRuntime(), 'debugger.snapshot', { url: 'https://example.com' }),
+    ).rejects.toThrow('Workflow requires daemon/session mode: debugger.snapshot');
   });
 
   it('composes browser.inspect from daemon-backed browser tools', async () => {
@@ -147,6 +157,50 @@ describe('workflow registry', () => {
       expect.objectContaining({
         success: true,
         workflow: 'network.capture',
+        url: 'https://example.com',
+      }),
+    );
+  });
+
+  it('composes debugger.snapshot from daemon-backed browser and debugger tools', async () => {
+    const runtime = makeRuntime({ session: 'debugger' }) as CoreContext & {
+      calls: Array<{ tool: string; args: Record<string, unknown> }>;
+    };
+
+    const result = await runWorkflow(runtime, 'debugger.snapshot', {
+      url: 'https://example.com',
+      includeSource: true,
+      timeout: 3500,
+      waitUntil: 'domcontentloaded',
+    });
+
+    expect(runtime.calls).toEqual([
+      {
+        tool: 'browser_launch',
+        args: { headless: true },
+      },
+      {
+        tool: 'debugger_lifecycle',
+        args: { action: 'enable' },
+      },
+      {
+        tool: 'page_navigate',
+        args: {
+          url: 'https://example.com',
+          waitUntil: 'domcontentloaded',
+          timeout: 3500,
+        },
+      },
+      { tool: 'browser_status', args: {} },
+      { tool: 'get_all_scripts', args: { includeSource: true } },
+      { tool: 'debugger_get_paused_state', args: {} },
+      { tool: 'breakpoint', args: { action: 'list' } },
+      { tool: 'blackbox_list', args: {} },
+    ]);
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        workflow: 'debugger.snapshot',
         url: 'https://example.com',
       }),
     );

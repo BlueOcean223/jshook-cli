@@ -17,6 +17,7 @@ Use `--session <name>` on tool commands to route them through the daemon:
 ```bash
 node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs network capture https://example.com --session work --json
+node dist/cli.mjs debugger snapshot https://example.com --session work --json
 node dist/cli.mjs tools call browser_launch --session work --args '{"headless":true}' --json
 node dist/cli.mjs tools call page_navigate --session work --args '{"url":"https://example.com"}' --json
 ```
@@ -66,3 +67,6 @@ commands.
 `jshook network capture <url> --session <name> --json` uses the same daemon-held browser runtime,
 enables network monitoring before navigation, then returns network status, captured requests, and
 network stats.
+
+`jshook debugger snapshot <url> --session <name> --json` enables the daemon-held debugger around
+navigation, then returns page status, scripts, paused state, breakpoint state, and blackbox rules.
