@@ -539,17 +539,15 @@ describe('ToolRouter', () => {
         ],
       ]),
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 1,
-          domain: 'maintenance',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 1,
+        domain: 'maintenance',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: '帮我定位这个 API 的签名函数', context: { autoActivate: false } },
@@ -639,17 +637,15 @@ describe('ToolRouter', () => {
         ],
       ]),
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 2,
-          domain: 'maintenance',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 2,
+        domain: 'maintenance',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'run signing workflow for me', context: { autoActivate: false } },
@@ -690,17 +686,15 @@ describe('ToolRouter', () => {
       selectedTools: [tool('get_token_budget_stats')],
       activatedToolNames: new Set<string>(['get_token_budget_stats']),
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 5,
-          domain: 'maintenance',
-          isActive: true,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 5,
+        domain: 'maintenance',
+        isActive: true,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'token budget report', context: { autoActivate: false } },
@@ -723,24 +717,22 @@ describe('ToolRouter', () => {
 
   it('keeps maintenance recommendations for maintenance-oriented tasks', async () => {
     const ctx = createCtx();
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'get_token_budget_stats',
-          shortDescription: 'Inspect token budget state',
-          score: 10,
-          domain: 'maintenance',
-          isActive: false,
-        },
-        {
-          name: 'page_navigate',
-          shortDescription: 'Navigate to a page',
-          score: 9,
-          domain: 'browser',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'get_token_budget_stats',
+        shortDescription: 'Inspect token budget state',
+        score: 10,
+        domain: 'maintenance',
+        isActive: false,
+      },
+      {
+        name: 'page_navigate',
+        shortDescription: 'Navigate to a page',
+        score: 9,
+        domain: 'browser',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'cleanup cache and inspect token budget', context: { autoActivate: false } },
@@ -770,17 +762,15 @@ describe('ToolRouter', () => {
         getNetworkRequests: vi.fn(() => []),
       },
     });
-    const searchEngine = {
-      search: vi.fn(() => [
-        {
-          name: 'page_navigate',
-          shortDescription: 'Navigate to a page',
-          score: 8,
-          domain: 'browser',
-          isActive: false,
-        },
-      ]),
-    } as any;
+    const searchEngine = createSearchEngine([
+      {
+        name: 'page_navigate',
+        shortDescription: 'Navigate to a page',
+        score: 8,
+        domain: 'browser',
+        isActive: false,
+      },
+    ]);
 
     const response = await routeToolRequest(
       { task: 'navigate to page', context: { autoActivate: false } },
@@ -797,13 +787,14 @@ describe('ToolRouter', () => {
 
   describe('Edge Case Coverage', () => {
     it('ToolRouter.renderer.ts: handles unknown property types', () => {
-      const example = generateExampleArgs({
+      const schema: CoreTool['inputSchema'] = {
         type: 'object',
         required: ['unknownProp'],
         properties: {
           unknownProp: { type: 'null' },
         },
-      } as any);
+      };
+      const example = generateExampleArgs(schema);
       // Fall through branches leaves it undefined in example
       expect(example).toEqual({});
     });
