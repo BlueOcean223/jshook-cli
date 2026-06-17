@@ -4,6 +4,7 @@ import {
   createToolHandlerMap,
   type ToolHandlerMapDependencies,
 } from '@core/tools/handler-map';
+import type { ToolArgs } from '@core/tools/types';
 import { initRegistry } from '@core/tools/registry';
 import { TEST_URLS } from '@tests/shared/test-urls';
 
@@ -15,34 +16,34 @@ function createDeps(): {
 } {
   const spies = {
     handleGetTokenBudgetStats: vi.fn(async () => ({ ok: 'budget' })),
-    handlePageNavigate: vi.fn(async (args: any) => ({ ok: 'navigate', args })),
-    handleNetworkGetRequests: vi.fn(async (args: any) => ({ ok: 'network', args })),
+    handlePageNavigate: vi.fn(async (args: ToolArgs) => ({ ok: 'navigate', args })),
+    handleNetworkGetRequests: vi.fn(async (args: ToolArgs) => ({ ok: 'network', args })),
   };
 
   const deps: ToolHandlerMapDependencies = {
     browserHandlers: {
       handlePageNavigate: spies.handlePageNavigate,
-    } as any,
-    debuggerHandlers: {} as any,
+    },
+    debuggerHandlers: {},
     advancedHandlers: {
       handleNetworkGetRequests: spies.handleNetworkGetRequests,
-    } as any,
-    aiHookHandlers: {} as any,
-    hookPresetHandlers: {} as any,
-    coreAnalysisHandlers: {} as any,
+    },
+    aiHookHandlers: {},
+    hookPresetHandlers: {},
+    coreAnalysisHandlers: {},
     coreMaintenanceHandlers: {
       handleGetTokenBudgetStats: spies.handleGetTokenBudgetStats,
-    } as any,
-    processHandlers: {} as any,
-    workflowHandlers: {} as any,
-    wasmHandlers: {} as any,
-    streamingHandlers: {} as any,
-    encodingHandlers: {} as any,
-    antidebugHandlers: {} as any,
-    graphqlHandlers: {} as any,
-    platformHandlers: {} as any,
-    sourcemapHandlers: {} as any,
-    transformHandlers: {} as any,
+    },
+    processHandlers: {},
+    workflowHandlers: {},
+    wasmHandlers: {},
+    streamingHandlers: {},
+    encodingHandlers: {},
+    antidebugHandlers: {},
+    graphqlHandlers: {},
+    platformHandlers: {},
+    sourcemapHandlers: {},
+    transformHandlers: {},
   };
 
   return { deps, spies };
@@ -79,7 +80,7 @@ describe('ToolHandlerMap', () => {
     const { deps, spies } = createDeps();
     const map = createToolHandlerMap(deps, new Set(['get_token_budget_stats']));
 
-    await expect(map.get_token_budget_stats?.({ ignored: true } as any)).resolves.toEqual({
+    await expect(map.get_token_budget_stats?.({ ignored: true })).resolves.toEqual({
       ok: 'budget',
     });
     expect(spies.handleGetTokenBudgetStats).toHaveBeenCalledOnce();
