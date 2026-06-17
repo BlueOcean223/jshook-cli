@@ -80,6 +80,13 @@ describe('jshook daemon session CLI', () => {
     const statusEnvelope = parseStdout(status);
     expect(statusEnvelope.success).toBe(true);
     expect((statusEnvelope.data as { running?: boolean }).running).toBe(true);
+    expect(statusEnvelope.data).toEqual(
+      expect.objectContaining({
+        sessionTtlMs: 60000,
+        maxSessions: expect.any(Number),
+        sessionCount: 1,
+      }),
+    );
     expect((statusEnvelope.data as { sessions?: Array<Record<string, unknown>> }).sessions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

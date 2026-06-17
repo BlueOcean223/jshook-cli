@@ -42,7 +42,8 @@ Each named session owns a `LocalCoreRuntime` instance. Reusing the same `--sessi
 runtime state such as launched browsers, selected pages, activated tools, and enabled domains.
 `daemon status --json` reports each session's active tool count, enabled domain count, active tool
 names, enabled domain names, and runtime resource diagnostics for stateful resources that expose
-sync status or lifecycle hooks.
+sync status or lifecycle hooks. It also reports the configured `sessionTtlMs`, `maxSessions`, and
+current `sessionCount`.
 
 Session cleanup is controlled by:
 

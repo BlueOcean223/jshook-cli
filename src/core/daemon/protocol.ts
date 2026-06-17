@@ -91,6 +91,9 @@ export interface DaemonStatus {
   startedAt: string;
   stateFile: string;
   logFile: string;
+  sessionTtlMs: number;
+  maxSessions: number;
+  sessionCount: number;
   sessions: DaemonSessionSummary[];
 }
 

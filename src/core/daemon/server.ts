@@ -195,6 +195,9 @@ export async function serveDaemon(options: ServeDaemonOptions): Promise<void> {
       startedAt,
       stateFile,
       logFile,
+      sessionTtlMs,
+      maxSessions,
+      sessionCount: sessions.size,
       sessions: [...sessions.values()].map(sessionSummary),
     };
   }
