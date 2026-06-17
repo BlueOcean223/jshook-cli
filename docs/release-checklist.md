@@ -48,11 +48,16 @@ jshook tools search "javascript deobfuscation" --top 10 --json
 jshook tools describe detect_obfuscation --json
 jshook tools route "javascript deobfuscation" --json
 jshook analyze README.md --json
+jshook daemon start --json
+jshook daemon status --json
+jshook daemon session close pack-smoke-missing --json
+jshook daemon stop --json
 ```
 
 ## Optional Dependencies
 
 - Basic install must support `jshook --version`, `tools list/search/route/describe --json`, and static `analyze`.
+- Basic install must also support daemon start/status/stop and idempotent named session close.
 - Browser, native, ADB, proxy, vector search, and binary deobfuscation dependencies must remain lazy-loaded.
 - Missing optional dependencies must produce structured errors with install hints. The automated pack
   smoke checks `browser_jsdom_parse` after `npm install --omit=optional` and expects

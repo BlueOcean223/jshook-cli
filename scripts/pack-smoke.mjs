@@ -115,6 +115,59 @@ function assertMissingOptionalDependency(envelope, dependency) {
   }
 }
 
+async function runDaemonSmoke(bin, installDir, stateDir) {
+  let daemonStarted = false;
+  try {
+    const start = await runJson(bin, ['daemon', 'start', '--state-dir', stateDir, '--json'], {
+      cwd: installDir,
+    });
+    daemonStarted = true;
+    if (start?.data?.running !== true) {
+      throw new Error(`Expected daemon start to report running=true:\n${JSON.stringify(start)}`);
+    }
+
+    const status = await runJson(bin, ['daemon', 'status', '--state-dir', stateDir, '--json'], {
+      cwd: installDir,
+    });
+    if (status?.data?.running !== true) {
+      throw new Error(`Expected daemon status to report running=true:\n${JSON.stringify(status)}`);
+    }
+
+    const closeMissing = await runJson(
+      bin,
+      ['daemon', 'session', 'close', 'pack-smoke-missing', '--state-dir', stateDir, '--json'],
+      { cwd: installDir },
+    );
+    if (
+      closeMissing?.data?.running !== true ||
+      closeMissing?.data?.session !== 'pack-smoke-missing' ||
+      closeMissing?.data?.closed !== false
+    ) {
+      throw new Error(
+        `Expected daemon session close to be idempotent:\n${JSON.stringify(
+          closeMissing,
+          null,
+          2,
+        )}`,
+      );
+    }
+
+    const stop = await runJson(bin, ['daemon', 'stop', '--state-dir', stateDir, '--json'], {
+      cwd: installDir,
+    });
+    daemonStarted = false;
+    if (stop?.data?.stopped !== true) {
+      throw new Error(`Expected daemon stop to report stopped=true:\n${JSON.stringify(stop)}`);
+    }
+  } finally {
+    if (daemonStarted) {
+      await run(bin, ['daemon', 'stop', '--state-dir', stateDir, '--json'], {
+        cwd: installDir,
+      }).catch(() => undefined);
+    }
+  }
+}
+
 async function main() {
   const distCli = resolve(root, 'dist', 'cli.mjs');
   if (!existsSync(distCli)) {
@@ -166,6 +219,7 @@ async function main() {
     );
     const readme = join(installDir, 'node_modules', 'jshook-cli', 'README.md');
     const jsdomArgsFile = join(installDir, 'jsdom-args.json');
+    const daemonStateDir = join(smokeRoot, 'daemon');
     await writeFile(jsdomArgsFile, JSON.stringify({ html: '<p>ok</p>' }));
 
     await run(bin, ['--version'], { cwd: installDir });
@@ -186,6 +240,7 @@ async function main() {
       ),
       'jsdom',
     );
+    await runDaemonSmoke(bin, installDir, daemonStateDir);
 
     console.log(
       `Pack smoke passed: ${basename(tarballPath)} installed with optional dependencies omitted.`,
