@@ -31,6 +31,10 @@ function createSearchEngine(results: ToolSearchResult[]): ToolSearchEngine {
   } as unknown as ToolSearchEngine;
 }
 
+function malformedInputSchema(value: unknown): CoreTool['inputSchema'] {
+  return value as CoreTool['inputSchema'];
+}
+
 const mocks = vi.hoisted(() => {
   const logger = {
     info: vi.fn(),
@@ -1309,16 +1313,18 @@ describe('ToolRouter', () => {
     });
 
     it('ToolRouter.renderer.ts: malformed property payloads fall back to current example generation rules', () => {
-      const result = generateExampleArgs({
-        type: 'object',
-        required: ['enumFallback', 'copiedDefault', 'ignoredUnknown'],
-        properties: {
-          enumFallback: { type: 'string', enum: 'fast' as any },
-          copiedDefault: { default: { nested: true } },
-          ignoredUnknown: { type: 'mystery' },
-          optionalPrimitive: 42 as any,
-        },
-      } as any);
+      const result = generateExampleArgs(
+        malformedInputSchema({
+          type: 'object',
+          required: ['enumFallback', 'copiedDefault', 'ignoredUnknown'],
+          properties: {
+            enumFallback: { type: 'string', enum: 'fast' },
+            copiedDefault: { default: { nested: true } },
+            ignoredUnknown: { type: 'mystery' },
+            optionalPrimitive: 42,
+          },
+        }),
+      );
 
       expect(result).toEqual({
         enumFallback: '<enumFallback>',
@@ -1332,11 +1338,13 @@ describe('ToolRouter', () => {
   describe('ToolRouter.renderer — generateExampleArgs uncovered branches', () => {
     it('returns empty object for null-type property', () => {
       expect(
-        generateExampleArgs({
-          type: 'object',
-          required: ['field'],
-          properties: { field: { type: 'null' } },
-        } as any),
+        generateExampleArgs(
+          malformedInputSchema({
+            type: 'object',
+            required: ['field'],
+            properties: { field: { type: 'null' } },
+          }),
+        ),
       ).toEqual({});
     });
 
@@ -1347,7 +1355,7 @@ describe('ToolRouter', () => {
           type: 'object',
           required: ['field'],
           properties: { field: { type: 'string', enum: [] } },
-        } as any),
+        }),
       ).toEqual({ field: '<field>' });
     });
 
@@ -1356,26 +1364,28 @@ describe('ToolRouter', () => {
         generateExampleArgs({
           type: 'object',
           required: ['field'],
-          properties: { field: { type: 'string', default: 42 as any } },
-        } as any),
+          properties: { field: { type: 'string', default: 42 } },
+        }),
       ).toEqual({ field: 42 });
     });
   });
 
   describe('ToolRouter.renderer — buildCallToolCommand', () => {
     it('generates command with empty args when schema is undefined', () => {
-      const cmd = buildCallToolCommand('some_tool', undefined as any);
+      const cmd = buildCallToolCommand('some_tool', malformedInputSchema(undefined));
       expect(cmd).toBe('jshook tools call some_tool --args-file args.json --json');
     });
   });
 
   describe('ToolRouter.renderer — malformed payload edge cases', () => {
     it('skips unsupported required property types that do not map to a placeholder', () => {
-      const result = generateExampleArgs({
-        type: 'object',
-        required: ['field'],
-        properties: { field: { type: null as any, description: 'test' } },
-      } as any);
+      const result = generateExampleArgs(
+        malformedInputSchema({
+          type: 'object',
+          required: ['field'],
+          properties: { field: { type: null, description: 'test' } },
+        }),
+      );
       expect(result).toEqual({});
     });
 
@@ -1383,17 +1393,19 @@ describe('ToolRouter', () => {
       const result = generateExampleArgs({
         type: 'object',
         required: ['field'],
-        properties: { field: { type: 'string', default: null as any } },
-      } as any);
+        properties: { field: { type: 'string', default: null } },
+      });
       expect(result).toEqual({ field: null });
     });
 
     it('falls back to string placeholders when enum payload is malformed', () => {
-      const result = generateExampleArgs({
-        type: 'object',
-        required: ['field'],
-        properties: { field: { type: 'string', enum: 'fast' as any } },
-      } as any);
+      const result = generateExampleArgs(
+        malformedInputSchema({
+          type: 'object',
+          required: ['field'],
+          properties: { field: { type: 'string', enum: 'fast' } },
+        }),
+      );
       expect(result).toEqual({ field: '<field>' });
     });
   });
