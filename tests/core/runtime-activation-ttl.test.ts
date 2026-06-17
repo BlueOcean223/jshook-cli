@@ -172,4 +172,22 @@ describe('LocalCoreRuntime activation TTL', () => {
     await runtime.close();
     expect(close).toHaveBeenCalledOnce();
   });
+
+  it('degrades LLM naming when local runtime sampling is unavailable', async () => {
+    const runtime = await createCoreRuntime({ profile: 'workflow' });
+
+    try {
+      const result = await runtime.invokeTool('llm_suggest_names', {
+        code: 'var _0x1a = 42;',
+        identifiers: ['_0x1a'],
+      });
+
+      expect(result.result).toMatchObject({
+        success: false,
+        error: 'Sampling not supported by this client',
+      });
+    } finally {
+      await runtime.close();
+    }
+  });
 });

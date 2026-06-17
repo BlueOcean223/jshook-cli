@@ -8,7 +8,6 @@ import {
 } from '@core/search/runtime';
 import { ToolExecutionRouter } from '@core/tools/execution-router';
 import { routeToolRequest } from '@core/tools/router';
-import type { CoreRouterContext } from '@core/tools/router.types';
 import { createToolHandlerMap } from '@core/tools/handler-map';
 import {
   getProfileDomains,
@@ -20,6 +19,7 @@ import { normalizeToolName } from '@core/tools/names';
 import { getLoaderMetadata } from '@core/tools/discovery';
 import type { CoreDomainContext } from '@core/domains/shared/context';
 import type { ToolHandlerDeps } from '@core/tools/contracts';
+import type { LlmSamplingBridge } from '@modules/deobfuscator/LLMDeobfuscator';
 import {
   ensureAllDomainsLoaded,
   ensureDomainLoaded,
@@ -126,8 +126,7 @@ const DOMAIN_INSTANCE_KEYS = [
 
 const DOMAIN_INSTANCE_KEY_SET: ReadonlySet<string> = new Set(DOMAIN_INSTANCE_KEYS);
 
-interface LocalRuntimeContext
-  extends CoreDomainContext, CoreSearchRuntimeContext, CoreRouterContext {
+interface LocalRuntimeContext extends CoreDomainContext, CoreSearchRuntimeContext {
   config: ReturnType<typeof getConfig>;
   selectedTools: Tool[];
   enabledDomains: Set<string>;
@@ -180,12 +179,10 @@ function createServerShim() {
   };
 }
 
-function createSamplingBridgeShim() {
+function createSamplingBridgeShim(): LlmSamplingBridge {
   return {
-    isAvailable: () => false,
-    createMessage: async () => {
-      throw new Error('LLM sampling is unavailable in local CLI runtime');
-    },
+    isSamplingSupported: () => false,
+    sampleText: async () => null,
   };
 }
 

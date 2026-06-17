@@ -35,6 +35,15 @@ function bindWithProgress(invoke: (h: H, a: Record<string, unknown>) => Promise<
 
 const b = bindWithProgress;
 
+async function ensureGlobalContext(handler: H): Promise<CoreDomainContext | null> {
+  if (!globalContext) {
+    const initializer = handler.handleGetCollectionStats as unknown;
+    const then = (initializer as PromiseLike<unknown> | undefined)?.then;
+    if (typeof then === 'function') await initializer;
+  }
+  return globalContext;
+}
+
 async function ensure(ctx: CoreDomainContext): Promise<H> {
   const {
     Deobfuscator,
@@ -169,7 +178,8 @@ const manifest = {
       tool: t('llm_suggest_names'),
       domain: DOMAIN,
       bind: bindWithProgress(async (_h, args) => {
-        if (!globalContext) {
+        const context = await ensureGlobalContext(_h);
+        if (!context) {
           return {
             content: [
               {
@@ -179,7 +189,7 @@ const manifest = {
             ],
           };
         }
-        const deob = new LLMDeobfuscator(globalContext.samplingBridge);
+        const deob = new LLMDeobfuscator(context.samplingBridge);
         if (!deob.isAvailable()) {
           return {
             content: [
