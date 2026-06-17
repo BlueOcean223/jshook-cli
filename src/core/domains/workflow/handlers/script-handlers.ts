@@ -99,12 +99,11 @@ export class ScriptHandlers {
     }
 
     await ctx.ensureWorkflowsLoaded?.();
-    const workflows = [...ctx.extensionWorkflowsById.values()].filter(
-      (record) => record.route?.kind !== 'preset',
-    );
-    workflows.sort((a, b) => a.id.localeCompare(b.id));
-    const serializedWorkflows = workflows.map((record) => ({
-      id: record.id,
+    const workflows = [...ctx.extensionWorkflowsById.entries()]
+      .filter(([, record]) => record.route?.kind !== 'preset')
+      .toSorted(([leftId], [rightId]) => leftId.localeCompare(rightId));
+    const serializedWorkflows = workflows.map(([workflowId, record]) => ({
+      id: record.id ?? workflowId,
       displayName: record.displayName,
       description: record.description,
       tags: record.tags,
@@ -146,9 +145,9 @@ export class ScriptHandlers {
     await ctx.ensureWorkflowsLoaded?.();
     const runtimeRecord = ctx.extensionWorkflowRuntimeById.get(workflowId);
     if (!runtimeRecord) {
-      const available = [...ctx.extensionWorkflowsById.values()]
-        .filter((record) => record.route?.kind !== 'preset')
-        .map((record) => record.id);
+      const available = [...ctx.extensionWorkflowsById.entries()]
+        .filter(([, record]) => record.route?.kind !== 'preset')
+        .map(([availableId, record]) => record.id ?? availableId);
       available.sort((a, b) => a.localeCompare(b));
       return jsonTextResult({
         success: false,

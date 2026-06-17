@@ -5,30 +5,16 @@
 import { WORKFLOW_BUNDLE_CACHE_TTL_MS, WORKFLOW_BUNDLE_CACHE_MAX_BYTES } from '@src/constants';
 import { R } from '@core/domains/shared/ResponseBuilder';
 import type { ToolArgs, ToolResponse } from '@core/tools/types';
-import type { WorkflowContract, WorkflowRouteMetadata } from '@core/workflows/WorkflowContract';
+import type { CoreWorkflowDescriptor, CoreWorkflowRuntimeRecord } from '@core/tools/router.types';
 
-export interface ExtensionWorkflowRecord {
-  id: string;
-  displayName: string;
-  source?: string;
-  description?: string;
-  tags?: string[];
-  timeoutMs?: number;
-  defaultMaxConcurrency?: number;
-  route?: WorkflowRouteMetadata;
-}
-
-export interface ExtensionWorkflowRuntimeRecord {
-  workflow: WorkflowContract;
-  source?: string;
-  route?: WorkflowRouteMetadata;
-}
+export type ExtensionWorkflowRecord = CoreWorkflowDescriptor;
+export type ExtensionWorkflowRuntimeRecord = CoreWorkflowRuntimeRecord;
 
 export interface WorkflowRuntimeContext {
   config: Record<string, unknown>;
   baseTier?: string;
-  extensionWorkflowsById: Map<string, ExtensionWorkflowRecord>;
-  extensionWorkflowRuntimeById: Map<string, ExtensionWorkflowRuntimeRecord>;
+  extensionWorkflowsById: Map<string, CoreWorkflowDescriptor>;
+  extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;
   ensureWorkflowsLoaded?(): Promise<void>;
   executeToolWithTracking(name: string, args: ToolArgs): Promise<ToolResponse>;
   getDomainInstance?<T>(key: string): T | undefined;

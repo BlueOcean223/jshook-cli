@@ -1,3 +1,12 @@
+import type { ToolArgs, ToolResponse } from '@core/tools/types';
+import type {
+  CoreExtensionToolRecord,
+  CoreMetaToolRecord,
+  CoreWorkflowDescriptor,
+  CoreWorkflowRuntimeRecord,
+} from '@core/tools/router.types';
+import type { CoreTool, ToolProfileId } from '@core/tools/types';
+
 /**
  * Transitional protocol-neutral context shape used by domain factories.
  *
@@ -12,7 +21,15 @@ export interface CoreDomainContext {
   getDomainInstance<T>(key: string): T | undefined;
   setDomainInstance(key: string, value: unknown): void;
   resolveEnabledDomains(...args: any[]): Set<string>;
-  selectedTools: unknown[];
+  selectedTools: CoreTool[];
   enabledDomains: Set<string>;
+  baseTier: ToolProfileId;
+  activatedToolNames: Set<string>;
+  extensionToolsByName: Map<string, CoreExtensionToolRecord>;
+  metaToolsByName: Map<string, CoreMetaToolRecord>;
+  extensionWorkflowsById: Map<string, CoreWorkflowDescriptor>;
+  extensionWorkflowRuntimeById: Map<string, CoreWorkflowRuntimeRecord>;
+  ensureWorkflowsLoaded?(): Promise<void>;
+  executeToolWithTracking(name: string, args: ToolArgs): Promise<ToolResponse>;
   [key: string]: any;
 }

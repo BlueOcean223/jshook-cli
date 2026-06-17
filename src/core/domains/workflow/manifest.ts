@@ -55,13 +55,13 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
     ctx.workflowHandlers = new WorkflowHandlers({
       browserHandlers: browserHandlers!,
       advancedHandlers: advancedHandlers!,
-      serverContext: ctx as any,
+      serverContext: ctx,
     });
   }
 
   // Macro handlers (merged from the former macro domain)
   if (!ctx.macroHandlers) {
-    ctx.macroHandlers = new MacroToolHandlers(ctx as any);
+    ctx.macroHandlers = new MacroToolHandlers(ctx);
   }
 
   return ctx.workflowHandlers;

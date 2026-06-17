@@ -1,4 +1,5 @@
 import type { CoreTool } from './types';
+import type { WorkflowContract } from '@core/workflows/WorkflowContract';
 
 export interface WorkflowRouteStep {
   readonly id: string;
@@ -33,17 +34,18 @@ export interface CoreMetaToolRecord {
 }
 
 export interface CoreWorkflowDescriptor {
+  id?: string;
   displayName?: string;
   description?: string;
+  source?: string;
+  tags?: string[];
+  timeoutMs?: number;
+  defaultMaxConcurrency?: number;
   route?: WorkflowRouteMetadata;
 }
 
 export interface CoreWorkflowRuntimeRecord {
-  workflow: CoreWorkflowDescriptor & {
-    displayName: string;
-    description?: string;
-    route?: WorkflowRouteMetadata;
-  };
+  workflow: WorkflowContract;
   route?: WorkflowRouteMetadata;
 }
 
