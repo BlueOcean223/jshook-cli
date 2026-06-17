@@ -12,6 +12,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { FeedbackTracker } from '@core/search/FeedbackTracker';
+import type { SearchConfig } from '@internal-types/config';
 import {
   SEARCH_VECTOR_COSINE_WEIGHT,
   SEARCH_VECTOR_LEARN_UP,
@@ -25,6 +26,15 @@ const UP = SEARCH_VECTOR_LEARN_UP;
 const DOWN = SEARCH_VECTOR_LEARN_DOWN;
 const N = SEARCH_VECTOR_LEARN_TOP_N;
 
+function searchConfig(vectorCosineWeight: number): SearchConfig {
+  return {
+    queryCategoryProfiles: [],
+    cjkQueryAliases: [],
+    intentToolBoostRules: [],
+    vectorCosineWeight,
+  };
+}
+
 describe('FeedbackTracker', () => {
   describe('initialization', () => {
     it('uses default vector weight from constants when no config provided', () => {
@@ -33,12 +43,12 @@ describe('FeedbackTracker', () => {
     });
 
     it('uses custom vector weight from search config', () => {
-      const tracker = new FeedbackTracker({ vectorCosineWeight: 0.6 } as any);
+      const tracker = new FeedbackTracker(searchConfig(0.6));
       expect(tracker.getVectorWeight()).toBe(0.6);
     });
 
     it('uses config value of 0 if explicitly set', () => {
-      const tracker = new FeedbackTracker({ vectorCosineWeight: 0 } as any);
+      const tracker = new FeedbackTracker(searchConfig(0));
       expect(tracker.getVectorWeight()).toBe(0);
     });
   });
@@ -126,7 +136,7 @@ describe('FeedbackTracker', () => {
     });
 
     it('respects upper bound of 0.8', () => {
-      const highTracker = new FeedbackTracker({ vectorCosineWeight: 0.77 } as any);
+      const highTracker = new FeedbackTracker(searchConfig(0.77));
       highTracker.recordVectorRanking(new Map([['tool', 0]]));
 
       highTracker.recordToolCallFeedback('tool', true); // 0.77 + UP → clamp 0.8
@@ -138,7 +148,7 @@ describe('FeedbackTracker', () => {
     });
 
     it('respects lower bound of 0.1', () => {
-      const lowTracker = new FeedbackTracker({ vectorCosineWeight: 0.11 } as any);
+      const lowTracker = new FeedbackTracker(searchConfig(0.11));
       lowTracker.recordVectorRanking(new Map([['tool', 100]]));
 
       lowTracker.recordToolCallFeedback('tool', true); // 0.11 - DOWN → clamp 0.1
