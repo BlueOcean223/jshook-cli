@@ -17,16 +17,25 @@
   "license": "AGPL-3.0-only",
   "files": [
     "dist/",
+    "src/",
+    "packages/extension-sdk/src/",
+    "packages/extension-sdk/package.json",
+    "packages/extension-sdk/tsconfig.json",
+    "packages/extension-sdk/tsdown.config.ts",
+    "scripts/",
+    "tsconfig.json",
+    "tsdown.config.ts",
+    "pnpm-lock.yaml",
     "docs/README.md",
     "docs/cli.md",
     "docs/daemon.md",
     "docs/release-checklist.md",
-    "docs/roadmap.md",
     "scripts/postinstall.cjs",
     "skills/jshook/SKILL.md",
     "README.md",
     "README.zh.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "bin": {
     "jshook": "dist/cli.mjs"

@@ -1,0 +1,17 @@
+jshook-cli notices
+==================
+
+jshook-cli is a CLI-first refactor of the original jshookmcp project:
+
+  Repository: https://github.com/vmoranv/jshookmcp
+  Author:     vmoranv (https://github.com/vmoranv)
+  License:    GNU Affero General Public License v3.0 only (AGPL-3.0-only)
+
+Many built-in tool domains, schemas, handlers, and core design ideas are derived from or inspired by
+jshookmcp. jshook-cli keeps the same AGPL-3.0-only license.
+
+This refactor changes the public runtime surface from the original server-first runtime to a
+CLI/core runtime with command-line tool discovery, workflow commands, and daemon-backed named
+sessions.
+
+See LICENSE for the full AGPL-3.0-only license text.
