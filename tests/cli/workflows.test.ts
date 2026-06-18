@@ -50,6 +50,8 @@ describe('jshook workflow CLI', () => {
         'browser.inspect',
         'network.capture',
         'debugger.snapshot',
+        'proxy.capture',
+        'reverse.session',
       ]),
     );
   }, 60_000);
@@ -136,6 +138,26 @@ describe('jshook workflow CLI', () => {
     expect(envelope.success).toBe(false);
     expect((envelope.error as { message?: string }).message).toContain(
       'Workflow requires daemon/session mode: debugger.snapshot',
+    );
+  }, 60_000);
+
+  it('exposes proxy capture as a stateful workflow shortcut', async () => {
+    const result = await runCli(['proxy', 'capture', '--json']);
+    expect(result.code).toBe(1);
+    const envelope = parseStdout(result);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'Workflow requires daemon/session mode: proxy.capture',
+    );
+  }, 60_000);
+
+  it('exposes reverse session as a stateful workflow shortcut', async () => {
+    const result = await runCli(['reverse', 'session', '--action', 'list', '--json']);
+    expect(result.code).toBe(1);
+    const envelope = parseStdout(result);
+    expect(envelope.success).toBe(false);
+    expect((envelope.error as { message?: string }).message).toContain(
+      'Workflow requires daemon/session mode: reverse.session',
     );
   }, 60_000);
 });

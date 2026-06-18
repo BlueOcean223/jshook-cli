@@ -28,17 +28,11 @@ const registrations = defineMethodRegistrations<
 });
 
 function getDomainInstance<T>(ctx: CoreDomainContext, key: string): T | undefined {
-  if (typeof ctx.getDomainInstance === 'function') {
-    return ctx.getDomainInstance<T>(key);
-  }
-  return ctx[key] as T | undefined;
+  return ctx.getDomainInstance<T>(key);
 }
 
 function setDomainInstance(ctx: CoreDomainContext, key: string, value: unknown): void {
-  if (typeof ctx.setDomainInstance === 'function') {
-    ctx.setDomainInstance(key, value);
-  }
-  ctx[key] = value;
+  ctx.setDomainInstance(key, value);
 }
 
 async function ensure(ctx: CoreDomainContext): Promise<CrossDomainHandlers> {

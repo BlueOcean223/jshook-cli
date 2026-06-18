@@ -129,6 +129,22 @@ function pickDefined(record: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
 }
 
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : undefined;
+}
+
+function readBooleanField(value: unknown, key: string): boolean | undefined {
+  const field = asRecord(value)?.[key];
+  return typeof field === 'boolean' ? field : undefined;
+}
+
+function findReverseSessionId(value: unknown): string | undefined {
+  const record = asRecord(value);
+  if (!record) return undefined;
+  if (typeof record.sessionId === 'string' && record.sessionId.length > 0) return record.sessionId;
+  return findReverseSessionId(record.session);
+}
+
 const sourceInputSchema = {
   type: 'object',
   properties: {
@@ -569,6 +585,194 @@ const workflows: WorkflowDefinition[] = [
         pausedState,
         breakpoints,
         blackbox,
+      };
+    },
+  },
+  {
+    name: 'proxy.capture',
+    description:
+      'Start or reuse a daemon-held interception proxy, configure pass-through capture, and return status/logs.',
+    stateless: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        port: { type: 'number', default: 8080, description: 'Local proxy listen port' },
+        useHttps: { type: 'boolean', default: true, description: 'Enable HTTPS interception CA' },
+        start: {
+          type: 'boolean',
+          default: true,
+          description: 'Start the proxy if it is not running',
+        },
+        restart: { type: 'boolean', default: false, description: 'Stop an existing proxy first' },
+        clearBefore: { type: 'boolean', default: false, description: 'Clear captured logs first' },
+        addPassThroughRule: {
+          type: 'boolean',
+          default: true,
+          description: 'Add a catch-all pass-through rule for capture',
+        },
+        urlFilter: { type: 'string', description: 'Optional captured URL substring filter' },
+        includeCa: { type: 'boolean', default: false, description: 'Include proxy CA certificate' },
+        stopAfter: {
+          type: 'boolean',
+          default: false,
+          description: 'Stop the proxy after reading logs',
+        },
+      },
+    },
+    async run(ctx, args) {
+      const port = asNumber(args.port) ?? 8080;
+      const startRequested = asBoolean(args.start) ?? true;
+      const restartRequested = asBoolean(args.restart) ?? false;
+      const beforeStatus = unwrapInvocation(await ctx.invokeTool('proxy_status', {}));
+      const wasRunning = readBooleanField(beforeStatus, 'running') ?? false;
+      const stoppedBeforeStart =
+        restartRequested && wasRunning
+          ? unwrapInvocation(await ctx.invokeTool('proxy_stop', {}))
+          : null;
+      const start =
+        startRequested && (!wasRunning || restartRequested)
+          ? unwrapInvocation(
+              await ctx.invokeTool('proxy_start', {
+                port,
+                useHttps: asBoolean(args.useHttps) ?? true,
+              }),
+            )
+          : null;
+      const cleared =
+        asBoolean(args.clearBefore) === true
+          ? unwrapInvocation(await ctx.invokeTool('proxy_clear_logs', {}))
+          : null;
+      const startFailed = readBooleanField(start, 'success') === false;
+      const proxyAvailable = (wasRunning && !restartRequested) || (start !== null && !startFailed);
+      const passThroughRule =
+        asBoolean(args.addPassThroughRule) !== false && proxyAvailable
+          ? unwrapInvocation(
+              await ctx.invokeTool('proxy_add_rule', {
+                action: 'forward',
+                method: 'ANY',
+                urlPattern: '.*',
+              }),
+            )
+          : null;
+      const [status, requests, ca] = await Promise.all([
+        ctx.invokeTool('proxy_status', {}).then(unwrapInvocation),
+        ctx
+          .invokeTool('proxy_get_requests', pickDefined({ urlFilter: asString(args.urlFilter) }))
+          .then(unwrapInvocation),
+        asBoolean(args.includeCa) === true
+          ? ctx.invokeTool('proxy_export_ca', {}).then(unwrapInvocation)
+          : Promise.resolve(null),
+      ]);
+      const stop =
+        asBoolean(args.stopAfter) === true
+          ? unwrapInvocation(await ctx.invokeTool('proxy_stop', {}))
+          : null;
+
+      return {
+        success: true,
+        workflow: 'proxy.capture',
+        port,
+        beforeStatus,
+        stoppedBeforeStart,
+        start,
+        cleared,
+        passThroughRule,
+        status,
+        requests,
+        ca,
+        stop,
+      };
+    },
+  },
+  {
+    name: 'reverse.session',
+    description:
+      'Create, inspect, plan, list, or run a daemon-held reverse-engineering workflow session.',
+    stateless: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['create', 'plan', 'list', 'status', 'run'],
+          default: 'create',
+          description: 'Reverse session action',
+        },
+        sessionId: { type: 'string', description: 'Reverse session ID for status/run' },
+        platform: { type: 'string', description: 'Target platform: android, native, web, unknown' },
+        packageName: { type: 'string', description: 'Android package name' },
+        apkPath: { type: 'string', description: 'APK path for Android static analysis' },
+        pid: { type: 'number', description: 'Native process ID' },
+        artifactRoot: { type: 'string', description: 'Artifact root for session output' },
+        maxSteps: { type: 'number', description: 'Maximum steps for run action' },
+        stopOnError: {
+          type: 'boolean',
+          default: true,
+          description: 'Stop run on first failed step',
+        },
+        includeResults: { type: 'boolean', default: false, description: 'Embed per-step results' },
+        runAfterCreate: {
+          type: 'boolean',
+          default: false,
+          description: 'Immediately run a newly created session',
+        },
+      },
+    },
+    async run(ctx, args) {
+      const action = asString(args.action) ?? 'create';
+      const sessionId = asString(args.sessionId) ?? asString(args.reverseSessionId);
+      const createPayload = {
+        platform: asString(args.platform),
+        packageName: asString(args.packageName),
+        apkPath: asString(args.apkPath),
+        pid: asNumber(args.pid),
+        artifactRoot: asString(args.artifactRoot),
+      };
+      const runPayload = {
+        sessionId,
+        maxSteps: asNumber(args.maxSteps),
+        stopOnError: asBoolean(args.stopOnError),
+        includeResults: asBoolean(args.includeResults),
+      };
+      const payload = pickDefined({
+        action,
+        ...(action === 'run' || action === 'status' ? runPayload : createPayload),
+      });
+
+      const result = unwrapInvocation(await ctx.invokeTool('reverse_session', payload));
+      const shouldRunCreated = action === 'create' && asBoolean(args.runAfterCreate) === true;
+      if (!shouldRunCreated) {
+        return {
+          success: true,
+          workflow: 'reverse.session',
+          action,
+          result,
+        };
+      }
+
+      const createdSessionId = findReverseSessionId(result);
+      if (!createdSessionId) {
+        throw new Error('reverse_session create result did not include sessionId');
+      }
+      const run = unwrapInvocation(
+        await ctx.invokeTool(
+          'reverse_session',
+          pickDefined({
+            action: 'run',
+            sessionId: createdSessionId,
+            maxSteps: asNumber(args.maxSteps),
+            stopOnError: asBoolean(args.stopOnError),
+            includeResults: asBoolean(args.includeResults),
+          }),
+        ),
+      );
+
+      return {
+        success: true,
+        workflow: 'reverse.session',
+        action: 'create+run',
+        result,
+        run,
       };
     },
   },

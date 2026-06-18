@@ -81,6 +81,31 @@ interface DebuggerSnapshotOptions extends CommonOptions {
   timeout?: string;
 }
 
+interface ProxyCaptureOptions extends CommonOptions {
+  port?: string;
+  https?: boolean;
+  start?: boolean;
+  restart?: boolean;
+  clearBefore?: boolean;
+  passThrough?: boolean;
+  includeCa?: boolean;
+  stopAfter?: boolean;
+}
+
+interface ReverseSessionOptions extends CommonOptions {
+  action?: string;
+  reverseSessionId?: string;
+  platform?: string;
+  packageName?: string;
+  apkPath?: string;
+  pid?: string;
+  artifactRoot?: string;
+  maxSteps?: string;
+  stopOnError?: boolean;
+  includeResults?: boolean;
+  runAfterCreate?: boolean;
+}
+
 interface DaemonCommandOptions extends CommonOptions {
   stateDir?: string;
   token?: string;
@@ -553,6 +578,74 @@ function registerWorkflowCommands(program: Command): void {
         includeSource: options.includeSource === true,
         waitUntil: options.waitUntil ?? 'networkidle',
         timeout: parsePositiveInteger(options.timeout, '--timeout', 30000),
+      }),
+    );
+  });
+
+  const proxy = program.command('proxy').description('Stateful proxy workflow commands');
+  addCommonOptions(
+    proxy
+      .command('capture')
+      .description('Start or reuse an interception proxy and read captured requests')
+      .argument('[url-filter]', 'optional captured URL substring filter')
+      .option('--port <port>', 'local proxy listen port', '8080')
+      .option('--no-https', 'disable HTTPS interception CA')
+      .option('--no-start', 'do not start the proxy if it is stopped')
+      .option('--restart', 'stop an existing proxy before starting')
+      .option('--clear-before', 'clear captured logs before reading')
+      .option('--no-pass-through', 'do not add a catch-all pass-through rule')
+      .option('--include-ca', 'include the proxy CA certificate in the result')
+      .option('--stop-after', 'stop the proxy after reading logs'),
+  ).action(
+    async (urlFilter: string | undefined, options: ProxyCaptureOptions, command: Command) => {
+      await runWithRuntime('proxy capture', command, options, async (runtime) =>
+        runWorkflow(runtime, 'proxy.capture', {
+          urlFilter,
+          port: parsePositiveInteger(options.port, '--port', 8080),
+          useHttps: options.https !== false,
+          start: options.start !== false,
+          restart: options.restart === true,
+          clearBefore: options.clearBefore === true,
+          addPassThroughRule: options.passThrough !== false,
+          includeCa: options.includeCa === true,
+          stopAfter: options.stopAfter === true,
+        }),
+      );
+    },
+  );
+
+  const reverse = program
+    .command('reverse')
+    .description('Stateful reverse-engineering workflow commands');
+  addCommonOptions(
+    reverse
+      .command('session')
+      .description('Create, inspect, plan, list, or run a reverse workflow session')
+      .option('--action <action>', 'create, plan, list, status, run', 'create')
+      .option('--reverse-session-id <id>', 'reverse workflow session ID for status/run')
+      .option('--platform <platform>', 'target platform: android, native, web, unknown')
+      .option('--package-name <name>', 'Android package name')
+      .option('--apk-path <path>', 'APK path for Android analysis')
+      .option('--pid <pid>', 'native process ID')
+      .option('--artifact-root <path>', 'artifact root for session output')
+      .option('--max-steps <n>', 'maximum steps for run action')
+      .option('--no-stop-on-error', 'continue running after a failed step')
+      .option('--include-results', 'embed per-step results in run output')
+      .option('--run-after-create', 'immediately run a newly created session'),
+  ).action(async (options: ReverseSessionOptions, command: Command) => {
+    await runWithRuntime('reverse session', command, options, async (runtime) =>
+      runWorkflow(runtime, 'reverse.session', {
+        action: options.action ?? 'create',
+        reverseSessionId: options.reverseSessionId,
+        platform: options.platform,
+        packageName: options.packageName,
+        apkPath: options.apkPath,
+        pid: parseOptionalPositiveInteger(options.pid, '--pid'),
+        artifactRoot: options.artifactRoot,
+        maxSteps: parseOptionalPositiveInteger(options.maxSteps, '--max-steps'),
+        stopOnError: options.stopOnError !== false,
+        includeResults: options.includeResults === true,
+        runAfterCreate: options.runAfterCreate === true,
       }),
     );
   });

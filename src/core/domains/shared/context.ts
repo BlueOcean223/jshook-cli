@@ -181,5 +181,4 @@ export interface CoreDomainContext {
   evidenceGraph?: ReverseEvidenceGraph;
   evidenceGraphBridge?: EvidenceGraphBridge;
   instrumentationSessionManager?: InstrumentationSessionManager;
-  [key: string]: unknown;
 }

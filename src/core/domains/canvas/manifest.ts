@@ -42,21 +42,11 @@ const skiaRegistrations = defineMethodRegistrations<SK, (typeof skiaTools)[numbe
 });
 
 function getDomainInstance<T>(ctx: CoreDomainContext, key: string): T | undefined {
-  const direct = ctx[key] as T | undefined;
-  if (direct !== undefined) {
-    return direct;
-  }
-  if (typeof ctx.getDomainInstance === 'function') {
-    return ctx.getDomainInstance<T>(key);
-  }
-  return undefined;
+  return ctx.getDomainInstance<T>(key);
 }
 
 function setDomainInstance(ctx: CoreDomainContext, key: string, value: unknown): void {
-  if (typeof ctx.setDomainInstance === 'function') {
-    ctx.setDomainInstance(key, value);
-  }
-  ctx[key] = value;
+  ctx.setDomainInstance(key, value);
 }
 
 async function ensure(ctx: CoreDomainContext): Promise<H> {
@@ -73,7 +63,7 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
     graph = new ReverseEvidenceGraph();
     setDomainInstance(ctx, 'evidenceGraph', graph);
   }
-  let canvasHandlers = ctx[DEP_KEY] as H | undefined;
+  let canvasHandlers = getDomainInstance<H>(ctx, DEP_KEY);
   if (!canvasHandlers) {
     const deps: CanvasDomainDependencies = {
       pageController: ctx.pageController!,
@@ -82,13 +72,17 @@ async function ensure(ctx: CoreDomainContext): Promise<H> {
       evidenceStore: graph,
     };
     canvasHandlers = new CanvasToolHandlers(deps);
-    ctx[DEP_KEY] = canvasHandlers;
+    setDomainInstance(ctx, DEP_KEY, canvasHandlers);
   }
-  if (!ctx[SKIA_DEP_KEY]) {
-    ctx[SKIA_DEP_KEY] = new SkiaCaptureHandlers({
-      pageController: ctx.pageController ?? null,
-      eventBus: ctx.eventBus,
-    });
+  if (!getDomainInstance<SK>(ctx, SKIA_DEP_KEY)) {
+    setDomainInstance(
+      ctx,
+      SKIA_DEP_KEY,
+      new SkiaCaptureHandlers({
+        pageController: ctx.pageController ?? null,
+        eventBus: ctx.eventBus,
+      }),
+    );
   }
   return canvasHandlers;
 }

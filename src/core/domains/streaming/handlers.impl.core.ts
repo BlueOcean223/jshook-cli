@@ -30,7 +30,7 @@ export class StreamingToolHandlers {
   private ws: WsHandlers;
   private sse: SseHandlers;
 
-  // Backward-compat aliases for tests that access (handler as any).xxx
+  // Backward-compat aliases for tests that inspect internal streaming state.
   protected get wsConnections() {
     return this.state.wsConnections;
   }

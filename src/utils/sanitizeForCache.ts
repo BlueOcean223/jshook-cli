@@ -118,7 +118,7 @@ function offloadString(value: string, opts: Required<SanitizeOptions>): OffloadF
   };
 }
 
-/** True when a string should be offloaded: any data: URI, or any string over the threshold. */
+/** True when a string should be offloaded: data URIs or strings over the threshold. */
 function shouldOffloadString(value: string, threshold: number): boolean {
   return DATA_URI_RE.test(value) || value.length > threshold;
 }

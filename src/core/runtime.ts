@@ -161,6 +161,10 @@ interface LocalRuntimeContext extends CoreDomainContext, CoreSearchRuntimeContex
     workflows: unknown[];
     tools: unknown[];
   };
+  server: ReturnType<typeof createServerShim>;
+  elicitationBridge: ReturnType<typeof createElicitationBridgeShim>;
+  clientSupportsListChanged: boolean;
+  httpSockets: Set<unknown>;
   executeToolWithTracking(toolName: string, toolArgs: ToolArgs): Promise<ToolResponse>;
 }
 
@@ -775,9 +779,10 @@ export class LocalCoreRuntime implements CoreContext {
           const manifest = loaded ?? (await ensureDomainLoaded(meta.domain));
           if (!manifest) throw new Error(`Failed to load domain ${meta.domain}`);
           const ensured = await manifest.ensure(ctx);
-          return key === manifest.depKey
-            ? (ensured as object)
-            : ((ctx as { [runtimeKey: string]: unknown })[key] as object);
+          if (key === manifest.depKey) return ensured as object;
+          const secondary = ctx.getDomainInstance<object>(key);
+          if (!secondary) throw new Error(`Domain ${meta.domain} did not initialize ${key}`);
+          return secondary;
         });
 
       depsEntries.push([meta.depKey, createProxy(meta.depKey)]);

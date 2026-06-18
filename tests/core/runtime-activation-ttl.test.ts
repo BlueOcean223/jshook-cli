@@ -173,6 +173,38 @@ describe('LocalCoreRuntime activation TTL', () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it('reports proxy lifecycle diagnostics after lazy full-tier activation', async () => {
+    const runtime = await createCoreRuntime({ profile: 'workflow' });
+
+    try {
+      const result = await runtime.invokeTool('proxy_status', {});
+      expect(result.wasAutoActivated).toBe(true);
+      expect(result.result).toMatchObject({
+        success: true,
+        running: false,
+        capturedEntries: 0,
+      });
+
+      const diagnostics = runtime.getSessionDiagnostics();
+      expect(diagnostics.activeToolNames).toContain('proxy_status');
+      expect(diagnostics.enabledDomains).toContain('proxy');
+      expect(diagnostics.resources).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            key: 'proxyHandlers',
+            lifecycle: ['close'],
+            status: expect.objectContaining({
+              running: false,
+              capturedEntries: 0,
+            }),
+          }),
+        ]),
+      );
+    } finally {
+      await runtime.close();
+    }
+  });
+
   it('degrades LLM naming when local runtime sampling is unavailable', async () => {
     const runtime = await createCoreRuntime({ profile: 'workflow' });
 

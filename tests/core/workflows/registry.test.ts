@@ -47,6 +47,14 @@ describe('workflow registry', () => {
           name: 'debugger.snapshot',
           stateless: false,
         }),
+        expect.objectContaining({
+          name: 'proxy.capture',
+          stateless: false,
+        }),
+        expect.objectContaining({
+          name: 'reverse.session',
+          stateless: false,
+        }),
       ]),
     );
   });
@@ -67,6 +75,18 @@ describe('workflow registry', () => {
     await expect(
       runWorkflow(makeRuntime(), 'debugger.snapshot', { url: 'https://example.com' }),
     ).rejects.toThrow('Workflow requires daemon/session mode: debugger.snapshot');
+  });
+
+  it('requires daemon/session mode for proxy.capture', async () => {
+    await expect(runWorkflow(makeRuntime(), 'proxy.capture', {})).rejects.toThrow(
+      'Workflow requires daemon/session mode: proxy.capture',
+    );
+  });
+
+  it('requires daemon/session mode for reverse.session', async () => {
+    await expect(runWorkflow(makeRuntime(), 'reverse.session', { action: 'list' })).rejects.toThrow(
+      'Workflow requires daemon/session mode: reverse.session',
+    );
   });
 
   it('composes browser.inspect from daemon-backed browser tools', async () => {
@@ -158,6 +178,91 @@ describe('workflow registry', () => {
         success: true,
         workflow: 'network.capture',
         url: 'https://example.com',
+      }),
+    );
+  });
+
+  it('composes proxy.capture from daemon-backed proxy tools', async () => {
+    const runtime = makeRuntime({ session: 'proxy' }) as CoreContext & {
+      calls: Array<{ tool: string; args: Record<string, unknown> }>;
+    };
+
+    const result = await runWorkflow(runtime, 'proxy.capture', {
+      port: 9090,
+      useHttps: false,
+      clearBefore: true,
+      urlFilter: 'api',
+      includeCa: true,
+      stopAfter: true,
+    });
+
+    expect(runtime.calls).toEqual([
+      { tool: 'proxy_status', args: {} },
+      { tool: 'proxy_start', args: { port: 9090, useHttps: false } },
+      { tool: 'proxy_clear_logs', args: {} },
+      {
+        tool: 'proxy_add_rule',
+        args: { action: 'forward', method: 'ANY', urlPattern: '.*' },
+      },
+      { tool: 'proxy_status', args: {} },
+      { tool: 'proxy_get_requests', args: { urlFilter: 'api' } },
+      { tool: 'proxy_export_ca', args: {} },
+      { tool: 'proxy_stop', args: {} },
+    ]);
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        workflow: 'proxy.capture',
+        port: 9090,
+      }),
+    );
+  });
+
+  it('composes reverse.session create and run through the reverse_session tool', async () => {
+    const runtime = makeRuntime({ session: 'reverse' }) as CoreContext & {
+      calls: Array<{ tool: string; args: Record<string, unknown> }>;
+    };
+    runtime.invokeTool = async (tool: string, args: Record<string, unknown>) => {
+      runtime.calls.push({ tool, args });
+      if (args.action === 'create') {
+        return { result: { success: true, session: { sessionId: 'rev_1' } } };
+      }
+      return { result: { success: true, action: args.action } };
+    };
+
+    const result = await runWorkflow(runtime, 'reverse.session', {
+      action: 'create',
+      platform: 'android',
+      packageName: 'com.example.app',
+      maxSteps: 2,
+      includeResults: true,
+      runAfterCreate: true,
+    });
+
+    expect(runtime.calls).toEqual([
+      {
+        tool: 'reverse_session',
+        args: {
+          action: 'create',
+          platform: 'android',
+          packageName: 'com.example.app',
+        },
+      },
+      {
+        tool: 'reverse_session',
+        args: {
+          action: 'run',
+          sessionId: 'rev_1',
+          maxSteps: 2,
+          includeResults: true,
+        },
+      },
+    ]);
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        workflow: 'reverse.session',
+        action: 'create+run',
       }),
     );
   });

@@ -47,8 +47,12 @@ function compileUrlPattern(urlPattern: string): RegExp {
   return new RegExp(trimmed);
 }
 
+interface ProxyServerLike {
+  stop(): Promise<void>;
+}
+
 export class ProxyHandlers {
-  private server: unknown = null;
+  private server: ProxyServerLike | null = null;
   private readonly caPathDir: string;
   private currentPort: number | null = null;
   private captureBuffer: CaptureEntry[] = [];
@@ -181,19 +185,32 @@ export class ProxyHandlers {
     if (!this.server) {
       return ResponseBuilder.error('Proxy is not running.');
     }
-    await (this.server as { stop: () => Promise<void> }).stop();
-    this.server = null;
-    this.currentPort = null;
+    await this.close();
     return ResponseBuilder.success({ message: 'Proxy stopped successfully' });
   }
 
-  async handleProxyStatus(_args: Record<string, unknown>) {
-    return ResponseBuilder.success({
+  getStatus(): Record<string, unknown> {
+    return {
       running: !!this.server,
       port: this.currentPort,
       caDir: this.caPathDir,
       caCertPath: path.join(this.caPathDir, 'ca.pem'),
-    });
+      caReady: this.caReady,
+      capturedEntries: this.captureBuffer.length,
+    };
+  }
+
+  async close(): Promise<void> {
+    const server = this.server;
+    this.server = null;
+    this.currentPort = null;
+    if (server) {
+      await server.stop();
+    }
+  }
+
+  async handleProxyStatus(_args: Record<string, unknown>) {
+    return ResponseBuilder.success(this.getStatus());
   }
 
   async handleProxyExportCa(_args: Record<string, unknown>) {
@@ -221,7 +238,7 @@ export class ProxyHandlers {
 
     try {
       const matcher = compileUrlPattern(urlPattern);
-      const server = this.server as {
+      const server = this.server as unknown as {
         forGet: (m: RegExp) => unknown;
         forPost: (m: RegExp) => unknown;
         forPut: (m: RegExp) => unknown;
