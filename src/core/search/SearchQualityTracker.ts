@@ -159,7 +159,7 @@ export class SearchQualityTracker {
 
     if (resultCount === 0) {
       suggestions.push(
-        `No tools found for "${query}". Try broader terms or use search_tools with a different query.`,
+        `No tools found for "${query}". Try broader terms or run jshook tools search with a different query.`,
       );
     } else if (resultCount < 3) {
       suggestions.push(

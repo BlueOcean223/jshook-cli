@@ -117,7 +117,7 @@ export async function ensureDomainLoaded(domainName: string): Promise<DomainMani
 
 /**
  * Ensure ALL domain manifests are loaded.
- * Useful for search_tools which needs to index all tools.
+ * Useful for full-catalog discovery commands that need to index all tools.
  * No-op if all domains are already loaded.
  */
 export async function ensureAllDomainsLoaded(): Promise<void> {

@@ -73,19 +73,6 @@ const cpuCount = (): number => {
 };
 
 /* ================================================================== */
-/*  HIGH — runtime lifecycle                                           */
-/* ================================================================== */
-
-/** Maximum time allowed for graceful shutdown before force-exiting. */
-export const SHUTDOWN_TIMEOUT_MS = int('SHUTDOWN_TIMEOUT_MS', 20_000);
-
-/** Sliding window (ms) for counting runtime errors before entering degraded mode. */
-export const RUNTIME_ERROR_WINDOW_MS = int('RUNTIME_ERROR_WINDOW_MS', 60_000);
-
-/** Max recoverable errors within the window before enabling degraded mode. */
-export const RUNTIME_ERROR_THRESHOLD = int('RUNTIME_ERROR_THRESHOLD', 8);
-
-/* ================================================================== */
 /*  HIGH — debug ports & endpoints                                     */
 /* ================================================================== */
 
@@ -230,25 +217,18 @@ export const SEARCH_WORKFLOW_DOMAIN_BOOST_MULTIPLIER = float(
 );
 
 /**
- * Default TTL (minutes) for domain activations via activate_domain and
- * search auto-activation. 0 = no auto-expiry.
+ * Default TTL (minutes) for daemon-held domain activations. 0 = no auto-expiry.
  * Default: 30 minutes.
  */
 export const ACTIVATION_TTL_MINUTES = int('ACTIVATION_TTL_MINUTES', 30);
-
-/**
- * When enabled, search_tools automatically activates domains of top
- * inactive results (with TTL). Default: true.
- */
-export const SEARCH_AUTO_ACTIVATE_DOMAINS = bool('SEARCH_AUTO_ACTIVATE_DOMAINS', true);
 
 /**
  * AutoPruner inactivity thresholds. Previously hardcoded as 5 / 15 / 60s which
  * conflicted with ACTIVATION_TTL_MINUTES (30 min) — auto-activated domains
  * were being pruned long before their declared TTL. Defaults now align with
  * the TTL semantics:
- *   - AUTO_INACTIVITY_MS   = 15 min (auto-activated, soft-evict before TTL cap)
- *   - MANUAL_INACTIVITY_MS = 30 min (manual activations live for the full TTL)
+ *   - AUTO_INACTIVITY_MS   = 15 min (automatic, soft-evict before TTL cap)
+ *   - MANUAL_INACTIVITY_MS = 30 min (explicit activations live for the full TTL)
  *   - CHECK_INTERVAL_MS    = 60 s   (frequency of the prune sweep)
  */
 export const AUTOPRUNE_AUTO_INACTIVITY_MS = int('AUTOPRUNE_AUTO_INACTIVITY_MS', 15 * 60_000);
