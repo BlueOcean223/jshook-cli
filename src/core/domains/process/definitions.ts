@@ -7,6 +7,31 @@ import { tool } from '@core/tools/tool-builder';
  */
 
 export const processToolDefinitions: CoreTool[] = [
+  tool('process_find', (t) =>
+    t
+      .desc(
+        'Search running processes by name pattern and return PID, executable path, window, and memory summary fields.',
+      )
+      .string('pattern', 'Process name pattern to search for; partial matches are supported')
+      .required('pattern'),
+  ),
+  tool('process_list', (t) =>
+    t.desc('List running processes with PID, executable path, window, and memory summary fields.'),
+  ),
+  tool('process_get', (t) =>
+    t
+      .desc(
+        'Get detailed information for a process by PID, including command line, parent PID, and debug port status.',
+      )
+      .number('pid', 'Process ID to inspect')
+      .required('pid'),
+  ),
+  tool('process_kill', (t) =>
+    t
+      .desc('Terminate a process by PID. Requires appropriate OS privileges.')
+      .number('pid', 'Process ID to terminate')
+      .required('pid'),
+  ),
   tool('process_windows', (t) =>
     t
       .desc('Get all window handles for a process.')

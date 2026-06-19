@@ -35,6 +35,10 @@ const allRegistrations = defineMethodRegistrations<
   lookup: t,
   entries: [
     { tool: 'electron_attach', method: 'handleElectronAttach' },
+    { tool: 'process_find', method: 'handleProcessFind' },
+    { tool: 'process_list', method: 'handleProcessList' },
+    { tool: 'process_get', method: 'handleProcessGet' },
+    { tool: 'process_kill', method: 'handleProcessKill' },
     { tool: 'process_windows', method: 'handleProcessWindows' },
     { tool: 'process_check_debug_port', method: 'handleProcessCheckDebugPort' },
     { tool: 'process_launch_debug', method: 'handleProcessLaunchDebug' },
