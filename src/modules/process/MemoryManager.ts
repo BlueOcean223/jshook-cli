@@ -20,6 +20,7 @@ import {
   type MemoryScanResult,
   type MemoryProtectionInfo,
   type MemoryPatch,
+  type InjectionOptions,
   readMemory as readMemoryImpl,
   writeMemory as writeMemoryImpl,
   batchMemoryWrite as batchMemoryWriteImpl,
@@ -165,8 +166,11 @@ export class MemoryManager {
   async injectDll(
     pid: number,
     dllPath: string,
+    options?: InjectionOptions,
   ): Promise<{ success: boolean; remoteThreadId?: number; error?: string }> {
-    return injectDllImpl(this.platform, pid, dllPath);
+    return options === undefined
+      ? injectDllImpl(this.platform, pid, dllPath)
+      : injectDllImpl(this.platform, pid, dllPath, options);
   }
 
   /**
@@ -177,8 +181,11 @@ export class MemoryManager {
     pid: number,
     shellcode: string,
     encoding: 'hex' | 'base64' = 'hex',
+    options?: InjectionOptions,
   ): Promise<{ success: boolean; remoteThreadId?: number; error?: string }> {
-    return injectShellcodeImpl(this.platform, pid, shellcode, encoding);
+    return options === undefined
+      ? injectShellcodeImpl(this.platform, pid, shellcode, encoding)
+      : injectShellcodeImpl(this.platform, pid, shellcode, encoding, options);
   }
 
   // ── Anti-Detection ──

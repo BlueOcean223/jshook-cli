@@ -1,9 +1,21 @@
 import { execAsync, executePowerShellScript, type Platform } from '@modules/process/memory/types';
+import {
+  createValidatorFromEnv,
+  type ConfirmationRequirement,
+  type InjectionOptions,
+  type PayloadValidation,
+  type TargetProcessValidation,
+} from '@modules/process/memory/injection-validator';
 
 export interface InjectionResult {
   success: boolean;
   remoteThreadId?: number;
   error?: string;
+  validation?: {
+    target?: TargetProcessValidation;
+    payload?: PayloadValidation;
+    confirmation?: ConfirmationRequirement;
+  };
 }
 
 function unsupported(platform: Platform): InjectionResult {
@@ -46,12 +58,101 @@ function decodePayload(payload: string, encoding: 'hex' | 'base64'): Buffer {
   return decoded;
 }
 
+function isSupportedInjectionPlatform(platform: Platform): boolean {
+  return platform === 'linux' || platform === 'darwin' || platform === 'win32';
+}
+
+async function validateDllInjection(
+  pid: number,
+  libraryPath: string,
+  options?: InjectionOptions,
+): Promise<InjectionResult | null> {
+  const validator = createValidatorFromEnv(options?.validationMode);
+  const target = await validator.validateTargetProcess(pid);
+  if (!target.valid) {
+    return {
+      success: false,
+      error: target.errors.join('; ') || 'Target process validation failed',
+      validation: { target },
+    };
+  }
+
+  const payload = await validator.validateDllPayload(libraryPath, {
+    expectedHash: options?.payloadHash,
+  });
+  if (!payload.valid) {
+    return {
+      success: false,
+      error: payload.errors.join('; ') || 'DLL payload validation failed',
+      validation: { target, payload },
+    };
+  }
+
+  const confirmation = validator.requireConfirmation(target, payload);
+  if (confirmation.required && options?.confirmed !== true) {
+    return {
+      success: false,
+      error: `${confirmation.reason}. Pass confirmed=true after reviewing validation warnings.`,
+      validation: { target, payload, confirmation },
+    };
+  }
+
+  return null;
+}
+
+async function validateShellcodeInjection(
+  pid: number,
+  payloadText: string,
+  encoding: 'hex' | 'base64',
+  options?: InjectionOptions,
+): Promise<InjectionResult | null> {
+  const validator = createValidatorFromEnv(options?.validationMode);
+  const target = await validator.validateTargetProcess(pid);
+  if (!target.valid) {
+    return {
+      success: false,
+      error: target.errors.join('; ') || 'Target process validation failed',
+      validation: { target },
+    };
+  }
+
+  const payload = await validator.validateShellcodePayload(payloadText, encoding, {
+    expectedHash: options?.payloadHash,
+  });
+  if (!payload.valid) {
+    return {
+      success: false,
+      error: payload.errors.join('; ') || 'Shellcode payload validation failed',
+      validation: { target, payload },
+    };
+  }
+
+  const confirmation = validator.requireConfirmation(target, payload);
+  if (confirmation.required && options?.confirmed !== true) {
+    return {
+      success: false,
+      error: `${confirmation.reason}. Pass confirmed=true after reviewing validation warnings.`,
+      validation: { target, payload, confirmation },
+    };
+  }
+
+  return null;
+}
+
 export async function injectDll(
   platform: Platform,
   pid: number,
   libraryPath: string,
+  options?: InjectionOptions,
 ): Promise<InjectionResult> {
   try {
+    if (!isSupportedInjectionPlatform(platform)) {
+      return unsupported(platform);
+    }
+
+    const validationFailure = await validateDllInjection(pid, libraryPath, options);
+    if (validationFailure) return validationFailure;
+
     if (platform === 'linux') {
       await execAsync(`gdb -p ${pid} -batch -ex "call dlopen("${libraryPath}", 2)"`, {
         timeout: 30_000,
@@ -85,8 +186,16 @@ export async function injectShellcode(
   pid: number,
   payload: string,
   encoding: 'hex' | 'base64' = 'hex',
+  options?: InjectionOptions,
 ): Promise<InjectionResult> {
   try {
+    if (!isSupportedInjectionPlatform(platform)) {
+      return unsupported(platform);
+    }
+
+    const validationFailure = await validateShellcodeInjection(pid, payload, encoding, options);
+    if (validationFailure) return validationFailure;
+
     const decoded = decodePayload(payload, encoding);
 
     if (platform === 'linux') {

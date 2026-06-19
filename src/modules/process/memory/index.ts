@@ -25,5 +25,12 @@ export {
   enumerateModules,
 } from '@modules/process/memory/regions';
 export { injectDll, injectShellcode } from '@modules/process/memory/injector';
+export type { InjectionOptions } from '@modules/process/memory/injection-validator';
+export {
+  InjectionValidationMode,
+  InjectionValidator,
+  createValidatorFromEnv,
+  normalizeInjectionValidationMode,
+} from '@modules/process/memory/injection-validator';
 export { MemoryMonitorManager } from '@modules/process/memory/monitor';
 export { checkAvailability, checkDebugPort } from '@modules/process/memory/availability';

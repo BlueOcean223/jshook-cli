@@ -38,7 +38,7 @@ describe('memory/injector - catch blocks', () => {
   describe('injectDll', () => {
     it('returns failure when executePowerShellScript throws', async () => {
       executePowerShellScript.mockRejectedValue(new Error('powershell crashed'));
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
       expect(result.error).toContain('powershell crashed');
     });
@@ -47,27 +47,27 @@ describe('memory/injector - catch blocks', () => {
       const err = new Error('Access is denied') as any;
       err.code = 'EPERM';
       executePowerShellScript.mockRejectedValue(err);
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
     });
 
     it('returns failure when PowerShell output is empty (throw caught by outer try-catch)', async () => {
       executePowerShellScript.mockResolvedValue({ stdout: '', stderr: '' });
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
       expect(result.error).toContain('PowerShell returned empty output');
     });
 
     it('returns failure when PowerShell output is whitespace-only', async () => {
       executePowerShellScript.mockResolvedValue({ stdout: '   \n  ', stderr: '' });
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
       expect(result.error).toContain('PowerShell returned empty output');
     });
 
     it('returns failure when PowerShell JSON is invalid (JSON.parse throws → caught by outer catch)', async () => {
       executePowerShellScript.mockResolvedValue({ stdout: 'not-json', stderr: '' });
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
       // Outer catch catches JSON.parse error and returns its message
       expect(result.error).toContain('not valid JSON');
@@ -78,7 +78,7 @@ describe('memory/injector - catch blocks', () => {
         stdout: '{"success":false,"error":"Access denied"}',
         stderr: '',
       });
-      const result = await injectDll('win32', 1234, 'C:\\test.dll');
+      const result = await injectDll('win32', 1234, 'C:\\test.dll', { validationMode: 'disabled' });
       expect(result.success).toBe(false);
       expect(result.error).toBe('Access denied');
     });
@@ -89,28 +89,36 @@ describe('memory/injector - catch blocks', () => {
   describe('injectShellcode', () => {
     it('returns failure when Buffer.from hex decoding throws (TypeError caught by outer catch)', async () => {
       // Invalid hex causes Buffer.from to throw; the outer catch returns this error
-      const result = await injectShellcode('win32', 1234, 'xyz', 'hex');
+      const result = await injectShellcode('win32', 1234, 'xyz', 'hex', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       expect(result.error).toBeTruthy(); // TypeError message from Buffer.from
     });
 
     it('returns failure when executePowerShellScript throws', async () => {
       executePowerShellScript.mockRejectedValue(new Error('powershell crashed'));
-      const result = await injectShellcode('win32', 1234, '90', 'hex');
+      const result = await injectShellcode('win32', 1234, '90', 'hex', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       expect(result.error).toContain('powershell crashed');
     });
 
     it('returns failure when PowerShell output is empty', async () => {
       executePowerShellScript.mockResolvedValue({ stdout: '', stderr: '' });
-      const result = await injectShellcode('win32', 1234, '90', 'hex');
+      const result = await injectShellcode('win32', 1234, '90', 'hex', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       expect(result.error).toContain('PowerShell returned empty output');
     });
 
     it('returns failure when PowerShell JSON is invalid (JSON.parse throws → caught by outer catch)', async () => {
       executePowerShellScript.mockResolvedValue({ stdout: 'malformed{', stderr: '' });
-      const result = await injectShellcode('win32', 1234, '90', 'hex');
+      const result = await injectShellcode('win32', 1234, '90', 'hex', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       // Outer catch catches JSON.parse error
       expect(result.error).toContain('not valid JSON');
@@ -121,14 +129,18 @@ describe('memory/injector - catch blocks', () => {
         stdout: '{"success":false,"error":"Access denied"}',
         stderr: '',
       });
-      const result = await injectShellcode('win32', 1234, '90', 'hex');
+      const result = await injectShellcode('win32', 1234, '90', 'hex', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       expect(result.error).toBe('Access denied');
     });
 
     it('returns failure when base64 decoding fails', async () => {
       // Invalid base64 string
-      const result = await injectShellcode('win32', 1234, '!!!invalid!!!', 'base64');
+      const result = await injectShellcode('win32', 1234, '!!!invalid!!!', 'base64', {
+        validationMode: 'disabled',
+      });
       expect(result.success).toBe(false);
       // The TypeError from Buffer.from is caught by outer catch
       expect(result.error).toBeTruthy();

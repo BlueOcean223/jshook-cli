@@ -34,7 +34,7 @@ describe('memory/injector', () => {
 
   it('injectDll handles linux gdb execution', async () => {
     state.execAsync.mockResolvedValue({ stdout: 'Done', stderr: '' });
-    const result = await injectDll('linux', 1, 'a.so');
+    const result = await injectDll('linux', 1, 'a.so', { validationMode: 'disabled' });
     expect(result.success).toBe(true);
     expect(state.execAsync).toHaveBeenCalledWith(
       expect.stringContaining('gdb -p 1 -batch'),
@@ -44,7 +44,7 @@ describe('memory/injector', () => {
 
   it('injectDll handles darwin lldb execution', async () => {
     state.execAsync.mockResolvedValue({ stdout: 'Done', stderr: '' });
-    const result = await injectDll('darwin', 1, 'a.dylib');
+    const result = await injectDll('darwin', 1, 'a.dylib', { validationMode: 'disabled' });
     expect(result.success).toBe(true);
     expect(state.execAsync).toHaveBeenCalledWith(
       expect.stringContaining('lldb --batch -p 1'),
@@ -58,13 +58,13 @@ describe('memory/injector', () => {
       stderr: '',
     });
 
-    const result = await injectDll('win32', 2, 'C:\\test.dll');
+    const result = await injectDll('win32', 2, 'C:\\test.dll', { validationMode: 'disabled' });
     expect(result).toEqual({ success: true, remoteThreadId: 42, error: undefined });
   });
 
   it('injectDll fails when PowerShell returns empty output', async () => {
     state.executePowerShellScript.mockResolvedValue({ stdout: '   ', stderr: '' });
-    const result = await injectDll('win32', 3, 'C:\\test.dll');
+    const result = await injectDll('win32', 3, 'C:\\test.dll', { validationMode: 'disabled' });
 
     expect(result.success).toBe(false);
     expect(result.error).toContain('PowerShell returned empty output');
@@ -78,7 +78,7 @@ describe('memory/injector', () => {
 
   it('injectShellcode handles linux gdb execution', async () => {
     state.execAsync.mockResolvedValue({ stdout: 'SUCCESS_INJECT: 1', stderr: '' });
-    const result = await injectShellcode('linux', 1, '90', 'hex');
+    const result = await injectShellcode('linux', 1, '90', 'hex', { validationMode: 'disabled' });
     expect(result.success).toBe(true);
     expect(state.execAsync).toHaveBeenCalledWith(
       expect.stringContaining('gdb -p 1 -batch'),
@@ -88,7 +88,9 @@ describe('memory/injector', () => {
 
   it('injectShellcode handles darwin lldb execution', async () => {
     state.execAsync.mockResolvedValue({ stdout: 'SUCCESS_INJECT', stderr: '' });
-    const result = await injectShellcode('darwin', 1, '90', 'hex');
+    const result = await injectShellcode('darwin', 1, '90', 'hex', {
+      validationMode: 'disabled',
+    });
     expect(result.success).toBe(true);
     expect(state.execAsync).toHaveBeenCalledWith(
       expect.stringContaining('lldb --batch -p 1'),
@@ -102,7 +104,9 @@ describe('memory/injector', () => {
       stderr: '',
     });
     const payload = Buffer.from([0x90, 0x90]).toString('base64');
-    const result = await injectShellcode('win32', 4, payload, 'base64');
+    const result = await injectShellcode('win32', 4, payload, 'base64', {
+      validationMode: 'disabled',
+    });
 
     expect(result.success).toBe(true);
     expect(result.remoteThreadId).toBe(100);
@@ -111,7 +115,9 @@ describe('memory/injector', () => {
 
   it('injectShellcode returns failure when script execution throws', async () => {
     state.executePowerShellScript.mockRejectedValue(new Error('execution failed'));
-    const result = await injectShellcode('win32', 5, '90', 'hex');
+    const result = await injectShellcode('win32', 5, '90', 'hex', {
+      validationMode: 'disabled',
+    });
 
     expect(result.success).toBe(false);
     expect(result.error).toContain('execution failed');

@@ -9,6 +9,7 @@ import type { ProcessHandlerDeps } from './shared-types';
 import type { ProcessManagementHandlers } from './process-management';
 import { validatePid, requireString } from '../handlers.base.types';
 import { sanitizeErrorMessage, validateExpression } from './expression-validator';
+import type { InjectionOptions } from '@modules/process/memory/injection-validator';
 
 const INJECTION_TOOLS_DISABLED_ERROR =
   'Injection tools are disabled by configuration. Set ENABLE_INJECTION_TOOLS=true before starting the server to ' +
@@ -19,6 +20,8 @@ const INJECTION_TOOLS_ENABLE_GUIDANCE =
 
 const INJECTION_TOOLS_SECURITY_NOTICE =
   'Injection tools can destabilize target processes; review impact before use.';
+
+const INJECTION_VALIDATION_MODES = new Set(['strict', 'balanced', 'permissive', 'disabled']);
 
 function buildInjectionDisabledPayload() {
   return {
@@ -58,6 +61,19 @@ function getShellcodeSize(shellcode: string, encoding: 'hex' | 'base64'): number
     return Math.ceil(normalized.length / 2);
   }
   return Buffer.from(shellcode, 'base64').length;
+}
+
+function getInjectionOptions(args: Record<string, unknown>): InjectionOptions {
+  const validationMode =
+    typeof args.validationMode === 'string' && INJECTION_VALIDATION_MODES.has(args.validationMode)
+      ? (args.validationMode as InjectionOptions['validationMode'])
+      : undefined;
+
+  return {
+    confirmed: typeof args.confirmed === 'boolean' ? args.confirmed : undefined,
+    payloadHash: typeof args.payloadHash === 'string' ? args.payloadHash : undefined,
+    validationMode,
+  };
 }
 
 const ELECTRON_ATTACH_CONNECT_TIMEOUT_MS =
@@ -161,8 +177,9 @@ export class InjectionHandlers {
     try {
       const pid = validatePid(args.pid);
       const dllPath = requireString(args.dllPath, 'dllPath');
+      const injectionOptions = getInjectionOptions(args);
 
-      const result = await this.memoryManager.injectDll(pid, dllPath);
+      const result = await this.memoryManager.injectDll(pid, dllPath, injectionOptions);
       this.processMgmt.recordMemoryAudit({
         operation: 'inject_dll',
         pid,
@@ -230,8 +247,14 @@ export class InjectionHandlers {
       const shellcode = requireString(args.shellcode, 'shellcode');
       const encoding = (args.encoding as 'hex' | 'base64') || 'hex';
       const size = getShellcodeSize(shellcode, encoding);
+      const injectionOptions = getInjectionOptions(args);
 
-      const result = await this.memoryManager.injectShellcode(pid, shellcode, encoding);
+      const result = await this.memoryManager.injectShellcode(
+        pid,
+        shellcode,
+        encoding,
+        injectionOptions,
+      );
       this.processMgmt.recordMemoryAudit({
         operation: 'inject_shellcode',
         pid,

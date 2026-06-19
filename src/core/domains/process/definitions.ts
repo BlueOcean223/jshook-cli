@@ -145,17 +145,41 @@ export const processToolDefinitions: CoreTool[] = [
   // Injection tools
   tool('inject_dll', (t) =>
     t
-      .desc('Inject a DLL into a target process.')
+      .desc(
+        'Inject a DLL into a target process after validation. Requires ENABLE_INJECTION_TOOLS=true.',
+      )
       .number('pid', 'Target process ID')
       .string('dllPath', 'Full path to the DLL file to inject')
+      .boolean('confirmed', 'Confirm strict-mode validation warnings before injection', {
+        default: false,
+      })
+      .string('payloadHash', 'Expected SHA-256 hash of the DLL payload')
+      .enum(
+        'validationMode',
+        ['strict', 'balanced', 'permissive', 'disabled'],
+        'Injection validation mode',
+        { default: 'balanced' },
+      )
       .required('pid', 'dllPath'),
   ),
   tool('inject_shellcode', (t) =>
     t
-      .desc('Allocate and execute raw shellcode in a target process.')
+      .desc(
+        'Allocate and execute raw shellcode in a target process after validation. Requires ENABLE_INJECTION_TOOLS=true.',
+      )
       .number('pid', 'Target process ID')
       .string('shellcode', 'Shellcode bytes (hex string or base64)')
       .enum('encoding', ['hex', 'base64'], 'Encoding of shellcode', { default: 'hex' })
+      .boolean('confirmed', 'Confirm strict-mode validation warnings before injection', {
+        default: false,
+      })
+      .string('payloadHash', 'Optional expected SHA-256 hash of decoded shellcode')
+      .enum(
+        'validationMode',
+        ['strict', 'balanced', 'permissive', 'disabled'],
+        'Injection validation mode',
+        { default: 'balanced' },
+      )
       .required('pid', 'shellcode'),
   ),
 
