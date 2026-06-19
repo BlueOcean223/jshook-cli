@@ -1,11 +1,13 @@
-interface ParsedNode {
+import type { DominatorNode } from './DominatorTreeBuilder';
+
+export interface ParsedNode {
   id: number;
   name: string;
   selfSize: number;
   type: string;
 }
 
-interface ParsedEdge {
+export interface ParsedEdge {
   fromId: number;
   toId: number;
   nameOrIndex: string | number;
@@ -16,6 +18,47 @@ interface RetainerSummary {
   name: string;
   retainedSize: number;
   count: number;
+}
+
+export interface ClassHistogramEntry {
+  className: string;
+  count: number;
+  shallowSize: number;
+  retainedSize: number;
+}
+
+export interface HeapStatistics {
+  totalObjects: number;
+  totalShallowSize: number;
+  nodeCount: number;
+  edgeCount: number;
+  detachedDOMNodes: number;
+}
+
+export interface HeapAnalysisResult {
+  classHistogram: ClassHistogramEntry[];
+  dominatorTree?: {
+    nodeId: number;
+    name: string;
+    retainedSize: number;
+    shallowSize: number;
+    children: DominatorNode[];
+  };
+  suspectedLeaks?: Array<{
+    nodeId: number;
+    name: string;
+    reason: string;
+    confidence: number;
+    retainedSize: number;
+    shallowSize: number;
+    path: string[];
+  }>;
+  statistics: HeapStatistics;
+  metadata: {
+    snapshotId: string;
+    parseTimeMs: number;
+    version: string;
+  };
 }
 
 interface HeapSnapshotDiff {
@@ -390,6 +433,167 @@ export class HeapSnapshotParser {
       totalSize,
       topRetainers: this.getTopRetainers(),
     };
+  }
+
+  async analyzeHeap(
+    snapshotId: string,
+    options?: {
+      includeDominatorTree?: boolean;
+      dominatorTreeDepth?: number;
+      includeLeakDetection?: boolean;
+      minLeakSize?: number;
+    },
+  ): Promise<HeapAnalysisResult> {
+    const startTime = Date.now();
+    this.ensureParsed();
+
+    const {
+      includeDominatorTree = false,
+      dominatorTreeDepth = 3,
+      includeLeakDetection = false,
+      minLeakSize = 1024 * 1024,
+    } = options ?? {};
+
+    const histogramMap = new Map<
+      string,
+      { count: number; shallowSize: number; retainedSize: number }
+    >();
+
+    for (const node of this.nodesCache) {
+      const className = node.name || `(${node.type})`;
+      const existing = histogramMap.get(className);
+
+      if (existing) {
+        existing.count += 1;
+        existing.shallowSize += node.selfSize;
+        existing.retainedSize += node.selfSize;
+      } else {
+        histogramMap.set(className, {
+          count: 1,
+          shallowSize: node.selfSize,
+          retainedSize: node.selfSize,
+        });
+      }
+    }
+
+    const classHistogram = Array.from(histogramMap.entries())
+      .map(([className, stats]) => ({
+        className,
+        count: stats.count,
+        shallowSize: stats.shallowSize,
+        retainedSize: stats.retainedSize,
+      }))
+      .toSorted((left, right) => right.retainedSize - left.retainedSize);
+
+    let dominatorTree: HeapAnalysisResult['dominatorTree'];
+    let suspectedLeaks: HeapAnalysisResult['suspectedLeaks'];
+
+    if (includeDominatorTree || includeLeakDetection) {
+      try {
+        const { DominatorTreeBuilder } = await import('./DominatorTreeBuilder');
+        const builder = new DominatorTreeBuilder();
+        const fullTree = builder.buildDominatorTree(this.nodesCache, this.edgesCache);
+
+        if (includeDominatorTree) {
+          dominatorTree = this.truncateTree(fullTree, dominatorTreeDepth);
+        }
+
+        if (includeLeakDetection) {
+          suspectedLeaks = builder.findLeakCandidates(fullTree, minLeakSize).map((leak) => ({
+            nodeId: leak.nodeId,
+            name: leak.name,
+            reason: leak.reason,
+            confidence: leak.confidence,
+            retainedSize: leak.retainedSize,
+            shallowSize: leak.shallowSize,
+            path: leak.path,
+          }));
+        }
+      } catch {
+        // Dominator/leak analysis is best-effort; base histogram remains useful.
+      }
+    }
+
+    const totalObjects = this.nodesCache.length;
+    const totalShallowSize = this.nodesCache.reduce((sum, node) => sum + node.selfSize, 0);
+    const result: HeapAnalysisResult = {
+      classHistogram,
+      statistics: {
+        totalObjects,
+        totalShallowSize,
+        nodeCount: totalObjects,
+        edgeCount: this.edgesCache.length,
+        detachedDOMNodes: this.countDetachedDOMNodes(),
+      },
+      metadata: {
+        snapshotId,
+        parseTimeMs: Date.now() - startTime,
+        version: includeDominatorTree || includeLeakDetection ? '2.0.0' : '1.0.0',
+      },
+    };
+
+    if (dominatorTree !== undefined) {
+      result.dominatorTree = dominatorTree;
+    }
+
+    if (suspectedLeaks !== undefined) {
+      result.suspectedLeaks = suspectedLeaks;
+    }
+
+    return result;
+  }
+
+  private truncateTree(
+    node: DominatorNode,
+    maxDepth: number,
+    currentDepth = 0,
+  ): NonNullable<HeapAnalysisResult['dominatorTree']> {
+    if (currentDepth >= maxDepth) {
+      return {
+        nodeId: node.nodeId,
+        name: node.name,
+        retainedSize: node.retainedSize,
+        shallowSize: node.shallowSize,
+        children: [],
+      };
+    }
+
+    return {
+      nodeId: node.nodeId,
+      name: node.name,
+      retainedSize: node.retainedSize,
+      shallowSize: node.shallowSize,
+      children: node.children.map((child) => this.truncateTree(child, maxDepth, currentDepth + 1)),
+    };
+  }
+
+  private countDetachedDOMNodes(): number {
+    let count = 0;
+
+    for (const node of this.nodesCache) {
+      const nameLower = node.name.toLowerCase();
+
+      if (nameLower.includes('detached')) {
+        count += 1;
+        continue;
+      }
+
+      const isDOMNodeType =
+        nameLower.startsWith('html') ||
+        nameLower.includes('element') ||
+        (nameLower.includes('node') && !nameLower.includes('function'));
+
+      if (!isDOMNodeType) {
+        continue;
+      }
+
+      const incomingCount = this.edgesCache.filter((edge) => edge.toId === node.id).length;
+      if (incomingCount < 2) {
+        count += 1;
+      }
+    }
+
+    return count;
   }
 
   private ensureParsed(): void {

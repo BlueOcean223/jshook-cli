@@ -62,8 +62,8 @@ describe('generated domain metadata', () => {
     const expectedMapOnlyTools =
       effectiveRegistryPlatform() === 'win32' ? [] : [...WIN32_FILTERED_TOOLS].toSorted();
 
-    expect(mappedToolNames).toHaveLength(463);
-    expect(registeredToolNames).toHaveLength(463 - expectedMapOnlyTools.length);
+    expect(mappedToolNames).toHaveLength(464);
+    expect(registeredToolNames).toHaveLength(464 - expectedMapOnlyTools.length);
     expect(mapOnlyTools).toEqual(expectedMapOnlyTools);
     expect(registryOnlyTools).toEqual([]);
   });

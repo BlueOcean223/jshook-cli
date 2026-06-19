@@ -7,8 +7,19 @@ export const v8InspectorTools: CoreTool[] = [
   ),
   tool('v8_heap_snapshot_analyze', (t) =>
     t
-      .desc('Analyze a heap snapshot: retained size, constructor distribution, dominators.')
+      .desc(
+        'Analyze a heap snapshot: class histogram, heap statistics, optional dominator tree, and leak detection.',
+      )
       .string('snapshotId', 'Snapshot ID')
+      .number('topN', 'Number of top classes to return in the histogram', { default: 50 })
+      .boolean('includeDominatorTree', 'Include a truncated dominator tree', { default: false })
+      .number('depth', 'Dominator tree depth limit', { default: 3 })
+      .boolean('includeLeakDetection', 'Include suspected memory leak candidates', {
+        default: false,
+      })
+      .number('minLeakSize', 'Minimum retained size in bytes for leak detection', {
+        default: 1024 * 1024,
+      })
       .required('snapshotId')
       .query(),
   ),
@@ -45,6 +56,19 @@ export const v8InspectorTools: CoreTool[] = [
       .desc('Report JIT compilation status and optimization tier for a script.')
       .string('scriptId', 'CDP scriptId')
       .required('scriptId')
+      .query(),
+  ),
+  tool('v8_heap_find_leaks', (t) =>
+    t
+      .desc(
+        'Find suspected memory leaks in a heap snapshot, including detached DOM nodes, large arrays, closure leaks, and large retained objects.',
+      )
+      .string('snapshotId', 'Snapshot ID to analyze')
+      .number('minRetainedSize', 'Minimum retained size in bytes to consider', {
+        default: 1024 * 1024,
+      })
+      .number('maxResults', 'Maximum number of leak candidates to return', { default: 20 })
+      .required('snapshotId')
       .query(),
   ),
 ];

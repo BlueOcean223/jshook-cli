@@ -691,6 +691,7 @@ export const TOOL_DOMAIN_MAP: Readonly<Record<string, string>> = {
   v8_bytecode_decompile: 'platform',
   v8_bytecode_extract: 'v8-inspector',
   v8_heap_diff: 'v8-inspector',
+  v8_heap_find_leaks: 'v8-inspector',
   v8_heap_snapshot_analyze: 'v8-inspector',
   v8_heap_snapshot_capture: 'v8-inspector',
   v8_heap_stats: 'v8-inspector',
