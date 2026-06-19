@@ -8,6 +8,7 @@ import { connectPlaywrightCdpFallback } from '@modules/collector/playwright-cdp-
 import type { ProcessHandlerDeps } from './shared-types';
 import type { ProcessManagementHandlers } from './process-management';
 import { validatePid, requireString } from '../handlers.base.types';
+import { sanitizeErrorMessage, validateExpression } from './expression-validator';
 
 const INJECTION_TOOLS_DISABLED_ERROR =
   'Injection tools are disabled by configuration. Set ENABLE_INJECTION_TOOLS=true before starting the server to ' +
@@ -371,8 +372,49 @@ export class InjectionHandlers {
       };
     }
     const wsEndpointArg = (args.wsEndpoint as string | undefined) ?? '';
-    const evaluateExpr = (args.evaluate as string | undefined) ?? '';
+    const evaluateValue = args.evaluate;
+    const evaluateExpr = typeof evaluateValue === 'string' ? evaluateValue : '';
     const pageUrl = (args.pageUrl as string | undefined) ?? '';
+
+    if (evaluateValue !== undefined && typeof evaluateValue !== 'string') {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                success: false,
+                error: 'evaluate must be a string expression',
+              },
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    }
+
+    if (evaluateExpr) {
+      const validation = validateExpression(evaluateExpr);
+      if (!validation.valid) {
+        logger.warn(`electron_attach: blocked expression - ${validation.error}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  success: false,
+                  error: validation.error,
+                },
+                null,
+                2,
+              ),
+            },
+          ],
+        };
+      }
+    }
 
     try {
       const baseUrl = `http://127.0.0.1:${port}`;
@@ -438,8 +480,7 @@ export class InjectionHandlers {
         if (!matchedPage) throw new Error('Could not get page from connected browser');
         const evaluated = await matchedPage.evaluate((expression: string) => {
           try {
-            const fn = new Function('return (' + expression + ')');
-            return { ok: true as const, result: fn() };
+            return { ok: true as const, result: (0, eval)(`(${expression})`) };
           } catch (e: unknown) {
             const errorLike =
               typeof e === 'object' && e !== null
@@ -457,9 +498,10 @@ export class InjectionHandlers {
         }, evaluateExpr);
 
         if (!evaluated?.ok) {
-          evalError =
+          const rawError =
             `Evaluation failed: ${evaluated?.error?.name || 'Error'}: ` +
             `${evaluated?.error?.message || 'Unknown error'}`;
+          evalError = sanitizeErrorMessage(rawError);
         } else {
           evalResult = evaluated.result;
         }
