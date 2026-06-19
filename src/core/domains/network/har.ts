@@ -71,6 +71,25 @@ function queryStringFromUrl(url: string): Array<{ name: string; value: string }>
   }
 }
 
+export function normalizeProtocol(protocol?: string): string {
+  if (!protocol || protocol.trim().length === 0) {
+    return 'HTTP/1.1';
+  }
+
+  const normalized = protocol.toLowerCase().trim();
+  if (normalized === 'http/1.0') return 'HTTP/1.0';
+  if (normalized === 'http/1.1') return 'HTTP/1.1';
+  if (normalized === 'h2' || normalized === 'h2c' || normalized === 'http/2') return 'HTTP/2';
+  if (normalized === 'h3' || normalized === 'http/3' || normalized.includes('quic')) {
+    return 'HTTP/3';
+  }
+  if (normalized.startsWith('http/')) {
+    return protocol.replace(/^http\//i, 'HTTP/');
+  }
+
+  return 'HTTP/1.1';
+}
+
 interface RawRequest {
   requestId: string;
   url: string;
@@ -79,6 +98,7 @@ interface RawRequest {
   postData?: string;
   timestamp?: number;
   resourceType?: string;
+  protocol?: string;
 }
 
 interface RawResponse {
@@ -87,6 +107,7 @@ interface RawResponse {
   headers?: Record<string, string>;
   mimeType?: string;
   timing?: { receiveHeadersEnd?: number };
+  protocol?: string;
 }
 
 export interface BuildHarParams {
@@ -164,7 +185,7 @@ export async function buildHar(params: BuildHarParams): Promise<Har> {
       request: {
         method: req.method,
         url: req.url,
-        httpVersion: 'HTTP/1.1',
+        httpVersion: normalizeProtocol(req.protocol),
         headers: headersToHar(req.headers),
         queryString: queryStringFromUrl(req.url),
         cookies: reqCookieHeader ? parseCookies(reqCookieHeader) : [],
@@ -175,7 +196,7 @@ export async function buildHar(params: BuildHarParams): Promise<Har> {
       response: {
         status: res?.status ?? 0,
         statusText: res?.statusText ?? '',
-        httpVersion: 'HTTP/1.1',
+        httpVersion: normalizeProtocol(res?.protocol),
         headers: headersToHar(res?.headers),
         cookies: resCookieHeader ? parseCookies(resCookieHeader) : [],
         content: {
