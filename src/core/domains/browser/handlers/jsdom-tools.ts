@@ -244,40 +244,98 @@ export class JsdomHandlers {
       if (session.runScripts === 'none') {
         return R.fail(
           'JSDOM session was created with runScripts="none". Re-parse with runScripts="outside-only" or ' +
-            '"dangerously" to execute code.',
+            '"dangerously" to execute code. Execution runs in a QuickJS sandbox with read-only DOM globals; use ' +
+            'browser_jsdom_query for DOM queries.',
         ).build();
       }
 
-      const logs: Array<{ level: string; args: unknown[] }> = [];
-      const window = session.dom.window as unknown as Record<string, unknown>;
-      const originalConsole = window.console;
-      const capturing = createCapturingConsole(originalConsole, logs);
-      window.console = capturing;
+      const sandboxResult = await this.executeInSandbox(session, code, timeoutHintMs);
 
-      let result: unknown;
-      let errorMessage: string | null = null;
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-        result = (window.eval as (src: string) => unknown)(code);
-      } catch (err) {
-        errorMessage = err instanceof Error ? err.message : String(err);
-      } finally {
-        window.console = originalConsole;
-      }
+      const consoleLogs = sandboxResult.logs.map((message) => ({
+        level: 'log',
+        args: [message],
+      }));
 
-      if (errorMessage !== null) {
-        return R.fail(errorMessage).set('consoleLogs', logs).build();
+      if (!sandboxResult.ok) {
+        return R.fail(sandboxResult.error ?? 'Execution failed')
+          .set('consoleLogs', consoleLogs)
+          .set('timedOut', sandboxResult.timedOut)
+          .build();
       }
 
       return R.ok()
         .set('sessionId', sessionId)
-        .set('result', safeSerialize(result))
-        .set('consoleLogs', logs)
+        .set('result', sandboxResult.output)
+        .set('consoleLogs', consoleLogs)
         .set('timeoutHintMs', timeoutHintMs)
+        .set('durationMs', sandboxResult.durationMs)
         .build();
     } catch (error) {
       return R.fail(error).build();
     }
+  }
+
+  private async executeInSandbox(
+    session: JsdomSession,
+    code: string,
+    timeoutMs: number,
+  ): Promise<{
+    ok: boolean;
+    output?: unknown;
+    error?: string;
+    timedOut: boolean;
+    durationMs: number;
+    logs: string[];
+  }> {
+    const { QuickJSSandbox } = await import('@core/sandbox/QuickJSSandbox');
+    const sandbox = new QuickJSSandbox();
+
+    return await sandbox.execute(code, {
+      timeoutMs,
+      globals: this.extractDOMGlobals(session),
+    });
+  }
+
+  private extractDOMGlobals(session: JsdomSession): Record<string, unknown> {
+    const window = session.dom.window;
+    const doc = window.document;
+    const documentSnapshot = {
+      title: doc.title,
+      URL: doc.URL,
+      domain: doc.domain,
+      contentType: doc.contentType,
+      characterSet: doc.characterSet,
+      documentElement: {
+        tagName: doc.documentElement?.tagName,
+        innerHTML: doc.documentElement?.innerHTML,
+      },
+      body: {
+        textContent: doc.body?.textContent ?? '',
+        innerHTML: doc.body?.innerHTML ?? '',
+      },
+    };
+
+    return {
+      document: documentSnapshot,
+      window: {
+        document: documentSnapshot,
+        location: {
+          href: window.location.href,
+          protocol: window.location.protocol,
+          host: window.location.host,
+          hostname: window.location.hostname,
+          port: window.location.port,
+          pathname: window.location.pathname,
+          search: window.location.search,
+          hash: window.location.hash,
+        },
+        navigator: {
+          userAgent: window.navigator.userAgent,
+          language: window.navigator.language,
+          platform: window.navigator.platform,
+        },
+      },
+    };
   }
 
   // ── Tool: serialize ──
@@ -411,45 +469,6 @@ function buildCookieString(cookie: Record<string, unknown>): string {
   if (cookie.httpOnly === true) parts.push('HttpOnly');
   if (typeof cookie.sameSite === 'string') parts.push(`SameSite=${cookie.sameSite}`);
   return parts.join('; ');
-}
-
-function createCapturingConsole(
-  original: unknown,
-  logs: Array<{ level: string; args: unknown[] }>,
-): Record<string, (...args: unknown[]) => void> {
-  const levels = ['log', 'info', 'warn', 'error', 'debug', 'trace'] as const;
-  const proxy: Record<string, (...args: unknown[]) => void> = {};
-  for (const level of levels) {
-    proxy[level] = (...callArgs: unknown[]) => {
-      logs.push({ level, args: callArgs.map((x) => safeSerialize(x)) });
-      const orig = (original as Record<string, unknown>)?.[level];
-      if (typeof orig === 'function') {
-        try {
-          (orig as (...a: unknown[]) => void).apply(original, callArgs);
-        } catch {
-          /* swallow secondary failures */
-        }
-      }
-    };
-  }
-  return proxy;
-}
-
-function safeSerialize(value: unknown): unknown {
-  if (value === null || value === undefined) return value;
-  const t = typeof value;
-  if (t === 'string' || t === 'number' || t === 'boolean') return value;
-  if (t === 'bigint') return `${(value as bigint).toString()}n`;
-  if (t === 'function') {
-    const fn = value as { name?: string };
-    return `[Function: ${fn.name || 'anonymous'}]`;
-  }
-  if (t === 'symbol') return String(value);
-  try {
-    return JSON.parse(JSON.stringify(value));
-  } catch {
-    return String(value);
-  }
 }
 
 function prettyPrintHtml(html: string): string {
