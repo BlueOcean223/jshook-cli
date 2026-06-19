@@ -4,6 +4,8 @@ import type {
   NetworkMonitorLike,
   NetworkRequest,
   NetworkResponse,
+  NetworkRemoteAddress,
+  NetworkSecurityDetails,
   NetworkStatus,
 } from '@modules/monitor/NetworkMonitor.types';
 import {
@@ -44,6 +46,10 @@ interface CDPResponseReceivedPayload {
     fromDiskCache?: boolean;
     fromServiceWorker?: boolean;
     timing?: unknown;
+    protocol?: string;
+    securityDetails?: UnknownRecord;
+    remoteIPAddress?: string;
+    remotePort?: number;
   };
   timestamp: number;
 }
@@ -121,6 +127,40 @@ const toFiniteNumber = (value: unknown, fallback = 0): number =>
 
 const toBoolean = (value: unknown, fallback: boolean): boolean =>
   typeof value === 'boolean' ? value : fallback;
+
+function normalizeSecurityDetails(value: unknown): NetworkSecurityDetails | undefined {
+  if (!isObjectRecord(value)) return undefined;
+  return {
+    protocol: typeof value.protocol === 'string' ? value.protocol : undefined,
+    keyExchange: typeof value.keyExchange === 'string' ? value.keyExchange : undefined,
+    keyExchangeGroup:
+      typeof value.keyExchangeGroup === 'string' ? value.keyExchangeGroup : undefined,
+    cipher: typeof value.cipher === 'string' ? value.cipher : undefined,
+    mac: typeof value.mac === 'string' ? value.mac : undefined,
+    certificateId: typeof value.certificateId === 'number' ? value.certificateId : undefined,
+    subjectName: typeof value.subjectName === 'string' ? value.subjectName : undefined,
+    sanList: Array.isArray(value.sanList)
+      ? value.sanList.filter((entry): entry is string => typeof entry === 'string')
+      : undefined,
+    issuer: typeof value.issuer === 'string' ? value.issuer : undefined,
+    validFrom: typeof value.validFrom === 'number' ? value.validFrom : undefined,
+    validTo: typeof value.validTo === 'number' ? value.validTo : undefined,
+    signedCertificateTimestampList: Array.isArray(value.signedCertificateTimestampList)
+      ? value.signedCertificateTimestampList
+      : undefined,
+    certificateTransparencyCompliance:
+      typeof value.certificateTransparencyCompliance === 'string'
+        ? value.certificateTransparencyCompliance
+        : undefined,
+  };
+}
+
+function normalizeRemoteAddress(ip: unknown, port: unknown): NetworkRemoteAddress | undefined {
+  if (typeof ip !== 'string' || typeof port !== 'number' || !Number.isFinite(port)) {
+    return undefined;
+  }
+  return { ip, port };
+}
 
 export class NetworkMonitor implements NetworkMonitorLike {
   private networkEnabled = false;
@@ -238,6 +278,12 @@ export class NetworkMonitor implements NetworkMonitorLike {
           timestamp: params.timestamp,
           fromCache: params.response.fromDiskCache || params.response.fromServiceWorker,
           timing: params.response.timing,
+          protocol: params.response.protocol,
+          securityDetails: normalizeSecurityDetails(params.response.securityDetails),
+          remoteAddress: normalizeRemoteAddress(
+            params.response.remoteIPAddress,
+            params.response.remotePort,
+          ),
         };
 
         this.responses.set(scopedRequestId, response);

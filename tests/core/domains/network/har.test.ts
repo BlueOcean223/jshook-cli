@@ -45,4 +45,22 @@ describe('buildHar protocol normalization', () => {
     expect(har.log.entries[0]?.response.httpVersion).toBe('HTTP/3');
     expect(har.log.creator.name).toBe('jshook-cli');
   });
+
+  it('accepts NetworkRequest httpVersion as the request protocol source', async () => {
+    const har = await buildHar({
+      requests: [
+        {
+          requestId: 'req-1',
+          url: 'https://example.test/api',
+          method: 'GET',
+          httpVersion: 'h2',
+        },
+      ],
+      getResponse: () => undefined,
+      getResponseBody: async () => null,
+      includeBodies: false,
+    });
+
+    expect(har.log.entries[0]?.request.httpVersion).toBe('HTTP/2');
+  });
 });

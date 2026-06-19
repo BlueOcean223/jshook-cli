@@ -81,6 +81,48 @@ describe('NetworkMonitor impl', () => {
     expect(monitor.getActivity('req-1').response?.status).toBe(200);
   });
 
+  it('captures response protocol, TLS details, and remote address', async () => {
+    const { session, emit } = createMockSession();
+    const monitor = new NetworkMonitor(session);
+
+    await monitor.enable();
+
+    emit('Network.responseReceived', {
+      requestId: 'req-meta',
+      response: {
+        url: `${testUrls.TEST_URLS.root}/api`,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        mimeType: 'application/json',
+        protocol: 'h2',
+        securityDetails: {
+          protocol: 'TLS 1.3',
+          cipher: 'AES_128_GCM',
+          subjectName: 'example.test',
+          sanList: ['example.test', 123],
+        },
+        remoteIPAddress: '203.0.113.10',
+        remotePort: 443,
+      },
+      timestamp: 2,
+    });
+
+    expect(monitor.getActivity('req-meta').response).toMatchObject({
+      protocol: 'h2',
+      securityDetails: {
+        protocol: 'TLS 1.3',
+        cipher: 'AES_128_GCM',
+        subjectName: 'example.test',
+        sanList: ['example.test'],
+      },
+      remoteAddress: {
+        ip: '203.0.113.10',
+        port: 443,
+      },
+    });
+  });
+
   it('enable is idempotent (double-enable returns early)', async () => {
     const { session } = createMockSession();
     const monitor = new NetworkMonitor(session);

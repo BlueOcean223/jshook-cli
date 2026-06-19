@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import type {
   NetworkInitiator,
+  NetworkRemoteAddress,
   NetworkRequest,
   NetworkResponse,
+  NetworkSecurityDetails,
   NetworkTiming,
 } from '@modules/monitor/NetworkMonitor.types';
 import { TEST_URLS, withPath } from '@tests/shared/test-urls';
@@ -71,10 +73,16 @@ describe('NetworkMonitor.types.ts', () => {
       timestamp: 2000,
       fromCache: true,
       timing: { requestTime: 100 } as NetworkTiming,
+      protocol: 'h2',
+      securityDetails: { protocol: 'TLS 1.3', cipher: 'AES_128_GCM' } as NetworkSecurityDetails,
+      remoteAddress: { ip: '203.0.113.10', port: 443 } as NetworkRemoteAddress,
     };
 
     expect(response.fromCache).toBe(true);
     expect(response.timing).toEqual({ requestTime: 100 });
+    expect(response.protocol).toBe('h2');
+    expect(response.securityDetails?.protocol).toBe('TLS 1.3');
+    expect(response.remoteAddress?.port).toBe(443);
   });
 
   it('treats NetworkInitiator and NetworkTiming as opaque unknown types', () => {

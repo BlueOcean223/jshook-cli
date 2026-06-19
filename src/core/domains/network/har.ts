@@ -99,6 +99,7 @@ interface RawRequest {
   timestamp?: number;
   resourceType?: string;
   protocol?: string;
+  httpVersion?: string;
 }
 
 interface RawResponse {
@@ -185,7 +186,7 @@ export async function buildHar(params: BuildHarParams): Promise<Har> {
       request: {
         method: req.method,
         url: req.url,
-        httpVersion: normalizeProtocol(req.protocol),
+        httpVersion: normalizeProtocol(req.protocol ?? req.httpVersion),
         headers: headersToHar(req.headers),
         queryString: queryStringFromUrl(req.url),
         cookies: reqCookieHeader ? parseCookies(reqCookieHeader) : [],
