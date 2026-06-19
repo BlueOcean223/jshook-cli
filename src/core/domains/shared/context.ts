@@ -25,6 +25,7 @@ import type { DartInspectorHandlers } from '@core/domains/dart-inspector';
 import type { AntiDebugToolHandlers, DebuggerToolHandlers } from '@core/domains/debugger';
 import type { EncodingToolHandlers } from '@core/domains/encoding';
 import type { ExtensionRegistryHandlers } from '@core/domains/extension-registry';
+import type { ExploitDevHandlers } from '@core/domains/exploit-dev';
 import type { GraphQLToolHandlers } from '@core/domains/graphql';
 import type { InstrumentationHandlers } from '@core/domains/instrumentation';
 import type { EvidenceHandlers } from '@core/domains/instrumentation/evidence/handlers';
@@ -138,6 +139,7 @@ export interface CoreDomainContext {
   syscallHookHandlers?: SyscallHookHandlers;
   protocolAnalysisHandlers?: ProtocolAnalysisHandlers;
   extensionRegistryHandlers?: ExtensionRegistryHandlers;
+  exploitDevHandlers?: ExploitDevHandlers;
   crossDomainHandlers?: CrossDomainHandlers;
   dartInspectorHandlers?: DartInspectorHandlers;
   debuggerHandlers?: DebuggerToolHandlers;
