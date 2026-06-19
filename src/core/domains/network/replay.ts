@@ -7,6 +7,10 @@
  * SSRF guard resolves DNS before checking to defeat rebinding attacks.
  */
 
+import * as http2 from 'node:http2';
+import * as net from 'node:net';
+import * as tls from 'node:tls';
+
 import { NETWORK_REPLAY_MAX_REDIRECTS } from '@src/constants';
 import {
   createNetworkAuthorizationPolicy,
@@ -21,6 +25,7 @@ import {
   type NetworkAuthorizationInput,
   type ResolvedNetworkTarget,
 } from '@utils/network/ssrf-policy';
+import { BufferChain } from '@utils/BufferChain';
 
 const STRIPPED_HEADERS = new Set([
   'host',
@@ -78,6 +83,8 @@ interface BaseRequest {
   method: string;
   headers?: Record<string, string>;
   postData?: string;
+  protocol?: string;
+  httpVersion?: string;
 }
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -99,6 +106,190 @@ function sanitizeHeaders(headers: Record<string, string>): Record<string, string
     }
   }
   return out;
+}
+
+function isHttp2Protocol(protocol?: string): boolean {
+  if (!protocol) return false;
+  const normalized = protocol.toLowerCase().trim();
+  return normalized === 'h2' || normalized === 'h2c' || normalized === 'http/2';
+}
+
+function normalizeHttp2RequestHeaders(headers: Record<string, string>): http2.OutgoingHttpHeaders {
+  const output: http2.OutgoingHttpHeaders = {};
+  for (const [name, value] of Object.entries(headers)) {
+    const lowerName = name.toLowerCase();
+    if (lowerName.startsWith(':')) continue;
+    output[lowerName] = value;
+  }
+  return output;
+}
+
+function parseHttp2ResponseHeaders(headers: http2.IncomingHttpHeaders): {
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+} {
+  const responseHeaders: Record<string, string> = {};
+  let status = 200;
+  let statusText = 'OK';
+
+  for (const [name, value] of Object.entries(headers)) {
+    if (name === ':status') {
+      status = typeof value === 'number' ? value : Number.parseInt(String(value), 10);
+      if (status >= 200 && status < 300) statusText = 'OK';
+      else if (status >= 300 && status < 400) statusText = 'Redirect';
+      else if (status >= 400 && status < 500) statusText = 'Client Error';
+      else if (status >= 500) statusText = 'Server Error';
+      continue;
+    }
+
+    if (name.startsWith(':')) continue;
+
+    if (Array.isArray(value)) {
+      responseHeaders[name] = value.join(', ');
+    } else if (value !== undefined) {
+      responseHeaders[name] = String(value);
+    }
+  }
+
+  return { status, statusText, headers: responseHeaders };
+}
+
+async function replayHttp2Request(
+  url: URL,
+  authority: string,
+  method: string,
+  headers: Record<string, string>,
+  body: string | undefined,
+  timeoutMs: number,
+  target: ResolvedNetworkTarget,
+  maxBodyBytes: number,
+): Promise<{
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+  body: string;
+  bodyTruncated: boolean;
+}> {
+  return new Promise((resolve, reject) => {
+    let session: http2.ClientHttp2Session | null = null;
+    let request: http2.ClientHttp2Stream | null = null;
+    let settled = false;
+
+    const finish = (
+      error: Error | null,
+      value?: {
+        status: number;
+        statusText: string;
+        headers: Record<string, string>;
+        body: string;
+        bodyTruncated: boolean;
+      },
+    ) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) {
+        request?.close(http2.constants.NGHTTP2_CANCEL);
+      }
+      session?.close();
+      if (error) {
+        reject(error);
+      } else {
+        resolve(value!);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      finish(new Error(`HTTP/2 request timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+
+    try {
+      const effectivePort = Number.parseInt(
+        url.port || (url.protocol === 'https:' ? '443' : '80'),
+        10,
+      );
+
+      session = http2.connect(url.origin, {
+        createConnection: () => {
+          const host = target.resolvedAddress ?? target.hostname;
+
+          if (url.protocol === 'https:') {
+            return tls.connect({
+              host,
+              port: effectivePort,
+              servername: target.hostname,
+              ALPNProtocols: ['h2'],
+              rejectUnauthorized: true,
+            });
+          }
+
+          return net.connect({ host, port: effectivePort });
+        },
+      });
+
+      session.once('error', (error) => {
+        finish(error);
+      });
+
+      const normalizedHeaders = normalizeHttp2RequestHeaders(headers);
+      normalizedHeaders[':method'] = method;
+      normalizedHeaders[':path'] = url.pathname + url.search;
+      normalizedHeaders[':scheme'] = url.protocol.slice(0, -1);
+      normalizedHeaders[':authority'] = authority;
+
+      if (body && !normalizedHeaders['content-length']) {
+        normalizedHeaders['content-length'] = String(Buffer.byteLength(body, 'utf8'));
+      }
+
+      request = session.request(normalizedHeaders);
+      const bodyChain = new BufferChain();
+      let truncated = false;
+      let responseHeaders: http2.IncomingHttpHeaders = {};
+
+      request.on('response', (incomingHeaders) => {
+        responseHeaders = incomingHeaders;
+      });
+
+      request.on('data', (chunk: Buffer) => {
+        if (truncated) return;
+
+        const nextLength = bodyChain.length + chunk.length;
+        if (nextLength > maxBodyBytes) {
+          truncated = true;
+          const remaining = maxBodyBytes - bodyChain.length;
+          if (remaining > 0) {
+            bodyChain.append(chunk.subarray(0, remaining));
+          }
+          return;
+        }
+
+        bodyChain.append(chunk);
+      });
+
+      request.on('end', () => {
+        const parsed = parseHttp2ResponseHeaders(responseHeaders);
+        finish(null, {
+          status: parsed.status,
+          statusText: parsed.statusText,
+          headers: parsed.headers,
+          body: bodyChain.toBuffer().toString('utf8'),
+          bodyTruncated: truncated,
+        });
+      });
+
+      request.on('error', (error) => {
+        finish(error);
+      });
+
+      if (body && method !== 'GET' && method !== 'HEAD') {
+        request.write(body, 'utf8');
+      }
+      request.end();
+    } catch (error) {
+      finish(error instanceof Error ? error : new Error(String(error)));
+    }
+  });
 }
 
 export async function replayRequest(
@@ -249,11 +440,43 @@ export async function replayRequest(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), args.timeoutMs ?? 30_000);
   const MAX_REDIRECTS = NETWORK_REPLAY_MAX_REDIRECTS;
+  const useHttp2 = isHttp2Protocol(base.protocol ?? base.httpVersion);
 
   try {
     let currentUrl = url;
     let currentMethod = method;
     let currentBody: string | undefined = body;
+
+    if (useHttp2) {
+      const { pinnedUrl, originalHost, target } = await resolvePinned(currentUrl);
+      const parsedUrl = new URL(pinnedUrl);
+      const hopHeaders = { ...mergedHeaders };
+      if (target.parsedUrl.protocol === 'http:' && target.resolvedAddress && !target.isIpLiteral) {
+        hopHeaders.Host = originalHost;
+      }
+
+      const result = await replayHttp2Request(
+        parsedUrl,
+        originalHost,
+        currentMethod,
+        hopHeaders,
+        currentMethod !== 'GET' && currentMethod !== 'HEAD' ? currentBody : undefined,
+        args.timeoutMs ?? 30_000,
+        target,
+        maxBodyBytes,
+      );
+
+      return {
+        dryRun: false,
+        status: result.status,
+        statusText: result.statusText,
+        headers: result.headers,
+        body: result.body,
+        bodyTruncated: result.bodyTruncated,
+        requestId: args.requestId,
+      };
+    }
+
     let resp!: Response;
 
     for (let hop = 0; hop < MAX_REDIRECTS; hop++) {
