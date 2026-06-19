@@ -6,6 +6,7 @@ import type { UnifiedProcessManager } from '@core/domains/shared/modules/native'
 import type { RendererPidRuntimeContext } from '@core/runtime/renderer-pid';
 import { resolveMemoryDomainPid } from '@core/domains/memory/pid-resolver';
 import { handleSafe } from '@core/domains/shared/ResponseBuilder';
+import { argNumber } from '@core/domains/shared/parse-args';
 
 export class IntegrityHandlers {
   constructor(
@@ -26,8 +27,14 @@ export class IntegrityHandlers {
 
   async handleSpeedhackApply(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.speedhackEngine) {
+        throw new Error(
+          'Speedhack tools (memory_speedhack) are only supported on Windows. ' +
+            'This tool requires Win32 timer manipulation APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const result = await this.speedhackEngine!.apply(pid, args.speed as number);
+      const result = await this.speedhackEngine.apply(pid, args.speed as number);
       return {
         ...result,
         hint: `Speedhack active (${args.speed}x). Use memory_speedhack({ action: 'set' }) to adjust.`,
@@ -37,9 +44,15 @@ export class IntegrityHandlers {
 
   async handleSpeedhackSet(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.speedhackEngine) {
+        throw new Error(
+          'Speedhack tools (memory_speedhack) are only supported on Windows. ' +
+            'This tool requires Win32 timer manipulation APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
       return {
-        updated: await this.speedhackEngine!.setSpeed(pid, args.speed as number),
+        updated: await this.speedhackEngine.setSpeed(pid, args.speed as number),
         newSpeed: args.speed,
       };
     });
@@ -47,8 +60,14 @@ export class IntegrityHandlers {
 
   async handleHeapEnumerate(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.heapAnalyzer) {
+        throw new Error(
+          'Heap analysis tools (memory_heap_*) are only supported on Windows. ' +
+            'This tool requires Win32 Toolhelp32 heap enumeration APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const result = await this.heapAnalyzer!.enumerateHeaps(pid);
+      const result = await this.heapAnalyzer.enumerateHeaps(pid);
       return {
         ...result,
         hint: `Enumerated ${result.heaps.length} heaps. Use memory_heap_stats for statistics or memory_heap_anomalies to check for issues.`,
@@ -58,15 +77,27 @@ export class IntegrityHandlers {
 
   async handleHeapStats(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.heapAnalyzer) {
+        throw new Error(
+          'Heap analysis tools (memory_heap_*) are only supported on Windows. ' +
+            'This tool requires Win32 Toolhelp32 heap enumeration APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      return { ...(await this.heapAnalyzer!.getStats(pid)) };
+      return { ...(await this.heapAnalyzer.getStats(pid)) };
     });
   }
 
   async handleHeapAnomalies(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.heapAnalyzer) {
+        throw new Error(
+          'Heap analysis tools (memory_heap_*) are only supported on Windows. ' +
+            'This tool requires Win32 Toolhelp32 heap enumeration APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const anomalies = await this.heapAnalyzer!.detectAnomalies(pid);
+      const anomalies = await this.heapAnalyzer.detectAnomalies(pid);
       return {
         anomalies,
         count: anomalies.length,
@@ -80,22 +111,34 @@ export class IntegrityHandlers {
 
   async handlePEHeaders(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.peAnalyzer) {
+        throw new Error(
+          'PE analysis tools (memory_pe_*) are only supported on Windows. ' +
+            'This tool requires Win32 PE format introspection.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      return { ...(await this.peAnalyzer!.parseHeaders(pid, args.moduleBase as string)) };
+      return { ...(await this.peAnalyzer.parseHeaders(pid, args.moduleBase as string)) };
     });
   }
 
   async handlePEImportsExports(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.peAnalyzer) {
+        throw new Error(
+          'PE analysis tools (memory_pe_*) are only supported on Windows. ' +
+            'This tool requires Win32 PE format introspection.',
+        );
+      }
       const table = (args.table as string) || 'both';
       const base = args.moduleBase as string;
       const pid = await this.resolvePid(args.pid);
       const result: Record<string, unknown> = {};
       if (table === 'imports' || table === 'both') {
-        result.imports = await this.peAnalyzer!.parseImports(pid, base);
+        result.imports = await this.peAnalyzer.parseImports(pid, base);
       }
       if (table === 'exports' || table === 'both') {
-        result.exports = await this.peAnalyzer!.parseExports(pid, base);
+        result.exports = await this.peAnalyzer.parseExports(pid, base);
       }
       return result;
     });
@@ -103,8 +146,14 @@ export class IntegrityHandlers {
 
   async handleInlineHookDetect(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.peAnalyzer) {
+        throw new Error(
+          'Inline hook detection (memory_inline_hook_detect) is only supported on Windows. ' +
+            'This tool requires Win32 PE format introspection.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const hooks = await this.peAnalyzer!.detectInlineHooks(
+      const hooks = await this.peAnalyzer.detectInlineHooks(
         pid,
         args.moduleName as string | undefined,
       );
@@ -121,8 +170,14 @@ export class IntegrityHandlers {
 
   async handleAntiCheatDetect(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.antiCheatDetector) {
+        throw new Error(
+          'Anti-cheat detection tools (memory_anticheat_*, memory_guard_pages, memory_integrity_check) are only supported on Windows. ' +
+            'These tools require Win32 process introspection APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const detections = await this.antiCheatDetector!.detect(pid);
+      const detections = await this.antiCheatDetector.detect(pid);
       return {
         detections,
         count: detections.length,
@@ -136,41 +191,63 @@ export class IntegrityHandlers {
 
   async handleGuardPages(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.antiCheatDetector) {
+        throw new Error(
+          'Anti-cheat detection tools (memory_anticheat_*, memory_guard_pages, memory_integrity_check) are only supported on Windows. ' +
+            'These tools require Win32 process introspection APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const result = await this.antiCheatDetector!.scanGuardPages(pid);
+      const maxRegions = argNumber(args, 'maxRegions', 10000);
+      const result = await this.antiCheatDetector.scanGuardPages(pid);
       const { guardPages, stats } = result;
+      const truncated = guardPages.length > maxRegions;
+      const filteredPages = truncated ? guardPages.slice(0, maxRegions) : guardPages;
       return {
-        guardPages,
-        count: guardPages.length,
+        guardPages: filteredPages,
+        count: filteredPages.length,
         scan: stats,
-        hint: stats.truncated
-          ? `Scan stopped after ${stats.scannedRegions} regions in ${stats.durationMs}ms to avoid hanging. Results may be partial.`
-          : guardPages.length > 0
-            ? `Found ${guardPages.length} guard page regions — these may indicate anti-tampering.`
-            : 'No guard pages found.',
+        truncated: truncated || stats.truncated,
+        hint:
+          truncated || stats.truncated
+            ? `Scan stopped after ${truncated ? maxRegions : stats.scannedRegions} regions${truncated ? ' (maxRegions limit)' : ''} in ${stats.durationMs}ms to avoid hanging. Results may be partial.`
+            : guardPages.length > 0
+              ? `Found ${guardPages.length} guard page regions — these may indicate anti-tampering.`
+              : 'No guard pages found.',
       };
     });
   }
 
   async handleIntegrityCheck(args: Record<string, unknown>) {
     return handleSafe(async () => {
+      if (!this.antiCheatDetector) {
+        throw new Error(
+          'Anti-cheat detection tools (memory_anticheat_*, memory_guard_pages, memory_integrity_check) are only supported on Windows. ' +
+            'These tools require Win32 process introspection APIs.',
+        );
+      }
       const pid = await this.resolvePid(args.pid);
-      const result = await this.antiCheatDetector!.scanIntegrity(
+      const maxSections = argNumber(args, 'maxSections', 100);
+      const result = await this.antiCheatDetector.scanIntegrity(
         pid,
         args.moduleName as string | undefined,
       );
       const { sections, stats } = result;
-      const modified = sections.filter((r) => r.isModified);
+      const truncated = sections.length > maxSections;
+      const filteredSections = truncated ? sections.slice(0, maxSections) : sections;
+      const modified = filteredSections.filter((r) => r.isModified);
       return {
-        sections,
-        totalChecked: sections.length,
+        sections: filteredSections,
+        totalChecked: filteredSections.length,
         modifiedCount: modified.length,
         scan: stats,
-        hint: stats.truncated
-          ? `Checked ${stats.scannedSections} executable section(s) across ${stats.scannedModules} module(s) before hitting safety limits. Results may be partial.`
-          : modified.length > 0
-            ? `${modified.length} section(s) modified — code may have been patched or hooked.`
-            : 'All checked sections match disk — no runtime modifications detected.',
+        truncated: truncated || stats.truncated,
+        hint:
+          truncated || stats.truncated
+            ? `Checked ${stats.scannedSections} executable section(s)${truncated ? ` (maxSections limit: ${maxSections})` : ''} across ${stats.scannedModules} module(s) before hitting safety limits. Results may be partial.`
+            : modified.length > 0
+              ? `${modified.length} section(s) modified — code may have been patched or hooked.`
+              : 'All checked sections match disk — no runtime modifications detected.',
       };
     });
   }
