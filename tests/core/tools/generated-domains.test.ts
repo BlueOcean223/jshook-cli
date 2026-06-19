@@ -40,7 +40,7 @@ describe('generated domain metadata', () => {
   });
 
   it('keeps the generated loader set complete', () => {
-    expect(generatedManifestLoaders).toHaveLength(31);
+    expect(generatedManifestLoaders).toHaveLength(32);
   });
 
   it('loads core domain manifests instead of server manifests', () => {
@@ -62,8 +62,8 @@ describe('generated domain metadata', () => {
     const expectedMapOnlyTools =
       effectiveRegistryPlatform() === 'win32' ? [] : [...WIN32_FILTERED_TOOLS].toSorted();
 
-    expect(mappedToolNames).toHaveLength(464);
-    expect(registeredToolNames).toHaveLength(464 - expectedMapOnlyTools.length);
+    expect(mappedToolNames).toHaveLength(470);
+    expect(registeredToolNames).toHaveLength(470 - expectedMapOnlyTools.length);
     expect(mapOnlyTools).toEqual(expectedMapOnlyTools);
     expect(registryOnlyTools).toEqual([]);
   });

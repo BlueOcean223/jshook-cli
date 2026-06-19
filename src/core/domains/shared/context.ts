@@ -49,6 +49,7 @@ import type { SyscallHookHandlers } from '@core/domains/syscall-hook';
 import type { TraceToolHandlers } from '@core/domains/trace';
 import type { TransformToolHandlers } from '@core/domains/transform';
 import type { V8InspectorHandlers } from '@core/domains/v8-inspector';
+import type { WebGPUHandlers } from '@core/domains/webgpu';
 import type { WasmToolHandlers } from '@core/domains/wasm';
 import type { WorkflowHandlers } from '@core/domains/workflow';
 import type { MacroToolHandlers } from '@core/domains/workflow/macro';
@@ -125,6 +126,7 @@ export interface CoreDomainContext {
   consoleMonitor?: ConsoleMonitor;
   browserHandlers?: BrowserToolHandlers;
   v8InspectorHandlers?: V8InspectorHandlers;
+  webgpuHandlers?: WebGPUHandlers;
   boringsslInspectorHandlers?: BoringsslInspectorHandlers;
   skiaCaptureHandlers?: SkiaCaptureHandlers;
   canvasHandlers?: CanvasToolHandlers;

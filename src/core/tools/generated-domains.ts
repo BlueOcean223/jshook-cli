@@ -213,6 +213,13 @@ export const generatedManifestLoaders = [
     load: () => import('../domains/wasm/manifest.js'),
   },
   {
+    domain: 'webgpu',
+    depKey: 'webgpuHandlers',
+    profiles: ['full'] as const,
+    secondaryDepKeys: [] as const,
+    load: () => import('../domains/webgpu/manifest.js'),
+  },
+  {
     domain: 'workflow',
     depKey: 'workflowHandlers',
     profiles: ['workflow', 'full'] as const,
@@ -253,6 +260,7 @@ export const DOMAIN_PROFILE_MAP: Readonly<Record<string, readonly string[]>> = {
   transform: ['full', 'search', 'workflow'],
   'v8-inspector': ['workflow', 'full'],
   wasm: ['full', 'search', 'workflow'],
+  webgpu: ['full'],
   workflow: ['workflow', 'full'],
 };
 
@@ -712,6 +720,12 @@ export const TOOL_DOMAIN_MAP: Readonly<Record<string, string>> = {
   wasm_vmp_trace: 'wasm',
   watch: 'debugger',
   webcrack_unpack: 'core',
+  webgpu_adapter_info: 'webgpu',
+  webgpu_capture_commands: 'webgpu',
+  webgpu_memory_layout: 'webgpu',
+  webgpu_shader_compile: 'webgpu',
+  webgpu_shader_disassemble: 'webgpu',
+  webgpu_timing_analysis: 'webgpu',
   webhook: 'extension-registry',
   webpack_enumerate: 'core',
   websocket_close: 'boringssl-inspector',
