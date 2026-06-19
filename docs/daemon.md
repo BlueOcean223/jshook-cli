@@ -13,12 +13,17 @@ node dist/cli.mjs daemon session close work --json
 node dist/cli.mjs daemon stop --json
 ```
 
-Use `--session <name>` on tool commands to route them through the daemon:
+Stateful workflows (`browser inspect`, `network capture`, `debugger snapshot`, `proxy capture`,
+`reverse session`) require a session. Without `--session` they fail with
+`VALIDATION: Workflow requires daemon/session mode`. Use `--session <name>` on tool commands to
+route them through the daemon:
 
 ```bash
 node dist/cli.mjs browser inspect https://example.com --session work --json
 node dist/cli.mjs network capture https://example.com --session work --json
 node dist/cli.mjs debugger snapshot https://example.com --session work --json
+node dist/cli.mjs proxy capture --session work --json
+node dist/cli.mjs reverse session --session work --action create --platform android --package-name com.example.app --json
 node dist/cli.mjs tools call browser_launch --session work --args '{"headless":true}' --json
 node dist/cli.mjs tools call page_navigate --session work --args '{"url":"https://example.com"}' --json
 ```
@@ -75,3 +80,11 @@ network stats.
 
 `jshook debugger snapshot <url> --session <name> --json` enables the daemon-held debugger around
 navigation, then returns page status, scripts, paused state, breakpoint state, and blackbox rules.
+
+`jshook proxy capture [url-filter] --session <name> --json` starts or reuses a daemon-held
+interception proxy, adds a catch-all pass-through rule, then returns proxy status and captured
+requests. Tune it with `--port`, `--restart`, `--clear-before`, `--include-ca`, and `--stop-after`.
+
+`jshook reverse session --session <name> --json` drives a daemon-held reverse-engineering session.
+`--action create|plan|list|status|run` selects the step; scope a target with `--platform`,
+`--package-name`, `--apk-path`, or `--pid`.

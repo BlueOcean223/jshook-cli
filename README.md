@@ -9,9 +9,10 @@ CLI-first JavaScript analysis and security research toolkit.
 ## Highlights
 
 - Agent-friendly tool protocol: `tools list`, `tools search`, `tools route`, `tools describe`, `tools call`.
-- Human-friendly workflows: `analyze`, `deobfuscate`, `browser inspect`, `network capture`, `debugger snapshot`.
+- Human-friendly workflows: `analyze`, `deobfuscate`, `browser inspect`, `network capture`, `debugger snapshot`, `proxy capture`, `reverse session`.
 - JSON-first output: use `--json` for scriptable stdout envelopes.
-- Daemon-backed named sessions for stateful browser/debugger/network workflows.
+- Daemon-backed named sessions for stateful browser, network, debugger, proxy, and reverse workflows.
+- Ships a portable Agent Skill (`skills/jshook/SKILL.md`) that skill-aware agent CLIs (Claude Code, opencode, pi, Codex, …) can load.
 - Heavy browser, native, ADB, proxy, and vector dependencies are optional and lazy-loaded.
 
 ## Install / build
@@ -55,17 +56,39 @@ jshook analyze app.js --json
 jshook deobfuscate obfuscated.js --out clean.js --json
 ```
 
-Stateful daemon sessions:
+Stateful daemon sessions (required for `browser`, `network`, `debugger`, `proxy`, and `reverse` workflows — pass the same `--session` to reuse state):
 
 ```bash
 jshook daemon start --json
 jshook browser inspect https://example.com --session work --json
 jshook network capture https://example.com --session work --json
 jshook debugger snapshot https://example.com --session work --json
+jshook proxy capture --session work --json
+jshook reverse session --session work --action create --platform android --package-name com.example.app --json
 jshook daemon status --json
 jshook daemon session close work --json
 jshook daemon stop --json
 ```
+
+## Agent skill
+
+This package ships a portable [Agent Skill](skills/jshook/SKILL.md) — a `SKILL.md` file with YAML frontmatter — that teaches skill-aware agent CLIs (Claude Code, opencode, pi, Codex, …) when and how to drive `jshook`. Install it wherever your agent discovers skills.
+
+For Claude Code, after a global install, symlink (recommended — stays in sync with package updates) or copy the skill directory into `~/.claude/skills/`:
+
+```bash
+# Symlink the skill directory
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/jshook-cli/skills/jshook" ~/.claude/skills/jshook
+
+# Or copy it
+mkdir -p ~/.claude/skills/jshook
+cp "$(npm root -g)/jshook-cli/skills/jshook/SKILL.md" ~/.claude/skills/jshook/
+```
+
+To enable it for one project only, place it at that project's `.claude/skills/jshook/SKILL.md` instead. The directory name (`jshook`) becomes the command name — Claude Code triggers the skill automatically when your request matches its description, and you can invoke it directly with `/jshook` (`/skills` lists it, `/doctor` debugs).
+
+Other agent CLIs read skills from their own locations; drop the same `jshook/` directory wherever that tool looks for skills (see its documentation).
 
 ## Acknowledgements
 

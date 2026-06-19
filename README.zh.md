@@ -9,9 +9,10 @@ CLI-first 的 JavaScript 分析与安全研究工具集。
 ## 特性
 
 - 面向 Agent 的工具协议：`tools list`、`tools search`、`tools route`、`tools describe`、`tools call`。
-- 面向人的高层工作流：`analyze`、`deobfuscate`、`browser inspect`、`network capture`、`debugger snapshot`。
+- 面向人的高层工作流：`analyze`、`deobfuscate`、`browser inspect`、`network capture`、`debugger snapshot`、`proxy capture`、`reverse session`。
 - JSON-first 输出：使用 `--json` 获取适合脚本处理的 stdout envelope。
-- daemon-backed 命名 session：用于需要跨命令保留状态的 browser/debugger/network 工作流。
+- daemon-backed 命名 session：用于需要跨命令保留状态的 browser、network、debugger、proxy、reverse 工作流。
+- 内置可移植的 Agent Skill（`skills/jshook/SKILL.md`），支持 skill 的 agent CLI（Claude Code、opencode、pi、Codex 等）都能加载。
 - browser、native、ADB、proxy、vector 等重型依赖保持 optional，并按需 lazy-load。
 
 ## 安装 / 构建
@@ -55,17 +56,39 @@ jshook analyze app.js --json
 jshook deobfuscate obfuscated.js --out clean.js --json
 ```
 
-有状态 daemon session：
+有状态 daemon session（`browser`、`network`、`debugger`、`proxy`、`reverse` 工作流必须使用；传入相同 `--session` 以复用状态）：
 
 ```bash
 jshook daemon start --json
 jshook browser inspect https://example.com --session work --json
 jshook network capture https://example.com --session work --json
 jshook debugger snapshot https://example.com --session work --json
+jshook proxy capture --session work --json
+jshook reverse session --session work --action create --platform android --package-name com.example.app --json
 jshook daemon status --json
 jshook daemon session close work --json
 jshook daemon stop --json
 ```
+
+## Agent skill
+
+本包内置一个可移植的 [Agent Skill](skills/jshook/SKILL.md)——一个带 YAML frontmatter 的 `SKILL.md` 文件——告诉支持 skill 的 agent CLI（Claude Code、opencode、pi、Codex 等）何时、如何驱动 `jshook`。把它放到你的 agent 发现 skill 的位置即可。
+
+以 Claude Code 为例，全局安装后，用软链（推荐，随包更新自动同步）或拷贝把 skill 目录放进 `~/.claude/skills/`：
+
+```bash
+# 软链 skill 目录
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/jshook-cli/skills/jshook" ~/.claude/skills/jshook
+
+# 或拷贝
+mkdir -p ~/.claude/skills/jshook
+cp "$(npm root -g)/jshook-cli/skills/jshook/SKILL.md" ~/.claude/skills/jshook/
+```
+
+只想在某个项目里启用时，放到该项目的 `.claude/skills/jshook/SKILL.md`。目录名（`jshook`）即命令名——Claude Code 会在请求匹配其 description 时自动触发，也可用 `/jshook` 直接调用（`/skills` 查看，`/doctor` 排查）。
+
+其它 agent CLI 从各自的位置读取 skill，把同一个 `jshook/` 目录放到对应工具查找 skill 的地方即可（参见其文档）。
 
 ## 鸣谢
 
