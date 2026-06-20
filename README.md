@@ -21,7 +21,7 @@ From a package install:
 
 ```bash
 npm install -g jshook-cli
-jshook --version
+jshook-cli --version
 ```
 
 From source:
@@ -32,18 +32,18 @@ corepack pnpm run build
 node dist/cli.mjs --version
 ```
 
-Examples below use `jshook`. When running from source, replace it with `node dist/cli.mjs`.
+Examples below use `jshook-cli`. When running from source, replace it with `node dist/cli.mjs`.
 
 ## Quick start
 
 Discovery-first tool usage:
 
 ```bash
-jshook tools list --json
-jshook tools search "javascript deobfuscation" --top 10 --json
-jshook tools route "collect scripts from a page and detect obfuscation" --json
-jshook tools describe detect_obfuscation --json
-jshook tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
+jshook-cli tools list --json
+jshook-cli tools search "javascript deobfuscation" --top 10 --json
+jshook-cli tools route "collect scripts from a page and detect obfuscation" --json
+jshook-cli tools describe detect_obfuscation --json
+jshook-cli tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
 ```
 
 For complex arguments, prefer `--args-file <path>` to avoid shell escaping issues.
@@ -51,28 +51,28 @@ For complex arguments, prefer `--args-file <path>` to avoid shell escaping issue
 High-level workflows:
 
 ```bash
-jshook workflows list --json
-jshook analyze app.js --json
-jshook deobfuscate obfuscated.js --out clean.js --json
+jshook-cli workflows list --json
+jshook-cli analyze app.js --json
+jshook-cli deobfuscate obfuscated.js --out clean.js --json
 ```
 
 Stateful daemon sessions (required for `browser`, `network`, `debugger`, `proxy`, and `reverse` workflows — pass the same `--session` to reuse state):
 
 ```bash
-jshook daemon start --json
-jshook browser inspect https://example.com --session work --json
-jshook network capture https://example.com --session work --json
-jshook debugger snapshot https://example.com --session work --json
-jshook proxy capture --session work --json
-jshook reverse session --session work --action create --platform android --package-name com.example.app --json
-jshook daemon status --json
-jshook daemon session close work --json
-jshook daemon stop --json
+jshook-cli daemon start --json
+jshook-cli browser inspect https://example.com --session work --json
+jshook-cli network capture https://example.com --session work --json
+jshook-cli debugger snapshot https://example.com --session work --json
+jshook-cli proxy capture --session work --json
+jshook-cli reverse session --session work --action create --platform android --package-name com.example.app --json
+jshook-cli daemon status --json
+jshook-cli daemon session close work --json
+jshook-cli daemon stop --json
 ```
 
 ## Agent skill
 
-This package ships a portable [Agent Skill](skills/jshook/SKILL.md) — a `SKILL.md` file with YAML frontmatter — that teaches skill-aware agent CLIs (Claude Code, opencode, pi, Codex, …) when and how to drive `jshook`. Install it wherever your agent discovers skills.
+This package ships a portable [Agent Skill](skills/jshook/SKILL.md) — a `SKILL.md` file with YAML frontmatter — that teaches skill-aware agent CLIs (Claude Code, opencode, pi, Codex, …) when and how to drive `jshook-cli`. Install it wherever your agent discovers skills.
 
 For Claude Code, after a global install, symlink (recommended — stays in sync with package updates) or copy the skill directory into `~/.claude/skills/`:
 

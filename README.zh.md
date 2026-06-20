@@ -21,7 +21,7 @@ CLI-first 的 JavaScript 分析与安全研究工具集。
 
 ```bash
 npm install -g jshook-cli
-jshook --version
+jshook-cli --version
 ```
 
 从源码构建：
@@ -32,18 +32,18 @@ corepack pnpm run build
 node dist/cli.mjs --version
 ```
 
-下面示例使用 `jshook`。如果从源码运行，请替换为 `node dist/cli.mjs`。
+下面示例使用 `jshook-cli`。如果从源码运行，请替换为 `node dist/cli.mjs`。
 
 ## 快速开始
 
 先发现、再调用工具：
 
 ```bash
-jshook tools list --json
-jshook tools search "javascript deobfuscation" --top 10 --json
-jshook tools route "collect scripts from a page and detect obfuscation" --json
-jshook tools describe detect_obfuscation --json
-jshook tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
+jshook-cli tools list --json
+jshook-cli tools search "javascript deobfuscation" --top 10 --json
+jshook-cli tools route "collect scripts from a page and detect obfuscation" --json
+jshook-cli tools describe detect_obfuscation --json
+jshook-cli tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
 ```
 
 复杂参数建议使用 `--args-file <path>`，避免 shell 转义问题。
@@ -51,28 +51,28 @@ jshook tools call detect_obfuscation --args '{"code":"console.log(1)"}' --json
 高层工作流：
 
 ```bash
-jshook workflows list --json
-jshook analyze app.js --json
-jshook deobfuscate obfuscated.js --out clean.js --json
+jshook-cli workflows list --json
+jshook-cli analyze app.js --json
+jshook-cli deobfuscate obfuscated.js --out clean.js --json
 ```
 
 有状态 daemon session（`browser`、`network`、`debugger`、`proxy`、`reverse` 工作流必须使用；传入相同 `--session` 以复用状态）：
 
 ```bash
-jshook daemon start --json
-jshook browser inspect https://example.com --session work --json
-jshook network capture https://example.com --session work --json
-jshook debugger snapshot https://example.com --session work --json
-jshook proxy capture --session work --json
-jshook reverse session --session work --action create --platform android --package-name com.example.app --json
-jshook daemon status --json
-jshook daemon session close work --json
-jshook daemon stop --json
+jshook-cli daemon start --json
+jshook-cli browser inspect https://example.com --session work --json
+jshook-cli network capture https://example.com --session work --json
+jshook-cli debugger snapshot https://example.com --session work --json
+jshook-cli proxy capture --session work --json
+jshook-cli reverse session --session work --action create --platform android --package-name com.example.app --json
+jshook-cli daemon status --json
+jshook-cli daemon session close work --json
+jshook-cli daemon stop --json
 ```
 
 ## Agent skill
 
-本包内置一个可移植的 [Agent Skill](skills/jshook/SKILL.md)——一个带 YAML frontmatter 的 `SKILL.md` 文件——告诉支持 skill 的 agent CLI（Claude Code、opencode、pi、Codex 等）何时、如何驱动 `jshook`。把它放到你的 agent 发现 skill 的位置即可。
+本包内置一个可移植的 [Agent Skill](skills/jshook/SKILL.md)——一个带 YAML frontmatter 的 `SKILL.md` 文件——告诉支持 skill 的 agent CLI（Claude Code、opencode、pi、Codex 等）何时、如何驱动 `jshook-cli`。把它放到你的 agent 发现 skill 的位置即可。
 
 以 Claude Code 为例，全局安装后，用软链（推荐，随包更新自动同步）或拷贝把 skill 目录放进 `~/.claude/skills/`：
 

@@ -6,7 +6,7 @@ Use this checklist for release preparation. Do not publish until every item is c
 
 - Confirm `package.json` version is correct.
 - Confirm `package.json` repository, bugs, and homepage fields point to the final public repository.
-- Confirm `bin.jshook` points to `dist/cli.mjs`.
+- Confirm `bin.jshook-cli` points to `dist/cli.mjs`.
 - Confirm `files` includes the built runtime, corresponding source files, build scripts/config, docs, license, NOTICE, and skill instructions.
 - Confirm generated artifacts, local references, coverage, tests, and scratch directories are not packed.
 - Confirm `NOTICE` still credits the original `jshookmcp` project and author.
@@ -43,16 +43,16 @@ corepack pnpm run smoke:pack
 Then install the generated tarball in a temporary directory and run:
 
 ```bash
-jshook --version
-jshook tools list --json
-jshook tools search "javascript deobfuscation" --top 10 --json
-jshook tools describe detect_obfuscation --json
-jshook tools route "javascript deobfuscation" --json
-jshook analyze README.md --json
-jshook daemon start --json
-jshook daemon status --json
-jshook daemon session close pack-smoke-missing --json
-jshook daemon stop --json
+jshook-cli --version
+jshook-cli tools list --json
+jshook-cli tools search "javascript deobfuscation" --top 10 --json
+jshook-cli tools describe detect_obfuscation --json
+jshook-cli tools route "javascript deobfuscation" --json
+jshook-cli analyze README.md --json
+jshook-cli daemon start --json
+jshook-cli daemon status --json
+jshook-cli daemon session close pack-smoke-missing --json
+jshook-cli daemon stop --json
 ```
 
 ## License And Source Availability
@@ -64,7 +64,7 @@ jshook daemon stop --json
 
 ## Optional Dependencies
 
-- Basic install must support `jshook --version`, `tools list/search/route/describe --json`, and static `analyze`.
+- Basic install must support `jshook-cli --version`, `tools list/search/route/describe --json`, and static `analyze`.
 - Basic install must also support daemon start/status/stop and idempotent named session close.
 - Browser, native, ADB, proxy, vector search, and binary deobfuscation dependencies must remain lazy-loaded.
 - Missing optional dependencies must produce structured errors with install hints. The automated pack

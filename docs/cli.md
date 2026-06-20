@@ -7,7 +7,7 @@ corepack pnpm install
 corepack pnpm run build
 ```
 
-Examples below use `node dist/cli.mjs`. With a global install (`npm install -g jshook-cli`), use `jshook` instead.
+Examples below use `node dist/cli.mjs`. With a global install (`npm install -g jshook-cli`), use `jshook-cli` instead.
 
 Common options work on every command: `--json` (force a compact JSON envelope), `--format json|pretty|ndjson`, `--profile search|workflow|full`, and `--session <name>`. Prefer `--json` for scripting. For complex arguments, prefer `--args-file <path>` over inline `--args` to avoid shell escaping.
 

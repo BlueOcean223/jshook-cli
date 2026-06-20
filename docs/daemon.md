@@ -1,6 +1,6 @@
 # Daemon sessions
 
-`jshook daemon` provides local, daemon-backed sessions for tools that need state across CLI
+`jshook-cli daemon` provides local, daemon-backed sessions for tools that need state across CLI
 commands. It is a CLI session state container, not a general protocol server; the CLI talks to a
 local HTTP RPC endpoint on `127.0.0.1` using a per-process bearer token stored in the daemon state file.
 
@@ -57,7 +57,7 @@ Session cleanup is controlled by:
 
 Expired sessions are closed during status/RPC handling and by a periodic sweep.
 
-Use `jshook daemon session close <name> --json` to release one named session without stopping the
+Use `jshook-cli daemon session close <name> --json` to release one named session without stopping the
 daemon. Closing a missing session is safe and returns `closed:false`.
 
 ## Browser Smoke
@@ -74,17 +74,17 @@ The smoke starts the daemon, calls `browser_launch` in a named session, then cal
 in the same session. The navigation only succeeds when the browser runtime survives across CLI
 commands.
 
-`jshook network capture <url> --session <name> --json` uses the same daemon-held browser runtime,
+`jshook-cli network capture <url> --session <name> --json` uses the same daemon-held browser runtime,
 enables network monitoring before navigation, then returns network status, captured requests, and
 network stats.
 
-`jshook debugger snapshot <url> --session <name> --json` enables the daemon-held debugger around
+`jshook-cli debugger snapshot <url> --session <name> --json` enables the daemon-held debugger around
 navigation, then returns page status, scripts, paused state, breakpoint state, and blackbox rules.
 
-`jshook proxy capture [url-filter] --session <name> --json` starts or reuses a daemon-held
+`jshook-cli proxy capture [url-filter] --session <name> --json` starts or reuses a daemon-held
 interception proxy, adds a catch-all pass-through rule, then returns proxy status and captured
 requests. Tune it with `--port`, `--restart`, `--clear-before`, `--include-ca`, and `--stop-after`.
 
-`jshook reverse session --session <name> --json` drives a daemon-held reverse-engineering session.
+`jshook-cli reverse session --session <name> --json` drives a daemon-held reverse-engineering session.
 `--action create|plan|list|status|run` selects the step; scope a target with `--platform`,
 `--package-name`, `--apk-path`, or `--pid`.
