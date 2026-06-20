@@ -34,7 +34,7 @@ function parseStdout(result: CliResult): Record<string, unknown> {
   return JSON.parse(result.stdout) as Record<string, unknown>;
 }
 
-describe('jshook tools protocol CLI', () => {
+describe('jshook-cli tools protocol CLI', () => {
   it('lists tools as a JSON envelope', async () => {
     const result = await runCli(['tools', 'list', '--json']);
     expect(result.code).toBe(0);
@@ -78,8 +78,8 @@ describe('jshook tools protocol CLI', () => {
     expect(envelope.success).toBe(true);
     const data = envelope.data as { task?: string; nextActions?: Array<{ command?: string }> };
     expect(data.task).toContain('collect scripts');
-    expect(data.nextActions?.[0]?.command).toContain('jshook tools describe');
-    expect(data.nextActions?.[1]?.command).toContain('jshook tools call');
+    expect(data.nextActions?.[0]?.command).toContain('jshook-cli tools describe');
+    expect(data.nextActions?.[1]?.command).toContain('jshook-cli tools call');
     expect(JSON.stringify(data)).not.toContain('activate_tools');
     expect(JSON.stringify(data)).not.toContain('call_tool');
   }, 60_000);
@@ -118,7 +118,7 @@ describe('jshook tools protocol CLI', () => {
     const envelope = parseStdout(result);
     expect(envelope.success).toBe(false);
     expect((envelope.error as { code?: string }).code).toBe('VALIDATION');
-    expect(envelope.hint).toBe('Run: jshook tools describe detect_obfuscation --json');
+    expect(envelope.hint).toBe('Run: jshook-cli tools describe detect_obfuscation --json');
     expect(JSON.stringify((envelope.error as { details?: unknown }).details)).not.toContain(
       'Error:',
     );

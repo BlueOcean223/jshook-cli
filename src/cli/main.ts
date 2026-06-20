@@ -272,11 +272,11 @@ function cliToolArg(value: string): string {
 }
 
 function cliDescribeCommand(toolName: string): string {
-  return `jshook tools describe ${cliToolArg(toolName)} --json`;
+  return `jshook-cli tools describe ${cliToolArg(toolName)} --json`;
 }
 
 function cliCallCommand(toolName: string): string {
-  return `jshook tools call ${cliToolArg(toolName)} --args-file args.json --json`;
+  return `jshook-cli tools call ${cliToolArg(toolName)} --args-file args.json --json`;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -409,7 +409,7 @@ function registerToolsCommands(program: Command): void {
       const described = await describeRuntimeTool(runtime, tool);
       if (!described) {
         throw new CliError('NOT_FOUND', `Tool not found: ${tool}`, {
-          hint: 'Run: jshook tools search "<keywords>" --json',
+          hint: 'Run: jshook-cli tools search "<keywords>" --json',
         });
       }
       return described;
@@ -445,7 +445,7 @@ function registerWorkflowCommands(program: Command): void {
     await runWithRuntime('run', command, options, async (runtime) => {
       if (!getWorkflow(workflow)) {
         throw new CliError('NOT_FOUND', `Workflow not found: ${workflow}`, {
-          hint: 'Run: jshook workflows list --json',
+          hint: 'Run: jshook-cli workflows list --json',
         });
       }
       const args = await readJsonArgs(options);
@@ -700,7 +700,7 @@ function registerAliases(program: Command): void {
       const described = await describeRuntimeTool(runtime, tool);
       if (!described) {
         throw new CliError('NOT_FOUND', `Tool not found: ${tool}`, {
-          hint: 'Run: jshook tools search "<keywords>" --json',
+          hint: 'Run: jshook-cli tools search "<keywords>" --json',
         });
       }
       return described;
@@ -730,7 +730,7 @@ function registerDaemonCommands(program: Command): void {
   addCommonOptions(
     daemon
       .command('start')
-      .description('Start the local jshook daemon')
+      .description('Start the local jshook-cli daemon')
       .option('--state-dir <path>', 'daemon state directory'),
   ).action(async (options: DaemonCommandOptions, command: Command) => {
     await runCliCommand('daemon start', command, options, async () =>
@@ -752,7 +752,7 @@ function registerDaemonCommands(program: Command): void {
   addCommonOptions(
     daemon
       .command('stop')
-      .description('Stop the local jshook daemon')
+      .description('Stop the local jshook-cli daemon')
       .option('--state-dir <path>', 'daemon state directory'),
   ).action(async (options: DaemonCommandOptions, command: Command) => {
     await runCliCommand('daemon stop', command, options, async () => stopDaemon(options.stateDir));
@@ -793,7 +793,7 @@ function registerDaemonCommands(program: Command): void {
 export function createProgram(): Command {
   const program = new Command();
   program
-    .name('jshook')
+    .name('jshook-cli')
     .description('CLI for jshook JavaScript security analysis tools')
     .version(getPackageVersion(import.meta.url))
     .showHelpAfterError()

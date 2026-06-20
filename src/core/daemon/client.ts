@@ -45,9 +45,9 @@ async function readDaemonState(stateDir?: string): Promise<DaemonState> {
   try {
     return JSON.parse(await readFile(stateFile, 'utf8')) as DaemonState;
   } catch (error) {
-    throw new DaemonClientError('INTERNAL', 'jshook daemon is not running', {
+    throw new DaemonClientError('INTERNAL', 'jshook-cli daemon is not running', {
       details: error instanceof Error ? error.message : String(error),
-      hint: 'Run: jshook daemon start --json',
+      hint: 'Run: jshook-cli daemon start --json',
     });
   }
 }
@@ -68,9 +68,9 @@ async function requestDaemon<T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch (error) {
-    throw new DaemonClientError('INTERNAL', 'Failed to reach jshook daemon', {
+    throw new DaemonClientError('INTERNAL', 'Failed to reach jshook-cli daemon', {
       details: error instanceof Error ? error.message : String(error),
-      hint: 'Run: jshook daemon status --json',
+      hint: 'Run: jshook-cli daemon status --json',
     });
   }
 
@@ -122,7 +122,7 @@ export async function getDaemonStatus(stateDir?: string): Promise<DaemonStatusRe
       stateDir: resolvedStateDir,
       stateFile,
       logFile,
-      hint: 'Run: jshook daemon start --json',
+      hint: 'Run: jshook-cli daemon start --json',
       details: error instanceof Error ? error.message : String(error),
     };
   }
@@ -140,7 +140,7 @@ export async function getDaemonStatus(stateDir?: string): Promise<DaemonStatusRe
       port: state.port,
       host: state.host,
       startedAt: state.startedAt,
-      hint: 'Run: jshook daemon start --json',
+      hint: 'Run: jshook-cli daemon start --json',
       details: error instanceof Error ? error.message : String(error),
     };
   }

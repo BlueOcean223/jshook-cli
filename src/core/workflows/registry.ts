@@ -799,7 +799,7 @@ export async function runWorkflow(
   }
   if (!workflow.stateless && !isSessionBackedContext(ctx)) {
     throw new WorkflowValidationError(`Workflow requires daemon/session mode: ${name}`, {
-      hint: 'Run: jshook daemon start --json, then retry with --session <name>.',
+      hint: 'Run: jshook-cli daemon start --json, then retry with --session <name>.',
     });
   }
   return workflow.run(ctx, args);

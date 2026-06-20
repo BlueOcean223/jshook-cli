@@ -38,7 +38,7 @@
     "NOTICE"
   ],
   "bin": {
-    "jshook": "dist/cli.mjs"
+    "jshook-cli": "dist/cli.mjs"
   },
   "type": "module",
   "scripts": {

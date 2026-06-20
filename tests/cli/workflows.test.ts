@@ -107,7 +107,7 @@ describe('jshook workflow CLI', () => {
     );
     expect((envelope.error as { details?: unknown }).details).toBeUndefined();
     expect(envelope.hint).toBe(
-      'Run: jshook daemon start --json, then retry with --session <name>.',
+      'Run: jshook-cli daemon start --json, then retry with --session <name>.',
     );
   }, 60_000);
 

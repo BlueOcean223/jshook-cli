@@ -75,7 +75,7 @@ async function acquireStartLock(stateDir: string): Promise<() => Promise<void>> 
     }
   }
 
-  throw new Error('Another jshook daemon start is already in progress. Try again shortly.');
+  throw new Error('Another jshook-cli daemon start is already in progress. Try again shortly.');
 }
 
 export async function startDaemon(options: StartDaemonOptions = {}): Promise<DaemonStartResult> {
@@ -158,7 +158,7 @@ export async function startDaemon(options: StartDaemonOptions = {}): Promise<Dae
 
     await rm(stateFile, { force: true });
     throw new Error(
-      `Timed out waiting for jshook daemon to start. See log: ${lastState?.logFile ?? logFile}`,
+      `Timed out waiting for jshook-cli daemon to start. See log: ${lastState?.logFile ?? logFile}`,
     );
   } finally {
     await releaseLock();

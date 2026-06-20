@@ -35,7 +35,7 @@ export function validateToolArgsAgainstSchema(
       ) as Error & { code: string; details?: unknown; hint?: string };
       validationError.code = 'VALIDATION';
       validationError.details = { issues: error.issues };
-      validationError.hint = `Run: jshook tools describe ${toolName} --json`;
+      validationError.hint = `Run: jshook-cli tools describe ${toolName} --json`;
       throw validationError;
     }
     throw error;

@@ -223,7 +223,7 @@ describe('ToolRouter coverage additions', () => {
     });
 
     expect(buildCallToolCommand('custom_tool', schema)).toBe(
-      'jshook tools call custom_tool --args-file args.json --json',
+      'jshook-cli tools call custom_tool --args-file args.json --json',
     );
   });
 

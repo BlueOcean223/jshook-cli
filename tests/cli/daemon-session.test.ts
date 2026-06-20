@@ -51,7 +51,7 @@ afterEach(async () => {
   daemonStateDirs.clear();
 });
 
-describe('jshook daemon session CLI', () => {
+describe('jshook-cli daemon session CLI', () => {
   it('starts, reports status, serves a session-backed tool request, and stops', async () => {
     const stateDir = await mkdtemp(join(tmpdir(), 'jshook-cli-daemon-'));
     daemonStateDirs.add(stateDir);
@@ -117,7 +117,7 @@ describe('jshook daemon session CLI', () => {
     const envelope = parseStdout(result);
     expect(envelope.success).toBe(false);
     expect((envelope.error as { code?: string }).code).toBe('INTERNAL');
-    expect(envelope.hint).toBe('Run: jshook daemon start --json');
+    expect(envelope.hint).toBe('Run: jshook-cli daemon start --json');
   }, 60_000);
 
   it('reports stale state and cleans it on the next start', async () => {
@@ -147,7 +147,7 @@ describe('jshook daemon session CLI', () => {
         running: false,
         stale: true,
         stateFile,
-        hint: 'Run: jshook daemon start --json',
+        hint: 'Run: jshook-cli daemon start --json',
       }),
     );
 

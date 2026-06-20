@@ -50,11 +50,11 @@ export function generateExampleArgs(schema: CoreTool['inputSchema']): Record<str
 
 export function buildCallToolCommand(toolName: string, schema: CoreTool['inputSchema']): string {
   void schema;
-  return `jshook tools call ${formatCliToolArg(toolName)} --args-file args.json --json`;
+  return `jshook-cli tools call ${formatCliToolArg(toolName)} --args-file args.json --json`;
 }
 
 export function buildDescribeToolCommand(toolName: string): string {
-  return `jshook tools describe ${formatCliToolArg(toolName)} --json`;
+  return `jshook-cli tools describe ${formatCliToolArg(toolName)} --json`;
 }
 
 function formatCliToolArg(value: string): string {

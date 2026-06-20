@@ -215,7 +215,7 @@ async function main() {
       installDir,
       'node_modules',
       '.bin',
-      process.platform === 'win32' ? 'jshook.cmd' : 'jshook',
+      process.platform === 'win32' ? 'jshook-cli.cmd' : 'jshook-cli',
     );
     const readme = join(installDir, 'node_modules', 'jshook-cli', 'README.md');
     const jsdomArgsFile = join(installDir, 'jsdom-args.json');
